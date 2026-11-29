@@ -101,6 +101,7 @@ export type NpIconName =
   | 'playlist'
   | 'plus'
   | 'prohibit'
+  | 'qr-code'
   | 'question'
   | 'rocket'
   | 'seal-check'
@@ -235,6 +236,7 @@ export const NP_ICON_LABELS: Record<NpIconName, string> = {
   'sliders-horizontal': "Módulos",
   'text-aa': "Fuentes",
   'folder-simple': "Carpeta",
+  'qr-code': "Código QR",
   'plus': "Añadir",
   'pencil-simple': "Editar",
   'trash': "Eliminar",

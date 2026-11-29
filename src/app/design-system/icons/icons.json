@@ -498,6 +498,11 @@
           "id": "folder-simple",
           "etiqueta": "Carpeta",
           "surfaces": ["panel"]
+        },
+        {
+          "id": "qr-code",
+          "etiqueta": "Código QR",
+          "surfaces": ["panel"]
         }
       ]
     },
