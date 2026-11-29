@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+
+import { SUSTITUTOS_DE_SECCION } from '../secciones/sustitutos';
 
 import { NpIcon } from '../../../design-system/icons/icon';
 import type { NpIconName } from '../../../design-system/icons/icon-name.generated';
@@ -35,55 +38,60 @@ interface Sitio {
  */
 @Component({
   selector: 'np-mapa-llamada',
-  imports: [RouterLink, TranslocoDirective, NpIcon],
+  imports: [NgComponentOutlet, RouterLink, TranslocoDirective, NpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-container *transloco="let t">
-      @if (sitios().length === 0) {
-        <a class="mp-ll" routerLink="/mapa">
-          <np-icon name="map-pin" weight="fill" />
-          <span class="mp-ll__que">
-            <strong>{{ t('publico.mapaLlamada.titulo') }}</strong>
-            <small>{{ t('publico.mapaLlamada.ayuda') }}</small>
-          </span>
-          <np-icon class="mp-ll__flecha" name="caret-right" />
-        </a>
-      } @else {
-        <ul class="mp-ll__lista">
-          @for (sitio of sitios(); track sitio.id) {
-            <li class="mp-ll__sitio">
-              <span class="mp-ll__icono"><np-icon [name]="sitio.icono" weight="fill" /></span>
-              <p class="mp-ll__tipo">{{ t('publico.mapa.tipo.' + sitio.tipo) }}</p>
-              <p class="mp-ll__nombre">{{ sitio.nombre }}</p>
-              @if (sitio.hora) {
-                <p class="mp-ll__hora">
-                  <np-icon name="clock" />
-                  {{ t('publico.mapa.hora', { hora: sitio.hora }) }}
-                </p>
-              }
-              @if (sitio.direccion || sitio.descripcion) {
-                <div class="mp-ll__detalle">
-                  @if (sitio.direccion) {
-                    <p class="mp-ll__texto">{{ sitio.direccion }}</p>
-                  }
-                  @if (sitio.descripcion) {
-                    <p class="mp-ll__texto mp-ll__texto--nota">{{ sitio.descripcion }}</p>
-                  }
-                </div>
-              }
-              <a class="mp-ll__boton" [href]="sitio.llegar" target="_blank" rel="noopener">
-                <np-icon name="navigation-arrow" weight="fill" />
-                {{ t('publico.mapa.llegar') }}
-              </a>
-            </li>
-          }
-        </ul>
-        <a class="mp-ll__mapa" routerLink="/mapa">
-          <np-icon name="map-pin" />
-          {{ t('publico.mapaLlamada.verMapa') }}
-        </a>
-      }
-    </ng-container>
+    @if (sustituto(); as propia) {
+      <!-- Otro producto pinta esta sección a su manera (ver sustitutos.ts). -->
+      <ng-container *ngComponentOutlet="propia" />
+    } @else {
+      <ng-container *transloco="let t">
+        @if (sitios().length === 0) {
+          <a class="mp-ll" routerLink="/mapa">
+            <np-icon name="map-pin" weight="fill" />
+            <span class="mp-ll__que">
+              <strong>{{ t('publico.mapaLlamada.titulo') }}</strong>
+              <small>{{ t('publico.mapaLlamada.ayuda') }}</small>
+            </span>
+            <np-icon class="mp-ll__flecha" name="caret-right" />
+          </a>
+        } @else {
+          <ul class="mp-ll__lista">
+            @for (sitio of sitios(); track sitio.id) {
+              <li class="mp-ll__sitio">
+                <span class="mp-ll__icono"><np-icon [name]="sitio.icono" weight="fill" /></span>
+                <p class="mp-ll__tipo">{{ t('publico.mapa.tipo.' + sitio.tipo) }}</p>
+                <p class="mp-ll__nombre">{{ sitio.nombre }}</p>
+                @if (sitio.hora) {
+                  <p class="mp-ll__hora">
+                    <np-icon name="clock" />
+                    {{ t('publico.mapa.hora', { hora: sitio.hora }) }}
+                  </p>
+                }
+                @if (sitio.direccion || sitio.descripcion) {
+                  <div class="mp-ll__detalle">
+                    @if (sitio.direccion) {
+                      <p class="mp-ll__texto">{{ sitio.direccion }}</p>
+                    }
+                    @if (sitio.descripcion) {
+                      <p class="mp-ll__texto mp-ll__texto--nota">{{ sitio.descripcion }}</p>
+                    }
+                  </div>
+                }
+                <a class="mp-ll__boton" [href]="sitio.llegar" target="_blank" rel="noopener">
+                  <np-icon name="navigation-arrow" weight="fill" />
+                  {{ t('publico.mapa.llegar') }}
+                </a>
+              </li>
+            }
+          </ul>
+          <a class="mp-ll__mapa" routerLink="/mapa">
+            <np-icon name="map-pin" />
+            {{ t('publico.mapaLlamada.verMapa') }}
+          </a>
+        }
+      </ng-container>
+    }
   `,
   styles: `
     :host {
@@ -208,6 +216,10 @@ interface Sitio {
   `,
 })
 export class NpMapaLlamada {
+  private readonly sustitutos = inject(SUSTITUTOS_DE_SECCION, { optional: true });
+  /** `null` en Nupcialis siempre. */
+  protected readonly sustituto = computed(() => this.sustitutos?.('mapa') ?? null);
+
   readonly ubicaciones = input<readonly UbicacionPublica[] | null>(null);
 
   /** Se vuelve a sanear aquí, como las demás listas públicas. */

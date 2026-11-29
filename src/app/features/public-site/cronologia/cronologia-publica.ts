@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgComponentOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+
+import { SUSTITUTOS_DE_SECCION } from '../secciones/sustitutos';
 
 import { NpIcon } from '../../../design-system/icons/icon';
 import { enlaceParaLlegar, type UbicacionPublica } from '../mapa/ubicaciones';
@@ -19,47 +22,52 @@ import { sanearCronologia, type HitoPublico } from './cronologia';
  */
 @Component({
   selector: 'np-cronologia-publica',
-  imports: [TranslocoDirective, NpIcon],
+  imports: [NgComponentOutlet, TranslocoDirective, NpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <ng-container *transloco="let t">
-      @if (hitos().length === 0) {
-        <p class="cr__nada">{{ t('publico.cronologia.pronto') }}</p>
-      } @else {
-        <ol class="cr">
-          @for (hito of hitos(); track hito.id) {
-            <li class="cr__hito" [style.--cr-color]="'var(--np-cat-' + hito.color + ')'">
-              <p class="cr__hora">
-                <time>{{ hito.time }}</time>
-                @if (hito.endTime) {
-                  <small>{{ t('publico.cronologia.hasta', { hora: hito.endTime }) }}</small>
-                }
-              </p>
-              <span class="cr__marca" aria-hidden="true">
-                <np-icon [name]="hito.icon" />
-              </span>
-              <div class="cr__que">
-                <h3>{{ hito.title }}</h3>
-                @if (hito.description) {
-                  <p>{{ hito.description }}</p>
-                }
-                @if (sitioDe(hito); as sitio) {
-                  <a
-                    class="cr__llegar"
-                    [href]="llegar(sitio)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <np-icon name="map-pin" />
-                    {{ t('publico.cronologia.llegar', { sitio: sitio.name }) }}
-                  </a>
-                }
-              </div>
-            </li>
-          }
-        </ol>
-      }
-    </ng-container>
+    @if (sustituto(); as propia) {
+      <!-- Otro producto pinta esta sección a su manera (ver sustitutos.ts). -->
+      <ng-container *ngComponentOutlet="propia" />
+    } @else {
+      <ng-container *transloco="let t">
+        @if (hitos().length === 0) {
+          <p class="cr__nada">{{ t('publico.cronologia.pronto') }}</p>
+        } @else {
+          <ol class="cr">
+            @for (hito of hitos(); track hito.id) {
+              <li class="cr__hito" [style.--cr-color]="'var(--np-cat-' + hito.color + ')'">
+                <p class="cr__hora">
+                  <time>{{ hito.time }}</time>
+                  @if (hito.endTime) {
+                    <small>{{ t('publico.cronologia.hasta', { hora: hito.endTime }) }}</small>
+                  }
+                </p>
+                <span class="cr__marca" aria-hidden="true">
+                  <np-icon [name]="hito.icon" />
+                </span>
+                <div class="cr__que">
+                  <h3>{{ hito.title }}</h3>
+                  @if (hito.description) {
+                    <p>{{ hito.description }}</p>
+                  }
+                  @if (sitioDe(hito); as sitio) {
+                    <a
+                      class="cr__llegar"
+                      [href]="llegar(sitio)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <np-icon name="map-pin" />
+                      {{ t('publico.cronologia.llegar', { sitio: sitio.name }) }}
+                    </a>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      </ng-container>
+    }
   `,
   styles: `
     :host {
@@ -154,6 +162,10 @@ import { sanearCronologia, type HitoPublico } from './cronologia';
   `,
 })
 export class NpCronologiaPublica {
+  private readonly sustitutos = inject(SUSTITUTOS_DE_SECCION, { optional: true });
+  /** `null` en Nupcialis siempre. */
+  protected readonly sustituto = computed(() => this.sustitutos?.('cronologia') ?? null);
+
   readonly cronologia = input.required<readonly HitoPublico[]>();
   /** Las ubicaciones publicadas: de ahí sale el «Cómo llegar» de cada hito (F2.2b). */
   readonly ubicaciones = input<readonly UbicacionPublica[]>([]);
