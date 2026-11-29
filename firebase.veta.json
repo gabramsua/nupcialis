@@ -3,6 +3,21 @@
     "rules": "projects/veta/firebase/firestore.rules",
     "indexes": "projects/veta/firebase/firestore.indexes.json"
   },
+  "functions": [
+    {
+      "source": "functions-veta",
+      "codebase": "veta",
+      "runtime": "nodejs22",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "src/**/*.spec.ts"
+      ],
+      "predeploy": ["npm --prefix \"$RESOURCE_DIR\" ci", "npm --prefix \"$RESOURCE_DIR\" run build"]
+    }
+  ],
   "storage": {
     "rules": "projects/veta/firebase/storage.rules"
   },

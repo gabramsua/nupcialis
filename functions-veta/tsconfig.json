@@ -1,0 +1,33 @@
+{
+  // Compila src/ y lo que importa de ../functions/src (el dominio y la
+  // reconstrucción de la proyección de Nupcialis). Por eso rootDir es la raíz
+  // del repositorio: la salida queda en lib/functions-veta/src y
+  // lib/functions/src, las dos dentro de este paquete, que es lo que sube el
+  // despliegue.
+  //
+  // `paths` hace que las dependencias se resuelvan siempre en el node_modules
+  // de este paquete, también para los ficheros de ../functions: así compila
+  // aunque functions/ no tenga sus dependencias instaladas.
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "es2023",
+    "lib": ["es2023"],
+    "moduleResolution": "node",
+    "rootDir": "..",
+    "outDir": "lib",
+    "baseUrl": ".",
+    "paths": {
+      "firebase-admin/*": ["node_modules/firebase-admin/lib/*"],
+      "*": ["node_modules/*", "node_modules/@types/*"]
+    },
+    "sourceMap": true,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

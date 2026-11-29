@@ -104,3 +104,18 @@ jobs:
         run: npm --prefix functions run lint
       - name: Tests de dominio
         run: npm --prefix functions test
+
+  funciones-veta:
+    # Las de Veta compilan junto con el dominio de functions/: si un cambio en
+    # Nupcialis rompe algo que Veta usa, sale aquí.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g npm@11
+      - name: Instalar
+        run: npm --prefix functions-veta ci
+      - name: Compilar
+        run: npm --prefix functions-veta run build

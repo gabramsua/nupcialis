@@ -21,6 +21,7 @@ scripts/data/
 # Node
 /node_modules
 functions/node_modules
+functions-veta/node_modules
 npm-debug.log
 yarn-error.log
 
@@ -29,6 +30,7 @@ yarn-error.log
 /tmp
 /out-tsc
 functions/lib
+functions-veta/lib
 .firebase/
 
 # Angular

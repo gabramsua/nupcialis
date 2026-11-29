@@ -1,0 +1,15 @@
+/**
+ * Cloud Functions de Veta, en el proyecto veta-webs (codebase `veta`).
+ *
+ * Todas llevan el prefijo `veta`: así, si algún día se despliegan por error
+ * en el proyecto de Nupcialis, se distinguen a simple vista, y no pisan a
+ * ninguna de las de Nupcialis.
+ */
+
+export { vetaLimpiarBodaBorrada } from './limpieza';
+export {
+  vetaProyeccionBoda,
+  vetaProyeccionCronologia,
+  vetaProyeccionFaqs,
+  vetaProyeccionUbicaciones,
+} from './proyeccion';
