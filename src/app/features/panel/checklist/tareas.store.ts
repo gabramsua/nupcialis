@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_TAREAS,
   type DatosTarea,
@@ -22,6 +24,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 @Injectable()
 export class TareasStore {
   private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_TAREAS);
 
   private readonly _tareas = signal<readonly TareaDelPanel[]>([]);
@@ -46,7 +49,7 @@ export class TareasStore {
   );
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -80,7 +83,7 @@ export class TareasStore {
   }
 
   async marcar(id: string, hecha: boolean): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return;
 
     const por = { uid: this.sesion.sesion().uid, email: this.sesion.sesion().email };
@@ -111,7 +114,7 @@ export class TareasStore {
   private async escribirYRecargar(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraTarea>,
   ): Promise<ResultadoEscrituraTarea> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

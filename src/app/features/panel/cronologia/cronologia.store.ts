@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_CRONOLOGIA,
   type DatosHito,
@@ -14,7 +15,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 /** La cronología del día, para la pantalla que la monta. Recarga tras escribir. */
 @Injectable()
 export class CronologiaStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_CRONOLOGIA);
 
   private readonly _hitos = signal<readonly HitoDelPanel[]>([]);
@@ -26,7 +27,7 @@ export class CronologiaStore {
   readonly fallo = this._fallo.asReadonly();
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -56,7 +57,7 @@ export class CronologiaStore {
   private async escribir(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraHito>,
   ): Promise<ResultadoEscrituraHito> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_LIBRO_PANEL,
   type EstadoFirmaPanel,
@@ -14,7 +15,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 /** El libro de firmas, para la pantalla que lo modera. Recarga tras escribir. */
 @Injectable()
 export class LibroStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_LIBRO_PANEL);
 
   private readonly _firmas = signal<readonly FirmaDelPanel[]>([]);
@@ -32,7 +33,7 @@ export class LibroStore {
   });
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -62,7 +63,7 @@ export class LibroStore {
   private async escribir(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraLibro>,
   ): Promise<ResultadoEscrituraLibro> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

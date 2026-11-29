@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_INVITADOS,
   ordenarPorNombre,
@@ -37,7 +38,7 @@ export interface PeticionDePersona {
  */
 @Injectable()
 export class PersonasStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_PERSONAS);
   private readonly almacen = inject(ALMACEN_FOTOS_PERSONAS);
   private readonly puertaInvitados = inject(PUERTA_INVITADOS);
@@ -68,7 +69,7 @@ export class PersonasStore {
   readonly lleno = computed(() => this._personas().length >= MAX_PERSONAS);
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -99,7 +100,7 @@ export class PersonasStore {
   }
 
   async guardar(peticion: PeticionDePersona): Promise<ResultadoEscrituraPersona> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const anterior = peticion.datos.photoPath;
@@ -146,7 +147,7 @@ export class PersonasStore {
 
   /** Borra la ficha y, después, su foto: sin ficha no hay a quién enseñarla. */
   async borrar(persona: PersonaDelPanel): Promise<ResultadoEscrituraPersona> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await this.puerta.borrar(weddingId, persona.id);
@@ -161,7 +162,7 @@ export class PersonasStore {
   }
 
   async mover(id: string, direccion: -1 | 1): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     const cambios = intercambiar(this._personas(), id, direccion);
     if (!weddingId || cambios === null || cambios.length === 0) return;
 

@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_PRESUPUESTO,
   type FalloPresupuesto,
@@ -24,7 +25,7 @@ type Estado = 'cargando' | 'lista' | 'error';
  */
 @Injectable()
 export class PresupuestoStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_PRESUPUESTO);
 
   private readonly _partidas = signal<readonly PartidaDelPanel[]>([]);
@@ -45,7 +46,7 @@ export class PresupuestoStore {
   );
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -80,7 +81,7 @@ export class PresupuestoStore {
   }
 
   async marcarPagada(id: string, pagada: boolean): Promise<boolean> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return false;
 
     const antes = this._partidas();
@@ -99,7 +100,7 @@ export class PresupuestoStore {
   private async escribirYRecargar(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraPartida>,
   ): Promise<ResultadoEscrituraPartida> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

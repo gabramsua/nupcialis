@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_MESAS,
   PUERTA_SENTAR,
@@ -24,7 +25,7 @@ type Estado = 'cargando' | 'lista' | 'error';
  */
 @Injectable()
 export class MesasStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_MESAS);
   private readonly sentarse = inject(PUERTA_SENTAR);
   private readonly puertaInvitados = inject(PUERTA_INVITADOS);
@@ -80,7 +81,7 @@ export class MesasStore {
   }
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     this._estado.set('cargando');
 
     // Las dos a la vez: la pantalla no sirve de nada con una sola.
@@ -157,7 +158,7 @@ export class MesasStore {
   private async escribir(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraMesa>,
   ): Promise<ResultadoEscrituraMesa> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

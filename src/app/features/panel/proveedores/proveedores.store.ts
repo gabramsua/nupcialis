@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   ALMACEN_CONTRATOS,
   PUERTA_PROVEEDORES,
@@ -21,7 +22,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 /** Los proveedores de la boda. Cada cambio recarga la lista. */
 @Injectable()
 export class ProveedoresStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_PROVEEDORES);
   private readonly almacen = inject(ALMACEN_CONTRATOS);
 
@@ -45,7 +46,7 @@ export class ProveedoresStore {
   );
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -84,7 +85,7 @@ export class ProveedoresStore {
    * fallo guardado para que la pantalla lo enseñe.
    */
   async subirContrato(proveedor: ProveedorDelPanel, fichero: File): Promise<boolean> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId || proveedor.contractPaths.length >= MAX_CONTRATOS) return false;
 
     let ruta: string;
@@ -147,7 +148,7 @@ export class ProveedoresStore {
   private async escribirYRecargar(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraProveedor>,
   ): Promise<ResultadoEscrituraProveedor> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

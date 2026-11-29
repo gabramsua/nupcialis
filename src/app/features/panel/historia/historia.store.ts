@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import { PUERTA_HISTORIA, type FalloHistoria } from '../../../core/historia/historia-gateway';
 import {
   CLAVES_HISTORIA,
@@ -22,7 +23,7 @@ type Estado = 'cargando' | 'lista' | 'error';
  */
 @Injectable()
 export class HistoriaStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_HISTORIA);
 
   private readonly _apartados = signal<readonly ApartadoDeHistoria[]>(sanearHistoria(null));
@@ -50,7 +51,7 @@ export class HistoriaStore {
   }
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -69,7 +70,7 @@ export class HistoriaStore {
   }
 
   async guardarTexto(clave: ClaveHistoria, html: string): Promise<boolean> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId || this.ocupado(clave)) return false;
 
     return this.conOcupado(clave, async () => {
@@ -82,7 +83,7 @@ export class HistoriaStore {
 
   /** Sube una foto y la añade al final del apartado. Máximo `FOTOS_POR_APARTADO`. */
   async anadirFoto(clave: ClaveHistoria, fichero: File): Promise<boolean> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId || this.ocupado(clave)) return false;
     if (this.apartado(clave).fotos.length >= FOTOS_POR_APARTADO) return false;
 
@@ -104,7 +105,7 @@ export class HistoriaStore {
   }
 
   async quitarFoto(clave: ClaveHistoria, url: string): Promise<boolean> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId || this.ocupado(clave)) return false;
 
     const quitada = this.apartado(clave).fotos.find((f) => f.url === url);

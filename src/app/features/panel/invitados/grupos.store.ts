@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_GRUPOS,
   ordenarGrupos,
@@ -23,7 +24,7 @@ type Estado = 'cargando' | 'lista' | 'error';
  */
 @Injectable()
 export class GruposStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_GRUPOS);
 
   private readonly _grupos = signal<readonly Grupo[]>([]);
@@ -41,7 +42,7 @@ export class GruposStore {
   }
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     // Sin boda en el token no hay grupos que leer. No es un error: la guarda
     // del panel ya se encarga de que aquí no se llegue así.
     if (!weddingId) {

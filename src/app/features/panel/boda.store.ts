@@ -1,7 +1,8 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+
+import { injectBodaActiva } from '../../core/boda-activa/boda-activa';
 
 import type { ModoAcceso } from '../../core/acceso/acceso';
-import { SessionStore } from '../../core/auth/session.store';
 import type { ColoresPaleta } from '../public-site/paletas/paletas';
 import type { Seccion } from '../public-site/secciones/secciones';
 import { menuDeModulos, modulosNoVisibles, type BodaDelPanel } from './boda';
@@ -29,7 +30,7 @@ type Estado = 'cargando' | 'lista' | 'sin-boda' | 'error';
  */
 @Injectable()
 export class BodaStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly fuente = crearFuenteBodaFirestore();
 
   private readonly _boda = signal<BodaDelPanel | null>(null);
@@ -55,7 +56,7 @@ export class BodaStore {
   }
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('sin-boda');
       return;

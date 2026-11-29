@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_PLAYLIST_PANEL,
   type CancionDelPanel,
@@ -14,7 +15,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 /** La playlist, para la pantalla que decide qué suena. Recarga tras escribir. */
 @Injectable()
 export class PlaylistStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_PLAYLIST_PANEL);
 
   private readonly _canciones = signal<readonly CancionDelPanel[]>([]);
@@ -38,7 +39,7 @@ export class PlaylistStore {
   });
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -84,7 +85,7 @@ export class PlaylistStore {
   private async escribir(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraPlaylist>,
   ): Promise<ResultadoEscrituraPlaylist> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);

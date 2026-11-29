@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 
-import { SessionStore } from '../../../core/auth/session.store';
+import { injectBodaActiva } from '../../../core/boda-activa/boda-activa';
+
 import {
   PUERTA_UBICACIONES,
   type DatosUbicacion,
@@ -14,7 +15,7 @@ type Estado = 'cargando' | 'lista' | 'error';
 /** Las ubicaciones, para la pantalla que las mantiene. Recarga tras escribir. */
 @Injectable()
 export class UbicacionesStore {
-  private readonly sesion = inject(SessionStore);
+  private readonly bodaActiva = injectBodaActiva();
   private readonly puerta = inject(PUERTA_UBICACIONES);
 
   private readonly _ubicaciones = signal<readonly UbicacionDelPanel[]>([]);
@@ -26,7 +27,7 @@ export class UbicacionesStore {
   readonly fallo = this._fallo.asReadonly();
 
   async cargar(): Promise<void> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) {
       this._estado.set('lista');
       return;
@@ -82,7 +83,7 @@ export class UbicacionesStore {
   private async escribir(
     operacion: (weddingId: string) => Promise<ResultadoEscrituraUbicacion>,
   ): Promise<ResultadoEscrituraUbicacion> {
-    const weddingId = this.sesion.weddingId();
+    const weddingId = this.bodaActiva();
     if (!weddingId) return { ok: false, fallo: { tipo: 'sin-permiso' } };
 
     const resultado = await operacion(weddingId);
