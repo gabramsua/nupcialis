@@ -29,6 +29,9 @@ Hecho en V0 (2026-11-29):
 - Dominio puro con tests: avisos, paletas (lectura de hexadecimales, tonalidad,
   reparto de papeles, contraste), bodas (filtros y agrupación) y el **cifrado de las
   confirmaciones**.
+- Adelantado de V1 y V4, **en memoria** hasta que exista Firestore: listado de bodas
+  con popup de alta, pantalla de paletas y pantalla de avisos con su badge. Se pueden
+  probar con `npm run start:veta` → `localhost:4300/webs`; no guardan al recargar.
 
 ---
 

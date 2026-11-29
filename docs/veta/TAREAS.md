@@ -21,6 +21,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Dominio con tests: avisos, bodas (filtros, agrupación, slug), paletas (lectura,
       tonalidad, papeles, contraste) y **cifrado de las confirmaciones**.
 - [x] Pantalla de paletas funcionando en memoria.
+- [x] Listado de bodas (buscar, filtros, agrupar, editar, borrar escribiendo la
+      dirección) y popup de alta con subdominio propuesto y hacienda/iglesia nueva sin
+      salir. En memoria, con bodas de muestra.
+- [x] Pantalla de avisos con umbrales editables y badge en el menú. En memoria.
+- [x] Revisado en el navegador, en escritorio y en móvil.
 
 ## Ahora (V0)
 
@@ -33,12 +38,15 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [ ] Acceso: `sesionDesdeClaims` de Veta con `estudio` y `superadmin`, guarda del
       panel, pantalla de entrada con correo/contraseña y Google.
 - [ ] Reglas de Firestore y Storage de Veta + batería de aislamiento (`tests/veta/`).
-- [ ] Puertas de Firestore para paletas y avisos; quitar `PALETAS_DE_MUESTRA`.
+- [ ] Puertas de Firestore para bodas, lugares, paletas y avisos; quitar las muestras
+      (`bodas/muestras.ts`, `paletas/muestras.ts`).
 
 ## Después (V1)
 
 - [ ] `provisionWedding` de Veta.
-- [ ] Popup de alta, listado con filtros y agrupación (el dominio ya está).
+- [ ] Conectar el popup y el listado a `provisionWedding` y a Firestore (las pantallas
+      ya están).
+- [ ] Archivar, publicar y reactivar desde el detalle.
 - [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
 - [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
       portada: ver cómo ocultarlas en el componente de Nupcialis sin romperlo (entrada
