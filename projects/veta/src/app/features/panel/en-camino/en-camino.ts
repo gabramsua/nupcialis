@@ -22,7 +22,9 @@ import { MENU, type ClaveMenu } from '../menu';
   template: `
     <ng-container *transloco="let t">
       <header class="veta-en-camino__cabecera">
-        <h1>{{ t('veta.menu.' + clave()) }}</h1>
+        <h1>
+          {{ t(clave() === 'detalle' ? 'veta.enCamino.detalleTitulo' : 'veta.menu.' + clave()) }}
+        </h1>
         <np-status-chip status="pending" [label]="t('veta.enCamino.fase', { fase: fase() })" />
       </header>
       <np-empty-state
@@ -50,9 +52,11 @@ export class EnCamino {
     initialValue: {} as Record<string, unknown>,
   });
 
-  protected readonly clave = computed(() => (this.datos()['clave'] as ClaveMenu) ?? 'bodas');
+  protected readonly clave = computed(
+    () => (this.datos()['clave'] as ClaveMenu | 'detalle' | undefined) ?? 'bodas',
+  );
   protected readonly fase = computed(() => (this.datos()['fase'] as string) ?? '');
   protected readonly icono = computed(
-    () => MENU.find((e) => e.clave === this.clave())?.icono ?? 'list',
+    () => MENU.find((e) => e.clave === this.clave())?.icono ?? 'diamond',
   );
 }

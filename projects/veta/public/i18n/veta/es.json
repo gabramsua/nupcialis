@@ -11,17 +11,38 @@
     "galeria": "Galería"
   },
   "avisos": {
-    "badge": "{{ n }} bodas con avisos"
+    "badge": "{{ n }} bodas con avisos",
+    "titulo": "Avisos",
+    "pareja": "{{ novio }} y {{ novia }}",
+    "ninguno": "Todo al día",
+    "ningunoTexto": "Ninguna boda necesita nada por ahora.",
+    "tipo": {
+      "acuarelas": "Empezar acuarelas",
+      "web": "Web sin publicar",
+      "archivar": "Archivar"
+    },
+    "faltan": "Faltan {{ n }} días",
+    "pasaron": "Hace {{ n }} días",
+    "umbrales": {
+      "titulo": "Cuándo avisar",
+      "intro": "Días contados desde la fecha de la boda.",
+      "acuarelasDias": "Empezar acuarelas: días antes de la boda",
+      "webDias": "Tener la web publicada: días antes de la boda",
+      "archivarDias": "Archivar: días después de la boda",
+      "error": "Un número entero de días, entre 0 y 365.",
+      "guardar": "Guardar",
+      "guardado": "Guardado"
+    }
   },
   "enCamino": {
     "fase": "Llega en {{ fase }}",
     "titulo": "Esta pantalla está en camino",
-    "bodas": "Dar de alta bodas en un momento, encontrarlas filtrando por cualquier campo, agruparlas por hacienda, iglesia o información completa, y entrar en cada una para montar su web.",
-    "avisos": "Qué bodas necesitan acuarelas, web o archivarse, y los días de margen de cada aviso.",
     "fuentes": "Las fuentes precargadas y las tuyas, subidas en cualquier formato. Cada una se verá escrita en su propia letra al elegirla.",
     "formulario": "Las preguntas del formulario de confirmación con las que nace cada boda nueva. Luego se ajustan en cada boda.",
     "preguntas": "Las preguntas frecuentes con las que nace cada boda nueva. Luego se ajustan en cada boda.",
-    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…"
+    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…",
+    "detalleTitulo": "Detalle de la boda",
+    "detalle": "Aquí estará todo lo de la boda: sus datos, sus acuarelas, la web con sus secciones, el diseño con su paleta, el formulario, cómo llegar, regalos, autobuses, el programa y las preguntas frecuentes."
   },
   "paletas": {
     "titulo": "Paletas",
@@ -49,11 +70,102 @@
     "borrar": "Borrar",
     "confirmarBorrar": "Sí, borrar",
     "vacia": "Aún no hay paletas",
-    "vaciaTexto": "Escribe un nombre y pega sus colores arriba."
+    "vaciaTexto": "Escribe un nombre y pega sus colores arriba.",
+    "noSonColores": "Esto no son colores en hexadecimal: {{ lista }}"
   },
   "web": {
     "titulo": "Webs de boda de Veta",
     "texto": "Cada boda tiene su propia dirección. Si buscabas la web de unos novios, revisa el enlace que te enviaron.",
     "alPanel": "Entrar al panel del estudio"
+  },
+  "bodas": {
+    "titulo": "Bodas",
+    "nueva": "Nueva boda",
+    "pareja": "{{ novio }} y {{ novia }}",
+    "cuantas": "{{ n }} de {{ total }} bodas",
+    "vacio": "Aún no hay bodas",
+    "vacioTexto": "Pulsa «Nueva boda» para dar de alta la primera.",
+    "sinResultados": "Ninguna boda con esos filtros",
+    "estado": {
+      "draft": "Borrador",
+      "active": "Publicada",
+      "archived": "Archivada"
+    },
+    "infoCompleta": "Info completa",
+    "faltaInfo": "Falta info",
+    "sinHacienda": "Sin hacienda",
+    "civil": "Civil",
+    "lanzamiento": "lanzamiento el {{ fecha }}",
+    "editarDatos": "Editar datos",
+    "borrar": "Borrar",
+    "filtros": {
+      "titulo": "Filtros",
+      "buscar": "Buscar por nombres, dirección, hacienda o iglesia",
+      "estado": "Estado",
+      "todosEstados": "Todos los estados",
+      "hacienda": "Hacienda",
+      "todasHaciendas": "Todas las haciendas",
+      "iglesia": "Iglesia",
+      "todasIglesias": "Todas las iglesias",
+      "info": "Información",
+      "infoTodas": "Con y sin info completa",
+      "mas": "Más filtros",
+      "limpiar": "Quitar filtros",
+      "fechaDesde": "Boda desde",
+      "fechaHasta": "Boda hasta",
+      "lanzamientoDesde": "Lanzamiento desde",
+      "lanzamientoHasta": "Lanzamiento hasta"
+    },
+    "agrupar": {
+      "titulo": "Agrupar",
+      "no": "Sin agrupar",
+      "hacienda": "Agrupar por hacienda",
+      "iglesia": "Agrupar por iglesia",
+      "infoCompleta": "Agrupar por info completa"
+    },
+    "alta": {
+      "nueva": "Nueva boda",
+      "editar": "Editar datos de la boda",
+      "novio": "Nombre del novio",
+      "novia": "Nombre de la novia",
+      "fecha": "Fecha de la boda",
+      "lanzamiento": "Lanzamiento de la web",
+      "lanzamientoPista": "Solo para los avisos: publicar sigue siendo cosa tuya.",
+      "hacienda": "Hacienda",
+      "iglesia": "Iglesia",
+      "sinHacienda": "Sin hacienda todavía",
+      "sinIglesia": "Sin iglesia (ceremonia civil)",
+      "anadirLugar": {
+        "hacienda": "Añadir una hacienda que no está",
+        "iglesia": "Añadir una iglesia que no está"
+      },
+      "nombreNuevo": {
+        "hacienda": "Nombre de la hacienda",
+        "iglesia": "Nombre de la iglesia"
+      },
+      "anadir": "Añadir",
+      "slug": "Dirección de la web",
+      "slugPista": "Quedará en {{ direccion }}",
+      "slugError": {
+        "vacio": "Escribe la dirección de la web.",
+        "demasiado-corto": "Necesita al menos 3 caracteres.",
+        "demasiado-largo": "No puede pasar de 40 caracteres.",
+        "reservado": "Esa dirección está reservada. Prueba con otra.",
+        "caracteres-no-validos": "Solo minúsculas, números y guiones sueltos.",
+        "ocupado": "Ya hay otra boda con esa dirección."
+      },
+      "infoCompleta": "Tenemos toda la información para el lanzamiento",
+      "infoCompletaPista": "Solo es una marca para ti: no impide publicar.",
+      "obligatorio": "Hace falta para dar de alta la boda.",
+      "cancelar": "Cancelar",
+      "crear": "Crear boda",
+      "guardar": "Guardar"
+    },
+    "borrado": {
+      "titulo": "Borrar la boda",
+      "texto": "Se borra la boda de {{ pareja }} con sus textos, su web y sus respuestas. Las imágenes de tu galería no se tocan. Si solo ya se celebró, mejor archívala.",
+      "escribe": "Para confirmar, escribe su dirección: {{ slug }}",
+      "confirmar": "Borrar para siempre"
+    }
   }
 }

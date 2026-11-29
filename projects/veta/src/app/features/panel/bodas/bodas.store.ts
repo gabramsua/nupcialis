@@ -1,0 +1,122 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+
+import {
+  PUERTA_BODAS,
+  type BodaGuardada,
+  type DatosAlta,
+  type FalloBodas,
+  type Lugar,
+  type Resultado,
+  type TipoLugar,
+} from '../../../core/bodas/bodas-gateway';
+import {
+  agruparBodas,
+  filtrarBodas,
+  ordenarPorFecha,
+  type AgruparPor,
+  type BodaDelListado,
+  type FiltroBodas,
+} from '../../../dominio/bodas';
+
+/**
+ * Las bodas del estudio y el catálogo de lugares, para todo el panel.
+ *
+ * Se provee en la ruta del panel, no en la pantalla del listado: el badge de
+ * avisos del menú las necesita en cualquier pantalla. Se cargan una vez al
+ * entrar; filtrar y agrupar es en memoria (`dominio/bodas.ts`).
+ */
+@Injectable()
+export class BodasStore {
+  private readonly puerta = inject(PUERTA_BODAS);
+
+  private readonly _guardadas = signal<readonly BodaGuardada[]>([]);
+  private readonly _lugares = signal<readonly Lugar[]>([]);
+  private readonly _estado = signal<'cargando' | 'lista' | 'error'>('cargando');
+
+  readonly estado = this._estado.asReadonly();
+  readonly lugares = this._lugares.asReadonly();
+  readonly haciendas = computed(() => this.lugaresDe('hacienda'));
+  readonly iglesias = computed(() => this.lugaresDe('iglesia'));
+
+  readonly filtro = signal<FiltroBodas>({});
+  readonly agrupar = signal<AgruparPor | null>(null);
+
+  /** Las bodas con el nombre de su hacienda e iglesia ya puesto. */
+  readonly bodas = computed<readonly BodaDelListado[]>(() => {
+    const nombres = new Map(this._lugares().map((l) => [l.id, l.nombre]));
+    return ordenarPorFecha(
+      this._guardadas().map((b) => ({
+        ...b,
+        haciendaNombre: b.haciendaId ? (nombres.get(b.haciendaId) ?? null) : null,
+        iglesiaNombre: b.iglesiaId ? (nombres.get(b.iglesiaId) ?? null) : null,
+      })),
+    );
+  });
+
+  readonly filtradas = computed(() => filtrarBodas(this.bodas(), this.filtro()));
+
+  readonly grupos = computed(() => {
+    const por = this.agrupar();
+    return por ? agruparBodas(this.filtradas(), por) : null;
+  });
+
+  readonly hayFiltro = computed(() =>
+    Object.values(this.filtro()).some((v) => v !== undefined && v !== null && v !== ''),
+  );
+
+  constructor() {
+    void this.cargar();
+  }
+
+  async cargar(): Promise<void> {
+    const [bodas, lugares] = await Promise.all([this.puerta.listar(), this.puerta.listarLugares()]);
+    if (bodas.ok && lugares.ok) {
+      this._guardadas.set(bodas.valor);
+      this._lugares.set(lugares.valor);
+      this._estado.set('lista');
+    } else {
+      this._estado.set('error');
+    }
+  }
+
+  guardada(id: string): BodaGuardada | undefined {
+    return this._guardadas().find((b) => b.id === id);
+  }
+
+  async crear(datos: DatosAlta): Promise<Resultado<string>> {
+    return this.tras(await this.puerta.crear(datos));
+  }
+
+  async actualizar(id: string, datos: DatosAlta): Promise<Resultado> {
+    return this.tras(await this.puerta.actualizar(id, datos));
+  }
+
+  async borrar(id: string): Promise<Resultado> {
+    return this.tras(await this.puerta.borrar(id));
+  }
+
+  async crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>> {
+    return this.tras(await this.puerta.crearLugar(tipo, nombre.trim()));
+  }
+
+  limpiarFiltro(): void {
+    this.filtro.set({});
+  }
+
+  cambiarFiltro(cambio: Partial<FiltroBodas>): void {
+    this.filtro.update((f) => ({ ...f, ...cambio }));
+  }
+
+  private lugaresDe(tipo: TipoLugar): readonly Lugar[] {
+    return this._lugares()
+      .filter((l) => l.tipo === tipo)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  }
+
+  private async tras<T>(
+    resultado: { ok: true; valor: T } | { ok: false; fallo: FalloBodas },
+  ): Promise<typeof resultado> {
+    if (resultado.ok) await this.cargar();
+    return resultado;
+  }
+}

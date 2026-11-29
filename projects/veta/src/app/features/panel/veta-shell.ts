@@ -3,7 +3,6 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
-import { NpStatusChip } from '@nupcialis/design-system/components/status-chip/status-chip';
 
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { MENU } from './menu';
@@ -19,7 +18,7 @@ import { MENU } from './menu';
  */
 @Component({
   selector: 'veta-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoDirective, NpIcon, NpStatusChip],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoDirective, NpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -42,12 +41,13 @@ import { MENU } from './menu';
               <np-icon [name]="entrada.icono" />
               <span class="veta-shell__nombre">{{ t('veta.menu.' + entrada.clave) }}</span>
               @if (entrada.clave === 'avisos' && avisos.badge() > 0) {
-                <np-status-chip
-                  status="declined"
-                  emphasis="strong"
-                  [count]="avisos.badge()"
-                  [label]="t('veta.avisos.badge', { n: avisos.badge() })"
-                />
+                <!-- El número se ve; la frase entera la oye el lector de pantalla. -->
+                <span class="veta-shell__badge">
+                  <span aria-hidden="true">{{ avisos.badge() }}</span>
+                  <span class="veta-shell__oculto">{{
+                    t('veta.avisos.badge', { n: avisos.badge() })
+                  }}</span>
+                </span>
               }
             </a>
           }
@@ -113,6 +113,26 @@ import { MENU } from './menu';
       background: var(--np-surface-alt);
       font-weight: var(--np-weight-bold);
       box-shadow: inset 0 -3px 0 var(--np-cat-rosa);
+    }
+    .veta-shell__badge {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 1.5rem;
+      block-size: 1.5rem;
+      padding-inline: var(--np-space-1);
+      border-radius: var(--np-radius-full);
+      background: var(--np-declined-solid);
+      color: var(--np-surface-surface);
+      font-size: var(--np-text-xs);
+      font-weight: var(--np-weight-bold);
+    }
+    .veta-shell__oculto {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .veta-shell__contenido {
       display: flex;

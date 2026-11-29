@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 import { NpButton } from '@nupcialis/design-system/components/button/button';
@@ -202,6 +202,10 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
     </ng-container>
   `,
   styles: `
+    :host {
+      display: grid;
+      gap: var(--np-space-4);
+    }
     h1 {
       margin: 0;
       font-size: var(--np-text-xl);
@@ -288,6 +292,7 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
 })
 export class PantallaPaletas {
   protected readonly store = inject(PaletasStore);
+  private readonly i18n = inject(TranslocoService);
   protected readonly ordenes: readonly OrdenPaletas[] = ['tonalidad', 'manual'];
 
   protected readonly nombre = signal('');
@@ -303,7 +308,8 @@ export class PantallaPaletas {
   protected readonly errorColores = computed(() => {
     if (this.texto().trim() === '') return null;
     const { invalidos } = this.lectura();
-    if (invalidos.length > 0) return invalidos.join(', ');
+    if (invalidos.length > 0)
+      return this.i18n.translate('veta.paletas.noSonColores', { lista: invalidos.join(', ') });
     return null;
   });
 
