@@ -180,7 +180,7 @@ expresamente. Al elegir un lugar del catálogo, su texto se copia como punto de
 partida y se edita en la boda.
 
 Gestión del catálogo: desde el propio selector del alta y del detalle («añadir
-hacienda»), sin pantalla de menú propia (`V-03`).
+hacienda»), sin pantalla de menú propia (`V-03`, cerrada).
 
 ### 4.5 El subdominio
 
@@ -226,8 +226,9 @@ Muy parecida al plan básico de Nupcialis. Secciones, en el orden por defecto:
 6. **Preguntas frecuentes**: el componente de Nupcialis, íntegro.
 7. **Regalos**: si su visibilidad lo indica.
 
-Se ordenan y se ocultan desde «La Web». Sin `noindex` desconectable: ninguna web de
-Veta se indexa (`V-04`).
+Se ordenan y se ocultan desde «La Web». **Las webs publicadas salen en Google**
+(`V-04`): el `noindex` viene en el HTML servido y la web lo quita solo si la boda está
+publicada; borradores y archivadas no se indexan nunca.
 
 ### 5.2 Fuentes en la web
 
@@ -420,7 +421,9 @@ Gabriel el 2026-11-29). Carmen nunca tiene el secreto:
    el hash del `id`, **quema el código** y marca la fecha de activación.
 3. La página les enseña **su enlace privado**, con tres formas de quedárselo:
    copiarlo, compartirlo (menú de compartir del móvil) y **un segundo QR** para que el
-   otro miembro de la pareja lo escanee en ese momento. Y un aviso claro: _guardadlo:
+   otro miembro de la pareja lo escanee en ese momento. Hay **un solo QR de
+   activación** y **un solo enlace privado para los dos**: el segundo QR es el mismo
+   enlace, no otro. Y un aviso claro: _guardadlo:
    si lo perdéis, nadie puede recuperar las respuestas_.
 
 **Hasta que no se activa, el formulario no admite respuestas y la web no se puede
@@ -428,8 +431,8 @@ publicar** (obligatorio, decidido por Gabriel). En concreto:
 
 - El botón **Publicar** del detalle está desactivado mientras la sección
   Confirmación esté visible y sin activar, con el motivo dicho al lado y el botón
-  para generar el QR. Si la boda no usa confirmaciones (sección oculta), no hace
-  falta activar (`V-14`).
+  para generar el QR. Si la boda no usa confirmaciones (sección oculta), se publica
+  sin activar (`V-14`, cerrada).
 - El **listado** enseña el chip «Confirmaciones sin activar».
 - Los **avisos** añaden uno: «Confirmaciones sin activar», con el mismo umbral que
   «Web sin publicar».

@@ -6,9 +6,10 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!--
-      Ninguna web de Veta se indexa (V-04), y la etiqueta viene en el HTML
-      servido, no la pone la aplicación al arrancar: un rastreador que no
-      ejecute JavaScript tampoco debe indexarla.
+      Las webs publicadas sí salen en Google (V-04), pero el fallo seguro es no
+      aparecer: la etiqueta viene en el HTML servido y la web pública la quita
+      solo cuando la boda está publicada. El panel, los borradores y las
+      archivadas se quedan con ella.
     -->
     <meta name="robots" content="noindex, nofollow" />
     <!-- Sin favicon propio todavía: esto evita que el navegador pida uno que no existe. -->

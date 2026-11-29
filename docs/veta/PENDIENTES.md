@@ -8,10 +8,10 @@ se marca aquí como cerrada.
 | ---- | ------------------------------------------ | ---------------------------- |
 | V-01 | Mención a Nupcialis en las webs            | Apagada, en standby          |
 | V-02 | Dominio definitivo                         | **Esperando a Carmen**       |
-| V-03 | Gestión del catálogo de haciendas/iglesias | **Pregunta a Gabriel**       |
-| V-04 | Indexación en buscadores                   | **Pregunta a Gabriel**       |
+| V-03 | Gestión del catálogo de haciendas/iglesias | Cerrada: desde el popup      |
+| V-04 | Indexación en buscadores                   | Cerrada: sí salen en Google  |
 | V-05 | Número de colores y papel de cada uno      | **Esperando a Carmen**       |
-| V-06 | Tamaño de las imágenes                     | **Pregunta a Gabriel**       |
+| V-06 | Tamaño de las imágenes                     | Cerrada: 3000 px, PNG o JPG  |
 | V-07 | Quién genera el enlace de los novios       | Cerrada: QR de activación    |
 | V-08 | Carmen ve cuántas respuestas hay           | Cerrada: no ve nada          |
 | V-09 | Umbrales de los avisos por defecto         | Cerrada: 60/30/30, editables |
@@ -19,7 +19,7 @@ se marca aquí como cerrada.
 | V-11 | Fuentes por plantilla o elegidas           | Cerrada: Carmen las elige    |
 | V-12 | Reiniciar si los novios pierden el enlace  | Supuesto, a validar          |
 | V-13 | `vercel.json` de Nupcialis                 | Cambiado, a validar          |
-| V-14 | Publicar sin confirmaciones                | Supuesto, a validar          |
+| V-14 | Publicar sin confirmaciones                | Cerrada: se puede publicar   |
 
 ---
 
@@ -35,18 +35,18 @@ Carmen está decidiéndolo (respuesta 34). Mientras, `environment.prod.ts` lleva
 `dominio-veta-pendiente.com`. Hace falta antes de V4.5 y para la redirección de
 `vetaec.com/webs`.
 
-### V-03 · Haciendas e iglesias: dónde se gestionan — **pregunta a Gabriel**
+### V-03 · Haciendas e iglesias — **cerrada**
 
-El encargo no pone una pantalla de «Haciendas e iglesias» en el menú. Lo que he hecho:
-se dan de alta **desde el propio popup de la boda** («+ Añadir una hacienda que no
-está»), sin salir de él. **Pregunta**: ¿te vale así, o quieres una entrada más en el
-menú para verlas todas, editarlas y borrarlas?
+Se dan de alta desde el popup de la boda, sin entrada propia en el menú (Gabriel,
+2026-11-29).
 
-### V-04 · Que las webs no salgan en Google — **pregunta a Gabriel**
+### V-04 · Indexación — **cerrada: sí salen en Google**
 
-Lo que he hecho: **ninguna web de Veta aparece en Google** (llevan la etiqueta
-`noindex`), sin opción de cambiarlo. Son webs que se reparten por enlace. **Pregunta**:
-¿te vale, o hay novios que querrían salir al buscar sus nombres?
+Gabriel quiere que las webs salgan en Google (2026-11-29). Como en Nupcialis, la
+etiqueta `noindex` viene en el HTML servido y **la quita la web solo cuando la boda está
+publicada**: un borrador no se indexa nunca, y una **archivada tampoco** («Esta boda ya
+se celebró» no debería ser lo primero al buscar sus nombres un año después). Sin
+interruptor por boda.
 
 ### V-05 · Paletas: cuántos colores y qué papel tiene cada uno — **esperando a Carmen**
 
@@ -62,18 +62,11 @@ superficie, texto y acento). Provisional (`repartirPapeles` en `dominio/paletas.
 Si Carmen prefiere asignarlos ella (p. ej. arrastrando cada muestra a su papel), se
 añade al formulario de la paleta sin cambiar el modelo.
 
-### V-06 · Tamaño de las imágenes — **pregunta a Gabriel**
+### V-06 · Tamaño de las imágenes — **cerrada**
 
-Dijiste que lo eligiéramos nosotros. Lo que he propuesto:
-
-- Carmen entrega cada acuarela a **3000 px en el lado largo**, en PNG (si tiene
-  transparencia) o JPG. Máximo 25 MB por fichero.
-- Se guarda ese original, y el servidor saca **cuatro copias ligeras** (WebP a 480,
-  960, 1600 y 2400 px). Un invitado en el móvil descarga la de 960 (unos 200 kB), nunca
-  el original.
-
-**Pregunta**: ¿le paso a Carmen «3000 px en el lado largo, PNG o JPG»? Esto queda
-pendiente también de cómo centralices las subidas (V-10).
+Carmen entrega a **3000 px en el lado largo**, en **PNG o JPG** (ella usa PNG; se
+admiten los dos). Máximo 25 MB. El servidor genera WebP a 480, 960, 1600 y 2400 px y
+la web nunca sirve el original.
 
 ### V-07 · Quién genera el enlace de los novios — **cerrada**
 
@@ -127,9 +120,7 @@ puede comparar, construye, que es el fallo seguro. Si prefieres no tocar el desp
 de Nupcialis ahora, se revierte esa línea y Nupcialis seguirá construyendo en cada push
 a `main`.
 
-### V-14 · Publicar sin confirmaciones — **a validar**
+### V-14 · Publicar sin confirmaciones — **cerrada**
 
-La regla es «sin activar no se publica». Supuesto: si Carmen **oculta la sección
-Confirmación** porque esa boda no quiere formulario, no hace falta activar nada y se
-puede publicar. Si prefieres que la activación sea obligatoria siempre, es quitar esa
-excepción.
+Si la sección Confirmación está oculta, se publica sin activar nada (Gabriel,
+2026-11-29). Si está visible, hace falta la activación por QR.
