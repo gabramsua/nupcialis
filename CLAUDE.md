@@ -3,6 +3,18 @@
 SaaS multi-tenant de organización de bodas. Cada pareja tiene su web pública en
 `<slug>.nupcialis.com` y un panel privado donde activa y configura sus módulos.
 
+## Veta, la segunda aplicación del workspace
+
+En `projects/veta` vive **Veta**: la herramienta del estudio de Carmen para montar
+webs de boda sobre el plan básico de Nupcialis, con su propio proyecto de Firebase y
+de Vercel. Si trabajas en ella, su guía es **`projects/veta/CLAUDE.md`** y sus
+documentos están en `docs/veta/`.
+
+Lo que importa desde aquí: Veta **importa** código de `src/app` (alias
+`@nupcialis/*`). Si cambias algo compartido —design system, módulos del panel del plan
+básico, componentes públicos—, compila y prueba también Veta
+(`npm run build:veta`, `npm run test:veta`). Y al revés: nada de Veta entra en `src/`.
+
 ## Antes de tocar código
 
 Lee siempre, en este orden:

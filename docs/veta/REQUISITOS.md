@@ -1,0 +1,472 @@
+# Veta — Documento de requisitos
+
+**Producto:** herramienta interna de **Veta Estudio Creativo** (Carmen) para montar y
+mantener las webs de boda de sus clientes, con sus acuarelas, su papelería y sus
+paletas. Los novios **no** tienen panel: la web la monta Veta.
+**Base:** el plan básico de Nupcialis, reutilizado desde el mismo repositorio (§2).
+**Fecha del documento:** 2026-11-29
+**Fuente:** `docs/veta/ENCARGO.md` (el encargo y las 35 respuestas). Lo que no está ahí
+y se ha decidido para poder avanzar está marcado con su `V-xx` de `PENDIENTES.md`.
+
+---
+
+## 1. Visión y actores
+
+Carmen vende a cada pareja papelería, acuarelas y, ahora, la web. Para ella la web
+tiene que ser **un paso más del encargo, no un proyecto**: dar de alta la boda con
+cuatro datos, subir las acuarelas que contrataron, elegir plantilla y paleta, ordenar
+las secciones al gusto de los novios y publicar.
+
+| Actor          | Quién                    | Acceso                                                            |
+| -------------- | ------------------------ | ----------------------------------------------------------------- |
+| **Estudio**    | Carmen (Veta)            | Panel en `<dominio>/webs`, correo y contraseña importados de Veta |
+| **Superadmin** | Gabriel                  | El mismo panel, con Google. Ve y puede todo lo del estudio        |
+| **Novios**     | La pareja                | **Sin panel.** Solo un enlace privado a sus confirmaciones (§7)   |
+| **Invitado**   | Cualquiera con el enlace | Web pública en `<slug>.<dominio>`. Sin identificarse nunca        |
+
+Hoy el estudio es **una sola cuenta**. El modelo admite más (§3), pero no se
+construye pantalla de usuarios: si hace falta otra, la da de alta Gabriel.
+
+**Cliente único.** Veta no es el primer caso de un «plan agencia»: no se construye
+nada multi-estudio. Todo lo que sea de Veta vive en el proyecto de Veta.
+
+**Marca blanca total**, con el interruptor preparado y apagado (`V-01`): ninguna web
+de Veta dice «Nupcialis».
+
+---
+
+## 2. Arquitectura
+
+### 2.1 Decisiones cerradas
+
+| Área                 | Decisión                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Repositorio          | **El de Nupcialis**, como segunda aplicación del workspace de Angular (`projects/veta`)                          |
+| Código compartido    | Design system, módulos del panel del plan básico y componentes públicos: **los mismos ficheros**, no una copia   |
+| Datos                | **Proyecto de Firebase propio** (Firestore, Auth, Storage, Functions, App Check). Nada se comparte con Nupcialis |
+| Hosting              | **Proyecto de Vercel propio**, rama `main`, con su «Ignored Build Step»                                          |
+| Dominio              | `<slug>.<dominio>` para cada web y `<dominio>/webs` para el panel. Dominio por decidir (`V-02`)                  |
+| Web de Veta          | Sigue en su Firebase Hosting. `vetaec.com/webs` **redirige** a `<dominio>/webs` (Firebase no hace de proxy)      |
+| Modelo de datos      | **El de Nupcialis** para todo lo que se reutiliza (`weddings/{id}`, `faqs`, `formQuestions`, proyección pública) |
+| Mejoras de Nupcialis | Las de los módulos reutilizados llegan solas. Los módulos nuevos llegan **desconectados**                        |
+| i18n                 | Transloco con ámbito `veta`. Español; todas las cadenas en fichero desde el primer commit                        |
+
+### 2.2 Cómo se reparte el código
+
+```
+src/app/                    Nupcialis. La app de Veta importa de aquí lo compartido.
+projects/veta/src/
+  environments/             configuración de Firebase de Veta (sustituye a la de Nupcialis al compilar)
+  app/
+    dominio/                lógica pura de Veta: avisos, paletas, bodas, cifrado… con sus tests
+    core/                   puertas y servicios propios (bodas, catálogos, galería, fuentes)
+    features/
+      panel/                el panel de Carmen: shell, bodas, avisos, paletas, fuentes…
+      web/                  la web pública de Veta (portada, programa, cómo llegar…)
+      respuestas/           la página privada de los novios
+  public/i18n/veta/es.json  las cadenas de Veta (ámbito `veta`)
+```
+
+**La configuración de Firebase se sustituye al compilar** (`fileReplacements` de
+`angular.json`): el código compartido importa `environments/environment`, y en el
+build de Veta ese fichero es el de Veta. Así ningún componente de Nupcialis tiene
+que saber para quién compila.
+
+### 2.3 La boda que se edita: `BODA_ACTIVA`
+
+Los stores del panel de Nupcialis sacaban el `weddingId` del claim de la pareja
+(regla 1 de Nupcialis). En Veta no hay pareja con sesión: Carmen abre una boda de su
+lista. Los stores lo piden ahora a `injectBodaActiva()` (`src/app/core/boda-activa`):
+si alguien provee `BODA_ACTIVA`, esa boda; si no, la de la sesión. Nupcialis no lo
+provee y no nota nada. Veta lo provee en la ruta del detalle, con el id de la ruta.
+
+**Eso no es sacar permisos de la URL.** El permiso sale del claim `estudio` y lo
+deciden las reglas del proyecto de Veta (§3); la URL solo dice cuál de sus bodas
+quiere ver. La regla de oro 1 de Veta queda así: **ningún permiso sale de la URL ni
+de un campo que mande el cliente**.
+
+---
+
+## 3. Autenticación y autorización
+
+- **Claims**: `{ estudio: true }` para Carmen y `{ superadmin: true }` para Gabriel.
+  Los pone una función con el Admin SDK; el cliente no los escribe nunca.
+- **Métodos**: correo y contraseña, y Google. **Solo en el dominio del panel**: las
+  webs de los novios no tienen acceso de nadie, así que no hay que autorizar un
+  dominio por boda (la regla 8 de Nupcialis no aplica en Veta).
+- **Importar a Carmen sin contraseña nueva**: si su cuenta está en el Firebase Auth
+  del proyecto de la web de Veta, se exporta con sus hashes
+  (`firebase auth:export`) y se importa en el proyecto nuevo (`auth:import` con los
+  parámetros de hash del proyecto de origen). Lo hace Gabriel (`PARA-GABRIEL.md`).
+- **Lo que puede el estudio**: todo lo del panel. **Lo que no puede nadie** desde el
+  navegador: los campos de sistema (`status`, `slug`, `ownerUids`, contadores), que
+  los mueve el servidor, y **leer las respuestas de los invitados** (§7).
+
+---
+
+## 4. Bodas
+
+### 4.1 El alta
+
+Popup con el mínimo:
+
+| Campo                | Dónde se guarda                     | Notas                                                   |
+| -------------------- | ----------------------------------- | ------------------------------------------------------- |
+| Nombre del novio     | `couple.partnerA`                   | Mismo campo que Nupcialis: la portada lo pinta ya       |
+| Nombre de la novia   | `couple.partnerB`                   | Ídem. Las etiquetas «novio»/«novia» son solo del panel  |
+| Fecha de la boda     | `weddingDate`                       | Medianoche UTC del día, como en Nupcialis               |
+| Fecha de lanzamiento | `veta.launchDate`                   | **Solo referencia** para los avisos. Publicar es manual |
+| Hacienda             | `veta.venueId` + `veta.venueText`   | Del catálogo, y además texto propio (§4.4)              |
+| Iglesia              | `veta.churchId` + `veta.churchText` | Ídem. Sin iglesia = ceremonia civil                     |
+| Info completa        | `veta.infoCompleta`                 | Casilla de Carmen. **No impide publicar nunca**         |
+| Subdominio (slug)    | `slug`                              | Propuesto desde los nombres; Carmen lo cambia (§4.5)    |
+
+Al crear la boda el servidor:
+
+1. Reserva el slug en `slugs/{slug}` por transacción.
+2. Crea `weddings/{id}` en **borrador** con el plan básico de Veta (§5).
+3. **Copia** las preguntas precargadas del formulario (§6.1) y las FAQ precargadas
+   (§6.2) en la boda. Copia, no referencia: lo que se cambie después en la plantilla
+   no toca las bodas ya creadas.
+4. Recuerda los ajustes que Carmen dejó en la boda anterior cuando el encargo lo
+   pide (el autobús de «Cómo llegar», §5.4).
+
+### 4.2 El listado
+
+- Tabla con todas las bodas: nombres, fecha, lanzamiento, hacienda, iglesia, estado,
+  info completa y aviso (§8).
+- **Filtros por todos los campos**: texto (nombres, slug), rango de fechas de boda y
+  de lanzamiento, hacienda, iglesia, estado e info completa.
+- **Agrupar** por hacienda, iglesia o info completa.
+- CRUD: crear (popup), abrir el detalle, editar los datos del alta y borrar.
+- **Borrar** pide escribir el slug para confirmar y borra datos, slug y ficheros
+  propios de la boda (no las imágenes de la galería, que son de Carmen). Archivar
+  (§4.3) es lo normal; borrar es para errores.
+
+### 4.3 Estados
+
+`draft` (**Borrador**) → `active` (**Publicada**) → `archived` (**Archivada**), los
+mismos valores que Nupcialis.
+
+- Toda boda nace en borrador. Un borrador **no se ve**: su subdominio responde como
+  inexistente.
+- Publicar y volver a borrador: botón en el detalle. No exige nada (ni la casilla).
+- **Archivar**: botón en el detalle, y aviso cuando toca (§8). No borra ninguna
+  imagen, texto ni dato.
+- **Una archivada dice «Esta boda ya se celebró»** con los nombres. Es distinto de
+  Nupcialis, donde una boda en cuarentena se comporta como inexistente, y es lo que
+  pidió Gabriel. Las respuestas siguen accesibles para los novios.
+- **Reactivar** una archivada: botón, aunque no se espere usarlo.
+
+### 4.4 Haciendas e iglesias
+
+Catálogo `lugares/{id}` reutilizable entre bodas:
+
+```
+lugares/{lugarId}
+  tipo: 'hacienda' | 'iglesia'
+  nombre: string
+  direccion: string
+  coords: { lat, lng } | null      // para el botón de Google Maps
+  texto: string                    // HTML de Jodit, saneado en servidor
+  imagenes: string[]               // ids de la galería (sus acuarelas)
+```
+
+Y en cada boda, **además**, un texto propio de la hacienda y de la iglesia
+(`veta.venueText`, `veta.churchText`), con Jodit y fuente a elegir: Carmen lo pidió
+expresamente. Al elegir un lugar del catálogo, su texto se copia como punto de
+partida y se edita en la boda.
+
+Gestión del catálogo: desde el propio selector del alta y del detalle («añadir
+hacienda»), sin pantalla de menú propia (`V-03`).
+
+### 4.5 El subdominio
+
+Lo decide Veta al crear o editar la boda (lo habla antes con los novios). Mismas
+reglas que Nupcialis: minúsculas, dígitos y guiones, 3–40 caracteres, únicos por
+transacción, y la lista de reservados más `webs`. Cambiarlo libera el anterior; los
+enlaces viejos dejan de funcionar y el panel lo avisa antes.
+
+---
+
+## 5. El detalle de una boda
+
+Es **el panel del plan básico de Nupcialis**, con sus pantallas y su estética,
+abierto sobre la boda elegida. Lo que entra:
+
+| Pantalla de Nupcialis        | En Veta                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| Datos de la boda             | Sí, **sin** «Cómo entran los invitados» ni «Acompañantes». Con la foto de portada    |
+| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                 |
+| Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada          |
+| Formulario de confirmaciones | Sí, sobre las preguntas copiadas al crear la boda (§6.1). Sin preguntas por invitado |
+| Cómo llegar (mapa)           | Sí, y además las plantillas de imágenes de Veta (§5.4)                               |
+| Regalos                      | Sí, con su visibilidad                                                               |
+| Autobuses                    | Sí, íntegro                                                                          |
+| Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                        |
+| Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                       |
+| Acuarelas de la boda         | **Nuevo**: las imágenes de esta boda, subidas o traídas de la galería (§6.5)         |
+
+Todo lo demás de Nupcialis (invitados, mesas, quiz, galería de invitados, playlist,
+libro, presupuesto…) **no existe** en Veta. Si un día se reutiliza algo más, llega
+desconectado.
+
+### 5.1 La web pública
+
+Muy parecida al plan básico de Nupcialis. Secciones, en el orden por defecto:
+
+1. **Portada**: acuarela o foto (la sube Veta), nombres y cuenta atrás. Puede llevar
+   un texto con Jodit y fuente a elegir.
+2. **Programa** (§5.3).
+3. **Cómo llegar** (§5.4).
+4. **Autobuses**: el componente de Nupcialis, íntegro.
+5. **Confirmación**: el formulario de Nupcialis, **abierto y cifrado** (§7).
+6. **Preguntas frecuentes**: el componente de Nupcialis, íntegro.
+7. **Regalos**: si su visibilidad lo indica.
+
+Se ordenan y se ocultan desde «La Web». Sin `noindex` desconectable: ninguna web de
+Veta se indexa (`V-04`).
+
+### 5.2 Fuentes en la web
+
+Donde hoy una plantilla de Nupcialis fija su tipografía, en Veta Carmen puede elegir
+la de títulos y la de texto entre las precargadas y las suyas (§6.4). Se aplica con
+variables CSS sobre la plantilla, igual que la paleta.
+
+### 5.3 Programa
+
+Dos modos, elegidos con un botón expreso:
+
+- **Imagen** (lo normal): la sube Veta a cada boda.
+- **Timeline de la herramienta**: la cronología del día de Nupcialis.
+
+### 5.4 Cómo llegar
+
+Dos opciones:
+
+- **A. Una imagen PNG** que sube Veta. Debajo, **dos botones** a Google Maps
+  (ceremonia y celebración) si la ceremonia es religiosa, o **uno** si es civil.
+- **B. Una de cuatro plantillas fijas**, con las imágenes que sube Veta:
+
+| Plantilla | Composición                                                                   |
+| --------- | ----------------------------------------------------------------------------- |
+| 1         | Dos imágenes en diagonal: una arriba a la izquierda y otra abajo a la derecha |
+| 2         | Como la 1, con una tercera imagen ocupando **todo** el fondo                  |
+| 3         | Tres imágenes en **V**. **En móvil la V se convierte en «>»**                 |
+| 4         | Como la 3, con una cuarta imagen ocupando **todo** el fondo                   |
+
+En las dos opciones:
+
+- **Texto opcional** con Jodit, **siempre debajo** del banco de imágenes.
+- **Autobús**: al final, un icono de autobús con una etiqueta breve que lleva a la
+  sección de Autobuses. Lo decide una casilla por boda **que se recuerda** para la
+  siguiente boda que se cree (`ajustes/recordados.autobusEnComoLlegar`).
+
+```
+weddings/{id}.veta.comoLlegar
+  modo: 'imagen' | 'plantilla'
+  plantilla: 1 | 2 | 3 | 4
+  imagenes: { [hueco: string]: imagenId }   // 'unica' | 'a' | 'b' | 'c' | 'fondo'
+  texto: string                             // HTML saneado
+  autobus: { mostrar: boolean, etiqueta: string }
+```
+
+### 5.5 Imágenes de la boda
+
+Toda imagen de la web (portada, programa, cómo llegar) es **una referencia a una
+imagen de la galería** (§6.5), no una copia: Carmen sube cada acuarela una vez y la
+reutiliza. Subir desde el detalle de la boda la guarda en la galería, en una carpeta
+de esa boda.
+
+---
+
+## 6. Las pantallas de Carmen
+
+### 6.1 Formulario de confirmación (plantilla)
+
+Las preguntas precargadas para todas las bodas, con el mismo editor de Nupcialis
+(tipos, opciones, obligatoria, «solo a quien confirma que viene»). Se **copian** al
+crear cada boda y después se editan o borran en la boda. Sin `target` de acompañante
+ni `mapsTo`: no hay invitados en los que aterrizar.
+
+### 6.2 Preguntas frecuentes (plantilla)
+
+Exactamente igual que la anterior, con el editor de FAQ de Nupcialis.
+
+### 6.3 Paletas
+
+**Tiene que ser extraordinariamente sencilla.**
+
+```
+paletas/{paletaId}
+  nombre: string
+  colores: string[]     // 3–6 hexadecimales '#RRGGBB' (V-05: número exacto pendiente)
+  orden: number
+```
+
+- Alta en una línea: nombre y los hexadecimales **pegados de una vez** (separados por
+  espacios, comas o saltos de línea; con o sin `#`; de 3 o 6 cifras). Se ven las
+  muestras al instante.
+- **Ordenar por tonalidad** según el **color principal** (el primero), con los
+  grises al final. También orden manual.
+- Editar y borrar en el sitio. Borrar una paleta usada no toca ninguna boda: cada
+  boda guarda **su copia**.
+- **Del hex a la web**: la web de Nupcialis necesita seis colores con papel
+  (`primary`, `secondary`, `background`, `surface`, `text`, `accent`). Mientras no se
+  confirme con Carmen (`V-05`), se reparten por posición y lo que falta se deriva:
+  el primero es el principal, el más claro hace de fondo, el más oscuro de texto. El
+  panel avisa (sin bloquear) si texto y fondo no alcanzan el contraste AA.
+
+### 6.4 Fuentes
+
+- Precargadas: las de las plantillas de Nupcialis.
+- Subidas: **se acepta cualquier formato** (TTF, OTF, WOFF, WOFF2) y se convierte a
+  WOFF2 en el servidor. Las licencias las asume Carmen.
+- **Todo selector de fuente enseña cada nombre escrito en su fuente.** El `<select>`
+  nativo no lo permite en móvil ni en Safari, así que es un componente propio
+  (`np-selector-fuente`) que carga cada fuente al dibujar la lista.
+
+```
+fuentes/{fuenteId}
+  nombre: string
+  familia: string          // nombre CSS único: 'veta-<id>'
+  origen: 'precargada' | 'subida'
+  ficheros: [{ peso: number, estilo: 'normal' | 'italic', ruta: string }]  // WOFF2 en Storage
+```
+
+### 6.5 Galería
+
+Carpetas **de un solo nivel** («esto no es Drive»): crear, renombrar, borrar
+(vacía) y mover imágenes entre ellas. Las imágenes se reutilizan entre bodas
+(acuarelas de iglesias, haciendas…).
+
+**Las imágenes son de muy alta calidad y pesan mucho.** Decisión (`V-06`):
+
+| Qué                   | Valor                                                                          |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Lo que entrega Carmen | **3000 px en el lado largo**, PNG (con transparencia si la lleva) o JPG        |
+| Máximo por fichero    | 25 MB                                                                          |
+| Original              | Se guarda tal cual en Storage. Nunca lo descarga un invitado                   |
+| Variantes             | WebP a **480, 960, 1600 y 2400 px** en el lado largo, generadas en el servidor |
+| En la web             | `srcset` con las variantes: un móvil descarga la de 960                        |
+
+```
+galeria/{imagenId}
+  carpetaId: string
+  nombre: string
+  original: { ruta, ancho, alto, bytes, tipo }
+  variantes: { 480, 960, 1600, 2400 }       // rutas WebP; aparecen cuando el servidor termina
+  usos: string[]                            // weddingIds que la referencian
+carpetas/{carpetaId}
+  nombre: string
+  orden: number
+```
+
+**Borrar una imagen usada**: se avisa con los datos de cada boda que la usa —
+nombres, fecha y estado—, separando **archivadas** y **en uso**, y se pregunta
+igualmente.
+
+---
+
+## 7. Confirmaciones: abiertas y cifradas
+
+### 7.1 El formulario
+
+- **Abierto**: sin lista de invitados, sin acceso, sin dígitos. Cualquiera con el
+  enlace puede contestar.
+- **No se evitan duplicados ni respuestas de broma** (decidido). Sí hay límite por IP
+  y App Check, para que nadie lo inunde con un script.
+- El formulario de Nupcialis exige sesión de invitado verificada; en Veta se usa su
+  pintura y su validación (tipos, obligatorias, visibilidad condicional), con una
+  puerta distinta que no pide sesión.
+
+### 7.2 Nadie más que los novios lee las respuestas
+
+Pedido por Gabriel: **ni Carmen ni él deben poder leer las respuestas.** Se resuelve
+con cifrado en el navegador, de forma que el servidor solo guarda texto cifrado:
+
+1. **Cada boda tiene un par de claves** (ECDH P-256). La pública se guarda en la
+   boda; la privada solo existe **envuelta** (AES-GCM) con un secreto que viaja en
+   el enlace de los novios.
+2. **El invitado cifra en su navegador** antes de enviar: clave efímera ECDH contra
+   la pública de la boda, HKDF-SHA-256 y AES-GCM. El servidor recibe un sobre que no
+   puede abrir.
+3. **El enlace de los novios** es `https://<slug>.<dominio>/respuestas#<id>.<secreto>`:
+   todo va **después del `#`**, que el navegador no manda nunca al servidor (ni a
+   Vercel, ni a los logs). La página manda solo el `id` para pedir los sobres; el
+   secreto desenvuelve la clave privada en el navegador, que descifra y enseña las
+   respuestas y el Excel.
+4. **Token superlargo**: `id` de 32 bytes y secreto de 32 bytes, en base64url
+   (87 caracteres en total). El servidor guarda solo el hash SHA-256 del `id`.
+5. **Regenerar** desde la propia página de los novios: con el secreto viejo
+   desenvuelve la clave y la vuelve a envolver con uno nuevo y un `id` nuevo. El
+   enlace viejo deja de valer y **no se pierde ninguna respuesta**.
+
+**Quién genera el enlace** (`V-07`, a decidir): si lo genera Carmen y se lo pasa a
+los novios, Carmen lo ha tenido delante. La alternativa es que Carmen mande a los
+novios un enlace de **activación** de un solo uso y sea el navegador de los novios
+el que cree las claves; entonces Carmen nunca tiene el secreto, pero el formulario
+no admite respuestas hasta que los novios lo activan. Las primitivas sirven para
+las dos; mientras no se decida se construye la segunda, que es la que cumple lo
+pedido.
+
+**Lo que esto no promete**, para decirlo con honestidad: quien controla el código
+que se sirve (nosotros) podría cambiarlo para quedarse con el secreto. Lo que se
+garantiza es que **los datos guardados no se pueden leer** sin el enlace, ni por
+Carmen desde su panel, ni por nosotros desde la consola de Firebase. La confianza
+en el código se cubre con el contrato de encargado del tratamiento (§9).
+
+**Lo que sí ve Carmen**: cuántas respuestas hay (metadato, no contenido) (`V-08`).
+
+**Si los novios pierden el enlace**, las respuestas no se pueden recuperar. Carmen
+puede **reiniciar** las claves de la boda: las respuestas anteriores quedan
+ilegibles para siempre, y el panel lo dice antes con todas las letras.
+
+```
+weddings/{id}/privado/respuestas        // solo Admin SDK
+  clavePublica: JWK
+  clavePrivadaEnvuelta: { iv, ct, sal }
+  idHash: string                         // SHA-256 del id del enlace
+  activadoEn: Timestamp | null
+weddings/{id}/sobres/{sobreId}           // cerrada al cliente: entra y sale por función
+  epk: JWK, iv: string, ct: string, version: 1, creadoEn: Timestamp
+```
+
+---
+
+## 8. Avisos
+
+Tres umbrales configurables en la propia pantalla de avisos, **en días contados
+desde la fecha de la boda**:
+
+| Aviso             | Salta cuando                                            | Por defecto (`V-09`) |
+| ----------------- | ------------------------------------------------------- | -------------------- |
+| Empezar acuarelas | Faltan ≤ N días para la boda y la boda está en borrador | 60                   |
+| Web lista         | Faltan ≤ N días y la boda **no** está publicada         | 30                   |
+| Archivar          | Han pasado ≥ N días desde la boda y sigue publicada     | 30                   |
+
+- **Badge rojo** en el menú con cuántas bodas tienen algún aviso. De momento solo el
+  badge: ni correo ni notificación.
+- El color no viaja solo: el badge lleva número y la pantalla dice qué aviso es y de
+  qué boda, con icono y texto.
+- La pantalla lista las bodas con aviso, ordenadas por urgencia, con el botón que lo
+  resuelve (abrir la boda, publicar, archivar).
+- Ajustes en `ajustes/avisos { acuarelasDias, webDias, archivarDias }`.
+
+---
+
+## 9. Requisitos no funcionales
+
+- **Sistema visual**: el de los paneles de Nupcialis (tokens, iconos Phosphor, color
+  - icono + texto). La web pública usa la paleta de la boda.
+- **Rendimiento**: el presupuesto de la web pública de Nupcialis (200 kB de JS
+  comprimido) vale igual. El invitado abre la web desde WhatsApp con datos móviles,
+  y las acuarelas pesan: nunca se sirve un original.
+- **Protección de datos**: todo a nombre de Veta (responsable del tratamiento).
+  Nosotros somos encargados: contrato de encargado entre Veta y Gabriel. Política de
+  privacidad de cada web a nombre de Veta. Las respuestas, cifradas (§7).
+- **i18n**: todas las cadenas en ficheros, con interpolaciones, aunque hoy solo haya
+  castellano.
+- **Seguridad**: las reglas de oro de Nupcialis que aplican (saneado del HTML en
+  servidor, campos de sistema solo desde el servidor) más las de Veta
+  (`projects/veta/CLAUDE.md`). Toda regla nueva con su test de aislamiento.

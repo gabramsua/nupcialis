@@ -1,0 +1,52 @@
+# Veta — Tareas
+
+Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases están en
+`PLAN-IMPLEMENTACION.md`.
+
+## Hecho
+
+### 2026-11-29
+
+- [x] Encargo y respuestas guardados en `ENCARGO.md`; requisitos, plan, pendientes y
+      guía (`projects/veta/CLAUDE.md`).
+- [x] `BODA_ACTIVA` / `injectBodaActiva()`: los 18 stores del panel de Nupcialis ya
+      pueden trabajar sobre una boda que no es la de la sesión. Nupcialis sin cambios.
+- [x] Iconos `text-aa` y `folder-simple` en el sprite del panel.
+- [x] Workspace con la app `veta`: `angular.json`, `fileReplacements` del environment,
+      alias `@nupcialis/*`, prefijo `veta` en eslint, scripts `*:veta`.
+- [x] `projects/veta/vercel.json` y el «Ignored Build Step» de Nupcialis que ignora Veta
+      (V-13).
+- [x] Shell del panel en `/webs` con el menú del encargo y una pantalla «en camino» por
+      entrada.
+- [x] Dominio con tests: avisos, bodas (filtros, agrupación, slug), paletas (lectura,
+      tonalidad, papeles, contraste) y **cifrado de las confirmaciones**.
+- [x] Pantalla de paletas funcionando en memoria.
+
+## Ahora (V0)
+
+- [ ] **Gabriel**: crear el proyecto de Firebase de Veta (`PARA-GABRIEL.md` §1).
+- [ ] **Gabriel**: crear el proyecto de Vercel de Veta (`PARA-GABRIEL.md` §2).
+- [ ] **Gabriel**: decidir V-07 (quién genera el enlace de los novios).
+- [ ] `functions-veta/`: paquete de funciones de Veta que reutiliza `functions/src/dominio`
+      (saneado de HTML, proyección pública, slugs). Decidir si es paquete aparte o un
+      segundo `codebase` del mismo.
+- [ ] Acceso: `sesionDesdeClaims` de Veta con `estudio` y `superadmin`, guarda del
+      panel, pantalla de entrada con correo/contraseña y Google.
+- [ ] Reglas de Firestore y Storage de Veta + batería de aislamiento (`tests/veta/`).
+- [ ] Puertas de Firestore para paletas y avisos; quitar `PALETAS_DE_MUESTRA`.
+
+## Después (V1)
+
+- [ ] `provisionWedding` de Veta.
+- [ ] Popup de alta, listado con filtros y agrupación (el dominio ya está).
+- [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
+- [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
+      portada: ver cómo ocultarlas en el componente de Nupcialis sin romperlo (entrada
+      opcional o configuración por token).
+
+## Surgido
+
+- [ ] La rama tenía un `.git/rebase-apply` vacío del 26 de noviembre (git decía «You are
+      currently rebasing»). No lo he tocado: es de Gabriel.
+- [ ] `npm test` ahora es `ng test nupcialis`: con dos proyectos, `ng test` a secas
+      corre solo el primero, pero mejor explícito.
