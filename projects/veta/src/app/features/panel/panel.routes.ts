@@ -4,6 +4,17 @@ import { provideTranslocoScope } from '@jsverse/transloco';
 import { provideAppCheck } from '@nupcialis/core/firebase/appcheck.providers';
 import { provideFirebaseAuth } from '@nupcialis/core/firebase/auth.providers';
 import { provideFirestore } from '@nupcialis/core/firebase/firestore.providers';
+import { provideAlojamientos } from '@nupcialis/core/alojamientos/alojamientos.providers';
+import { provideCronologia } from '@nupcialis/core/cronologia/cronologia.providers';
+import { provideFaqs } from '@nupcialis/core/faqs/faqs.providers';
+import { provideFirebaseFunctions } from '@nupcialis/core/firebase/functions.providers';
+import { provideFirebaseStorage } from '@nupcialis/core/firebase/storage.providers';
+import { provideInvitados } from '@nupcialis/core/invitados/invitados.providers';
+import { provideUbicaciones } from '@nupcialis/core/mapa/ubicaciones.providers';
+import { providePersonas } from '@nupcialis/core/personas/personas.providers';
+import { provideRegalosDelPanel } from '@nupcialis/core/regalos/regalos-panel.providers';
+import { providePreguntas } from '@nupcialis/core/rsvp/preguntas.providers';
+import { PUERTA_RESPUESTAS } from '@nupcialis/core/rsvp/respuestas-gateway';
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
 import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
@@ -18,6 +29,7 @@ import { AccesoStore } from './acceso/acceso.store';
 import { guardaEstudio, guardaYaDentro } from './acceso/guardas';
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { BodasStore } from './bodas/bodas.store';
+import { RESPUESTAS_CERRADAS } from './boda/variante-veta';
 import type { ClaveMenu } from './menu';
 
 /**
@@ -76,7 +88,26 @@ export const panelRoutes: Routes = [
             path: 'bodas',
             loadComponent: () => import('./bodas/bodas').then((m) => m.PantallaBodas),
           },
-          enCamino('bodas/:id', 'detalle', 'V1'),
+          {
+            path: 'bodas/:id',
+            // Las puertas de los módulos de Nupcialis que abre el detalle. Son
+            // sin estado (reciben el weddingId en cada llamada), así que pueden
+            // vivir en la ruta; los stores van en `BodaAbierta`, uno por boda.
+            providers: [
+              provideFirebaseFunctions(),
+              provideFirebaseStorage(),
+              provideFaqs(),
+              provideCronologia(),
+              provideAlojamientos(),
+              provideUbicaciones(),
+              providePersonas(),
+              provideInvitados(),
+              providePreguntas(),
+              provideRegalosDelPanel(),
+              { provide: PUERTA_RESPUESTAS, useValue: RESPUESTAS_CERRADAS },
+            ],
+            loadComponent: () => import('./boda/detalle-boda').then((m) => m.DetalleBoda),
+          },
           {
             path: 'avisos',
             loadComponent: () => import('./avisos/avisos').then((m) => m.PantallaAvisos),

@@ -191,5 +191,43 @@
       "faltan-datos": "Escribe tu correo y tu contraseña.",
       "falta-email": "Escribe tu correo para enviarte el enlace."
     }
+  },
+  "boda": {
+    "volver": "Todas las bodas",
+    "cargando": "Abriendo la boda…",
+    "noSeAbre": "No se ha podido abrir esta boda. Vuelve al listado y prueba otra vez.",
+    "pareja": "{{ novio }} y {{ novia }}",
+    "estado": {
+      "draft": "Borrador",
+      "active": "Publicada",
+      "archived": "Archivada"
+    },
+    "accion": {
+      "publicar": "Publicar la web",
+      "borrador": "Volver a borrador",
+      "archivar": "Archivar",
+      "reactivar": "Reactivar"
+    },
+    "bloqueo": {
+      "confirmaciones-sin-activar": {
+        "titulo": "Faltan las confirmaciones por activar",
+        "texto": "La web pide confirmación de asistencia y los novios aún no la han activado con su QR. Hasta entonces el formulario no admite respuestas, así que no se puede publicar. Si esta boda no quiere formulario, oculta la sección «Confirmación» en «La web»."
+      }
+    },
+    "secciones": "Partes de la boda",
+    "seccion": {
+      "datos": "Datos de la boda",
+      "acuarelas": "Acuarelas",
+      "web": "La web",
+      "diseno": "Diseño",
+      "formulario": "Formulario",
+      "comoLlegar": "Cómo llegar",
+      "regalos": "Regalos",
+      "autobuses": "Autobuses",
+      "programa": "Programa",
+      "preguntas": "Preguntas frecuentes"
+    },
+    "paletasPronto": "Tus paletas llegan aquí en la fase de imágenes, paletas y fuentes (V2).",
+    "acuarelasPronto": "Las acuarelas de la boda llegan en la fase de imágenes (V2), cuando decidamos cómo se centralizan las subidas."
   }
 }

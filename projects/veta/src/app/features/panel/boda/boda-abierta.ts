@@ -1,0 +1,338 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { map } from 'rxjs';
+
+import { BODA_ACTIVA } from '@nupcialis/core/boda-activa/boda-activa';
+import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
+import { NpButton } from '@nupcialis/design-system/components/button/button';
+import { NpStatusChip } from '@nupcialis/design-system/components/status-chip/status-chip';
+import type { NpIconName } from '@nupcialis/design-system/icons/icon-name.generated';
+import { NpIcon } from '@nupcialis/design-system/icons/icon';
+import { AlojamientosStore } from '@nupcialis/features/panel/alojamientos/alojamientos.store';
+import { PanelAutobuses } from '@nupcialis/features/panel/autobuses/autobuses';
+import { BodaStore } from '@nupcialis/features/panel/boda.store';
+import { CronologiaStore } from '@nupcialis/features/panel/cronologia/cronologia.store';
+import { PanelCronologia } from '@nupcialis/features/panel/cronologia/cronologia';
+import { DatosBoda } from '@nupcialis/features/panel/datos/datos-boda';
+import { SelectorPlantilla } from '@nupcialis/features/panel/diseno/selector-plantilla';
+import { FaqsStore } from '@nupcialis/features/panel/faqs/faqs.store';
+import { PanelFaqs } from '@nupcialis/features/panel/faqs/faqs';
+import { PanelMapa } from '@nupcialis/features/panel/mapa/mapa-panel';
+import { UbicacionesStore } from '@nupcialis/features/panel/mapa/ubicaciones.store';
+import { PersonasStore } from '@nupcialis/features/panel/personas/personas.store';
+import { PanelRegalos } from '@nupcialis/features/panel/regalos/regalos-panel';
+import { RegalosStore } from '@nupcialis/features/panel/regalos/regalos.store';
+import { PreguntasRsvp } from '@nupcialis/features/panel/rsvp/preguntas';
+import { PreguntasStore } from '@nupcialis/features/panel/rsvp/preguntas.store';
+import { VARIANTE_PANEL } from '@nupcialis/features/panel/variante';
+import { EditorSecciones } from '@nupcialis/features/panel/web/editor-secciones';
+
+import {
+  accionesDeEstado,
+  bloqueoDe,
+  confirmacionVisible,
+  estadoTrasAccion,
+  type AccionEstado,
+} from '../../../dominio/publicacion';
+import { BodasStore } from '../bodas/bodas.store';
+import { fechaLarga } from '../bodas/lista-bodas';
+import { varianteVeta } from './variante-veta';
+
+/** Las secciones del detalle, en el orden del encargo (REQUISITOS de Veta §5). */
+export const SECCIONES_DETALLE = [
+  'datos',
+  'acuarelas',
+  'web',
+  'diseno',
+  'formulario',
+  'comoLlegar',
+  'regalos',
+  'autobuses',
+  'programa',
+  'preguntas',
+] as const;
+export type SeccionDetalle = (typeof SECCIONES_DETALLE)[number];
+
+const ICONOS: Record<SeccionDetalle, NpIconName> = {
+  datos: 'heart',
+  acuarelas: 'images',
+  web: 'list-checks',
+  diseno: 'palette',
+  formulario: 'check-circle',
+  comoLlegar: 'map-pin',
+  regalos: 'gift',
+  autobuses: 'bus',
+  programa: 'calendar',
+  preguntas: 'question',
+};
+
+/**
+ * Una boda abierta: los módulos del panel de Nupcialis sobre la boda que ha
+ * elegido Carmen (REQUISITOS de Veta §2.3 y §5).
+ *
+ * **Los stores se proveen aquí, en el componente, y no en la ruta.** Los de la
+ * ruta se crean una vez y se reutilizan; estos se crean con cada boda que se
+ * abre (el detalle monta este componente de nuevo al cambiar de id), así que
+ * nunca se ve una boda con los datos de la anterior.
+ *
+ * `BODA_ACTIVA` sale del id de la ruta. No da permisos: los da el claim de
+ * estudio y los deciden las reglas (regla de oro 1 de Veta).
+ */
+@Component({
+  selector: 'veta-boda-abierta',
+  imports: [
+    RouterLink,
+    TranslocoDirective,
+    NpAlert,
+    NpButton,
+    NpStatusChip,
+    NpIcon,
+    DatosBoda,
+    EditorSecciones,
+    SelectorPlantilla,
+    PreguntasRsvp,
+    PanelMapa,
+    PanelRegalos,
+    PanelAutobuses,
+    PanelCronologia,
+    PanelFaqs,
+  ],
+  providers: [
+    {
+      provide: BODA_ACTIVA,
+      useFactory: () => signal(inject(ActivatedRoute).snapshot.paramMap.get('id')),
+    },
+    {
+      provide: VARIANTE_PANEL,
+      useFactory: () => varianteVeta(inject(ActivatedRoute).snapshot.paramMap.get('id') ?? ''),
+    },
+    BodaStore,
+    FaqsStore,
+    CronologiaStore,
+    AlojamientosStore,
+    PersonasStore,
+    UbicacionesStore,
+    PreguntasStore,
+    RegalosStore,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ng-container *transloco="let t; prefix: 'veta.boda'">
+      <a class="veta-boda__volver" routerLink="/webs/bodas">
+        <np-icon name="arrow-left" />
+        {{ t('volver') }}
+      </a>
+
+      @if (boda.estado() === 'cargando') {
+        <p role="status">{{ t('cargando') }}</p>
+      } @else if (boda.estado() !== 'lista' || !boda.boda()) {
+        <np-alert status="declined" [heading]="t('noSeAbre')" />
+      } @else {
+        <header class="veta-boda__cabecera">
+          <div>
+            <h1>{{ t('pareja', { novio: pareja().partnerA, novia: pareja().partnerB }) }}</h1>
+            <p class="veta-boda__meta">
+              @if (fecha(); as f) {
+                {{ f }} ·
+              }
+              <code>{{ boda.boda()?.slug }}</code>
+            </p>
+          </div>
+          <np-status-chip [status]="chipEstado()" [label]="t('estado.' + status())" />
+        </header>
+
+        <div class="veta-boda__estado">
+          @for (accion of acciones(); track accion) {
+            <button
+              npButton
+              type="button"
+              [variant]="accion === 'publicar' || accion === 'reactivar' ? 'primary' : 'secondary'"
+              [disabled]="!!bloqueo(accion) || cambiando()"
+              (click)="cambiar(accion)"
+            >
+              {{ t('accion.' + accion) }}
+            </button>
+          }
+          @for (accion of acciones(); track accion) {
+            @if (bloqueo(accion); as motivo) {
+              <np-alert status="attention" [heading]="t('bloqueo.' + motivo + '.titulo')">
+                <p>{{ t('bloqueo.' + motivo + '.texto') }}</p>
+              </np-alert>
+            }
+          }
+        </div>
+
+        <nav class="veta-boda__secciones" [attr.aria-label]="t('secciones')">
+          @for (s of secciones; track s) {
+            <a
+              class="veta-boda__seccion"
+              [class.veta-boda__seccion--activa]="seccion() === s"
+              [attr.aria-current]="seccion() === s ? 'page' : null"
+              [routerLink]="[]"
+              [queryParams]="{ seccion: s }"
+            >
+              <np-icon [name]="iconos[s]" [weight]="seccion() === s ? 'fill' : 'regular'" />
+              {{ t('seccion.' + s) }}
+            </a>
+          }
+        </nav>
+
+        <div class="veta-boda__contenido">
+          @switch (seccion()) {
+            @case ('datos') {
+              <np-datos-boda />
+            }
+            @case ('web') {
+              <np-editor-secciones />
+            }
+            @case ('diseno') {
+              <np-selector-plantilla />
+              <np-alert status="info" [heading]="t('paletasPronto')" />
+            }
+            @case ('formulario') {
+              <np-preguntas-rsvp />
+            }
+            @case ('comoLlegar') {
+              <np-panel-mapa />
+            }
+            @case ('regalos') {
+              <np-panel-regalos />
+            }
+            @case ('autobuses') {
+              <np-panel-autobuses />
+            }
+            @case ('programa') {
+              <np-panel-cronologia />
+            }
+            @case ('preguntas') {
+              <np-panel-faqs />
+            }
+            @default {
+              <np-alert status="info" [heading]="t('acuarelasPronto')" />
+            }
+          }
+        </div>
+      }
+    </ng-container>
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--np-space-4);
+    }
+    .veta-boda__volver {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-1);
+      justify-self: start;
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
+    }
+    .veta-boda__cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--np-space-3);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--np-text-xl);
+    }
+    .veta-boda__meta {
+      margin: var(--np-space-1) 0 0;
+      color: var(--np-surface-text-muted);
+    }
+    .veta-boda__estado {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--np-space-2);
+    }
+    .veta-boda__estado np-alert {
+      flex-basis: 100%;
+    }
+    .veta-boda__secciones {
+      display: flex;
+      gap: var(--np-space-2);
+      overflow-x: auto;
+      padding-block-end: var(--np-space-2);
+      border-block-end: 1px solid var(--np-surface-border);
+    }
+    .veta-boda__seccion {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-1);
+      flex-shrink: 0;
+      min-block-size: 2.5rem;
+      padding-inline: var(--np-space-3);
+      border-radius: var(--np-radius-md);
+      color: var(--np-surface-text);
+      text-decoration: none;
+      font-size: var(--np-text-sm);
+    }
+    .veta-boda__seccion--activa {
+      background: var(--np-surface-alt);
+      font-weight: var(--np-weight-bold);
+      box-shadow: inset 0 -3px 0 var(--np-cat-rosa);
+    }
+  `,
+})
+export class BodaAbierta {
+  protected readonly boda = inject(BodaStore);
+  private readonly bodas = inject(BodasStore);
+  private readonly ruta = inject(ActivatedRoute);
+
+  protected readonly secciones = SECCIONES_DETALLE;
+  protected readonly iconos = ICONOS;
+  protected readonly cambiando = signal(false);
+
+  protected readonly seccion = toSignal(
+    this.ruta.queryParamMap.pipe(map((q) => comoSeccion(q.get('seccion')))),
+    { initialValue: comoSeccion(this.ruta.snapshot.queryParamMap.get('seccion')) },
+  );
+
+  protected readonly pareja = computed(
+    () => this.boda.boda()?.pareja ?? { partnerA: '', partnerB: '' },
+  );
+  protected readonly status = computed(() => this.boda.boda()?.status ?? 'draft');
+  protected readonly fecha = computed(() => {
+    const d = this.boda.boda()?.weddingDate;
+    return d ? fechaLarga(d.toISOString().slice(0, 10)) : null;
+  });
+  protected readonly chipEstado = computed(() =>
+    this.status() === 'active' ? 'confirmed' : this.status() === 'archived' ? 'info' : 'pending',
+  );
+  protected readonly acciones = computed(() => accionesDeEstado(this.status()));
+
+  /** Lo que la regla de publicación necesita saber de esta boda. */
+  private readonly paraPublicar = computed(() => {
+    const b = this.boda.boda();
+    const id = b?.weddingId ?? '';
+    return {
+      status: this.status(),
+      confirmacionVisible: b ? confirmacionVisible(b.secciones, b.modulos) : true,
+      respuestasActivadas: this.bodas.guardada(id)?.respuestasActivadas === true,
+    };
+  });
+
+  protected bloqueo(accion: AccionEstado) {
+    return bloqueoDe(accion, this.paraPublicar());
+  }
+
+  protected async cambiar(accion: AccionEstado): Promise<void> {
+    const id = this.boda.boda()?.weddingId;
+    if (!id || this.bloqueo(accion)) return;
+    this.cambiando.set(true);
+    const resultado = await this.bodas.cambiarEstado(id, estadoTrasAccion(accion));
+    if (resultado.ok) await this.boda.cargar();
+    this.cambiando.set(false);
+  }
+}
+
+function comoSeccion(valor: string | null): SeccionDetalle {
+  return (SECCIONES_DETALLE as readonly string[]).includes(valor ?? '')
+    ? (valor as SeccionDetalle)
+    : 'datos';
+}

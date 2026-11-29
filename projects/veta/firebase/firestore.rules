@@ -76,6 +76,10 @@ service cloud.firestore {
       match /locations/{id}      { allow read, write: if esEstudio(); }
       match /timelineEvents/{id} { allow read, write: if esEstudio(); }
       match /gifts/{id}          { allow read, write: if esEstudio(); }
+      // No son del plan de Veta, pero el editor de secciones de Nupcialis las
+      // carga para su vista previa; cerradas darían un error en pantalla.
+      match /accommodations/{id} { allow read, write: if esEstudio(); }
+      match /weddingParty/{id}   { allow read, write: if esEstudio(); }
     }
 
     // ---------- lo del estudio ----------

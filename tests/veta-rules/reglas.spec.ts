@@ -65,6 +65,14 @@ describe('quién entra', () => {
     }
   });
 
+  it('el estudio edita los módulos de una boda', async () => {
+    const db = estudio(env);
+    for (const sub of ['faqs', 'formQuestions', 'locations', 'timelineEvents', 'gifts']) {
+      await assertSucceeds(setDoc(doc(db, 'weddings', BODA, sub, 'x'), { a: 1 }));
+      await assertFails(setDoc(doc(anonimo(env), 'weddings', BODA, sub, 'y'), { a: 1 }));
+    }
+  });
+
   it('una colección que no está en las reglas está cerrada, también al estudio', async () => {
     await assertFails(setDoc(doc(estudio(env), 'cualquierCosa', 'x'), { a: 1 }));
     await assertFails(setDoc(doc(estudio(env), 'weddings', BODA, 'guests', 'g1'), { a: 1 }));

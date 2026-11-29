@@ -1,0 +1,160 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { readFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { BODA_ACTIVA } from '@nupcialis/core/boda-activa/boda-activa';
+import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
+import { provideDoblesDelPanel } from '@nupcialis/features/dev/dobles-panel';
+import { abrirDialogosEnPruebas } from '@nupcialis/features/panel/invitados/dobles.testing';
+import { VARIANTE_PANEL } from '@nupcialis/features/panel/variante';
+import { PersonasStore } from '@nupcialis/features/panel/personas/personas.store';
+import {
+  ALMACEN_FOTOS_PERSONAS,
+  PUERTA_PERSONAS,
+  type PuertaPersonas,
+} from '@nupcialis/core/personas/personas-gateway';
+
+import { PUERTA_BODAS, crearPuertaBodasEnMemoria } from '../../../core/bodas/bodas-gateway';
+import { BodasStore } from '../bodas/bodas.store';
+import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
+import { varianteVeta } from './variante-veta';
+
+/**
+ * El detalle de una boda de Veta con los módulos de Nupcialis dentro.
+ *
+ * Se monta sobre los dobles del panel de Nupcialis (los de su página de
+ * muestra), sustituyendo los stores del componente por los de los dobles. Lo
+ * que se vigila es que **cada sección se pinta dentro de Veta sin romper**: si
+ * un módulo de Nupcialis empieza a pedir algo que Veta no provee, este test
+ * falla aquí y no en la pantalla de Carmen. Y que la variante de Veta esconde
+ * lo que no aplica.
+ */
+
+beforeAll(() => {
+  abrirDialogosEnPruebas();
+  // jsdom no lo tiene, y la vista previa de «La web» carga sus trozos al
+  // entrar en pantalla (`@defer (on viewport)`). En un navegador sí existe.
+  globalThis.IntersectionObserver ??= class {
+    observe = (): void => undefined;
+    unobserve = (): void => undefined;
+    disconnect = (): void => undefined;
+    takeRecords(): [] {
+      return [];
+    }
+  } as unknown as typeof IntersectionObserver;
+});
+
+const ES = JSON.parse(readFileSync('public/i18n/es.json', 'utf8')) as Record<string, unknown>;
+const VETA = JSON.parse(readFileSync('projects/veta/public/i18n/veta/es.json', 'utf8')) as Record<
+  string,
+  unknown
+>;
+
+const PERSONAS_VACIAS: PuertaPersonas = {
+  async listar() {
+    return { ok: true, personas: [] };
+  },
+  async guardar() {
+    return { ok: true };
+  },
+  async borrar() {
+    return { ok: true };
+  },
+  async reordenar() {
+    return { ok: true };
+  },
+};
+
+function esperar(): Promise<void> {
+  return new Promise((listo) => setTimeout(listo, 0));
+}
+
+async function abrir(seccion: SeccionDetalle) {
+  TestBed.configureTestingModule({
+    imports: [
+      TranslocoTestingModule.forRoot({
+        langs: { es: { ...ES, veta: VETA } },
+        translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
+      }),
+    ],
+    providers: [
+      provideRouter([{ path: 'webs/bodas/:id', component: BodaAbierta }]),
+      provideIconSprite('panel'),
+      provideDoblesDelPanel('basic'),
+      { provide: PUERTA_BODAS, useValue: crearPuertaBodasEnMemoria() },
+      BodasStore,
+      // Los dobles de Nupcialis no traen «personas importantes»; el editor de
+      // secciones lo pide para su vista previa. En la app de Veta lo provee la ruta.
+      { provide: PUERTA_PERSONAS, useValue: PERSONAS_VACIAS },
+      {
+        provide: ALMACEN_FOTOS_PERSONAS,
+        useValue: { subir: async () => ({ path: '', url: '' }), borrar: async () => undefined },
+      },
+      PersonasStore,
+    ],
+  });
+  // Los stores de los dobles en lugar de los del componente (que hablan con
+  // Firestore); la boda y la variante, las de Veta.
+  TestBed.overrideComponent(BodaAbierta, {
+    set: {
+      providers: [
+        { provide: BODA_ACTIVA, useValue: signal('muestra') },
+        { provide: VARIANTE_PANEL, useFactory: () => varianteVeta('muestra') },
+      ],
+    },
+  });
+
+  const router = TestBed.inject(Router);
+  const errores: unknown[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => errores.push(args);
+  try {
+    await router.navigateByUrl(`/webs/bodas/muestra?seccion=${seccion}`);
+    const fixture = TestBed.createComponent(BodaAbierta);
+    for (let i = 0; i < 4; i++) {
+      await esperar();
+      fixture.detectChanges();
+    }
+    return { raiz: fixture.nativeElement as HTMLElement, errores };
+  } finally {
+    console.error = original;
+  }
+}
+
+describe('el detalle de una boda de Veta', () => {
+  for (const seccion of SECCIONES_DETALLE) {
+    it(`la sección «${seccion}» se pinta sin errores`, async () => {
+      const { raiz, errores } = await abrir(seccion);
+      expect(errores).toEqual([]);
+      const contenido = raiz.querySelector('.veta-boda__contenido');
+      expect(contenido?.textContent?.trim().length).toBeGreaterThan(0);
+      expect(raiz.querySelector('[aria-current="page"]')?.textContent).toContain(
+        (VETA['boda'] as { seccion: Record<string, string> }).seccion[seccion],
+      );
+    });
+  }
+
+  it('en «Datos» no salen ni el acceso de invitados ni los acompañantes', async () => {
+    const { raiz } = await abrir('datos');
+    const texto = raiz.textContent ?? '';
+    expect(texto).not.toContain('Cómo entran los invitados');
+    expect(texto).not.toContain('Acompañantes');
+  });
+
+  it('en «Formulario» no hay enlace a las respuestas: solo las leen los novios', async () => {
+    const { raiz } = await abrir('formulario');
+    expect(raiz.querySelector('a[href*="respuestas"]')).toBeNull();
+  });
+
+  it('ofrece las acciones de su estado', async () => {
+    const { raiz } = await abrir('datos');
+    const textos = [...raiz.querySelectorAll('.veta-boda__estado button')].map((b) =>
+      b.textContent?.trim(),
+    );
+    // La boda de muestra de Nupcialis está publicada.
+    expect(textos).toEqual(['Volver a borrador', 'Archivar']);
+  });
+});
