@@ -16,7 +16,10 @@
     // La app de Veta importa lo compartido de Nupcialis con este alias. En
     // `src/` no se usa: allí todo sigue siendo relativo, como siempre.
     "paths": {
-      "@nupcialis/*": ["./src/app/*"]
+      "@nupcialis/*": ["./src/app/*"],
+      // El dominio puro de las Cloud Functions de Nupcialis (semillas, planes).
+      // Solo ficheros sin dependencias de servidor: lo vigila un test de Veta.
+      "@funciones/*": ["./functions/src/*"]
     }
   },
   "angularCompilerOptions": {

@@ -8,8 +8,11 @@ import {
   runTransaction,
   serverTimestamp,
   setDoc,
+  updateDoc,
   writeBatch,
   type DocumentData,
+  type Firestore,
+  type Transaction,
 } from 'firebase/firestore';
 
 import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
@@ -24,6 +27,14 @@ import type {
   TipoLugar,
 } from '../bodas/bodas-gateway';
 import type { EstadoBoda } from '../../dominio/avisos';
+import {
+  faqsVeta,
+  modulosVeta,
+  preguntasVeta,
+  seccionesVeta,
+  ubicacionesVeta,
+} from '../../dominio/semillas';
+import { confirmacionVisible } from '../../dominio/publicacion';
 
 /**
  * Las bodas de Veta en Firestore (`weddings/{id}` y `slugs/{slug}`).
@@ -56,20 +67,38 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
       return intentar(async () => {
         const ref = doc(bodas);
         await runTransaction(db, async (tx) => {
+          // Todas las lecturas antes de escribir: Firestore no admite leer
+          // dentro de una transacción después de una escritura.
           if ((await tx.get(slug(datos.slug))).exists()) throw new Ocupado();
+          const iglesia = await nombreDeLugar(db, tx, datos.iglesiaId);
+          const hacienda = await nombreDeLugar(db, tx, datos.haciendaId);
+
           tx.set(ref, {
             ...camposDelAlta(datos),
+            ...documentoInicial(),
             slug: datos.slug,
-            // Toda boda nace en borrador y en el plan básico (§4.1, §4.3).
-            status: 'draft' satisfies EstadoBoda,
-            plan: 'basic',
-            weddingTime: null,
-            timezone: 'Europe/Madrid',
-            locale: 'es',
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
           tx.set(slug(datos.slug), { weddingId: ref.id });
+
+          // Las semillas, en la misma transacción: una boda a medio sembrar
+          // dejaría los paneles de Nupcialis en blanco sin que nadie supiera por qué.
+          for (const { key, ...pregunta } of preguntasVeta()) {
+            tx.set(doc(ref, 'formQuestions', key), { ...pregunta, options: [...pregunta.options] });
+          }
+          for (const faq of faqsVeta()) tx.set(doc(collection(ref, 'faqs')), faq);
+          for (const { id, ...sitio } of ubicacionesVeta(iglesia, hacienda)) {
+            tx.set(doc(ref, 'locations', id), {
+              ...sitio,
+              address: '',
+              coords: null,
+              description: '',
+              time: null,
+              visibleToGuests: true,
+              icon: '',
+            });
+          }
         });
         return ref.id;
       });
@@ -112,6 +141,12 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
       });
     },
 
+    async cambiarEstado(id, estado) {
+      return intentar(async () => {
+        await updateDoc(doc(bodas, id), { status: estado, updatedAt: serverTimestamp() });
+      });
+    },
+
     async listarLugares() {
       return intentar(async () => {
         const snap = await getDocs(collection(db, 'lugares'));
@@ -127,6 +162,46 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
       });
     },
   };
+}
+
+/**
+ * Lo que la boda necesita para que los paneles de Nupcialis la abran: la forma
+ * de su documento (REQUISITOS de Nupcialis §5.2) con lo que Veta no usa
+ * apagado. Toda boda nace en borrador y en el plan básico (§4.1, §4.3).
+ */
+function documentoInicial(): DocumentData {
+  return {
+    status: 'draft' satisfies EstadoBoda,
+    plan: 'basic',
+    layout: 'onepage',
+    weddingTime: null,
+    timezone: 'Europe/Madrid',
+    locale: 'es',
+    ownerUids: [],
+    // Sin invitados con acceso: la web es abierta y el formulario también (§7.1).
+    guestAccessMode: 'open',
+    allowGuestAddedCompanions: false,
+    theme: {
+      templateId: 'clasica',
+      palette: null,
+      fonts: null,
+      heroImagePath: null,
+      heroImageUrl: null,
+    },
+    modules: modulosVeta(),
+    content: { sections: seccionesVeta() },
+    indexable: false,
+  };
+}
+
+async function nombreDeLugar(
+  db: Firestore,
+  tx: Transaction,
+  id: string | null,
+): Promise<string | null> {
+  if (!id) return null;
+  const nombre = (await tx.get(doc(db, 'lugares', id))).get('nombre') as unknown;
+  return typeof nombre === 'string' && nombre !== '' ? nombre : null;
 }
 
 /** Lo del popup, en la forma del documento, para crearlo. */
@@ -192,7 +267,29 @@ export function aBoda(id: string, d: DocumentData): BodaGuardada | null {
     iglesiaId: textoONulo(veta['churchId']),
     status: (ESTADOS.includes(status) ? status : 'draft') as EstadoBoda,
     infoCompleta: veta['infoCompleta'] === true,
+    confirmacionVisible: confirmacionVisible(seccionesDe(d['content']), modulosDe(d['modules'])),
+    // Lo marca la función de activación; el navegador no lo escribe nunca.
+    respuestasActivadas: veta['respuestasActivadasEn'] instanceof Timestamp,
   };
+}
+
+function seccionesDe(content: unknown): { type: string; enabled: boolean }[] {
+  const secciones = (content as { sections?: unknown } | null)?.sections;
+  if (!Array.isArray(secciones)) return [];
+  return secciones.map((s: Record<string, unknown>) => ({
+    type: texto(s['type']),
+    enabled: s['enabled'] === true,
+  }));
+}
+
+function modulosDe(modulos: unknown): Record<string, { enabled: boolean }> {
+  if (typeof modulos !== 'object' || modulos === null) return {};
+  return Object.fromEntries(
+    Object.entries(modulos as Record<string, { enabled?: unknown }>).map(([k, v]) => [
+      k,
+      { enabled: v?.enabled === true },
+    ]),
+  );
 }
 
 function esBoda(b: BodaGuardada | null): b is BodaGuardada {

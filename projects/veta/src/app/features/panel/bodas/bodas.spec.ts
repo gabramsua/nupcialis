@@ -46,6 +46,8 @@ function boda(parcial: Partial<BodaGuardada> & { id: string; slug: string }): Bo
     iglesiaId: null,
     status: 'draft',
     infoCompleta: false,
+    confirmacionVisible: true,
+    respuestasActivadas: false,
     ...parcial,
   };
 }

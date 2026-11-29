@@ -24,6 +24,10 @@ export interface BodaGuardada {
   readonly iglesiaId: string | null;
   readonly status: EstadoBoda;
   readonly infoCompleta: boolean;
+  /** La web enseña el formulario de confirmación (§7.2). */
+  readonly confirmacionVisible: boolean;
+  /** Los novios han activado las confirmaciones con el QR (§7.2). */
+  readonly respuestasActivadas: boolean;
 }
 
 /** Lo que se rellena en el popup de alta, y lo que se edita después. */
@@ -56,6 +60,8 @@ export interface PuertaBodas {
   crear(datos: DatosAlta): Promise<Resultado<string>>;
   actualizar(id: string, datos: DatosAlta): Promise<Resultado>;
   borrar(id: string): Promise<Resultado>;
+  /** Publicar, volver a borrador, archivar o reactivar (§4.3). */
+  cambiarEstado(id: string, estado: EstadoBoda): Promise<Resultado>;
   listarLugares(): Promise<Resultado<readonly Lugar[]>>;
   crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>>;
 }
@@ -82,7 +88,10 @@ export function crearPuertaBodasEnMemoria(
       if (ocupado(datos.slug)) return { ok: false, fallo: 'slug-ocupado' };
       const id = `boda-${siguiente++}`;
       // Toda boda nace en borrador (§4.3).
-      bodas = [...bodas, { ...datos, id, status: 'draft' }];
+      bodas = [
+        ...bodas,
+        { ...datos, id, status: 'draft', confirmacionVisible: true, respuestasActivadas: false },
+      ];
       return ok(id);
     },
     async actualizar(id, datos) {
@@ -92,6 +101,10 @@ export function crearPuertaBodasEnMemoria(
     },
     async borrar(id) {
       bodas = bodas.filter((b) => b.id !== id);
+      return ok(undefined);
+    },
+    async cambiarEstado(id, estado) {
+      bodas = bodas.map((b) => (b.id === id ? { ...b, status: estado } : b));
       return ok(undefined);
     },
     async listarLugares() {

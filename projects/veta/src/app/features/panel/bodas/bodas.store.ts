@@ -9,6 +9,7 @@ import {
   type Resultado,
   type TipoLugar,
 } from '../../../core/bodas/bodas-gateway';
+import type { EstadoBoda } from '../../../dominio/avisos';
 import {
   agruparBodas,
   filtrarBodas,
@@ -93,6 +94,10 @@ export class BodasStore {
 
   async borrar(id: string): Promise<Resultado> {
     return this.tras(await this.puerta.borrar(id));
+  }
+
+  async cambiarEstado(id: string, estado: EstadoBoda): Promise<Resultado> {
+    return this.tras(await this.puerta.cambiarEstado(id, estado));
   }
 
   async crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>> {

@@ -31,6 +31,8 @@ describe('aBoda', () => {
       iglesiaId: null,
       status: 'active',
       infoCompleta: true,
+      confirmacionVisible: false,
+      respuestasActivadas: false,
     });
   });
 
@@ -66,5 +68,31 @@ describe('aPaleta', () => {
   it('sin nombre o sin colores no es una paleta', () => {
     expect(aPaleta('p', { nombre: '', colores: ['#fff'] })).toBeNull();
     expect(aPaleta('p', { nombre: 'X', colores: 'no' })).toBeNull();
+  });
+});
+
+describe('aBoda: confirmaciones', () => {
+  const base = {
+    slug: 's',
+    weddingDate: Timestamp.fromDate(new Date('2027-04-17T00:00:00Z')),
+  };
+
+  it('pide confirmación si la sección y el módulo están encendidos', () => {
+    const boda = aBoda('b', {
+      ...base,
+      content: { sections: [{ type: 'rsvp', enabled: true }] },
+      modules: { rsvp: { enabled: true } },
+    });
+    expect(boda?.confirmacionVisible).toBe(true);
+  });
+
+  it('activada solo si la función ha dejado la fecha', () => {
+    expect(
+      aBoda('b', { ...base, veta: { respuestasActivadasEn: Timestamp.now() } })
+        ?.respuestasActivadas,
+    ).toBe(true);
+    expect(
+      aBoda('b', { ...base, veta: { respuestasActivadasEn: true } })?.respuestasActivadas,
+    ).toBe(false);
   });
 });
