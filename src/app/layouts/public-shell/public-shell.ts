@@ -30,7 +30,7 @@ import {
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/functions.providers';
 import { PUERTA_REGALOS_ABIERTOS } from '../../core/regalos/regalos-abiertos-gateway';
 import { SesionInvitado } from '../../core/firebase/sesion-invitado';
-import { registrarVisitaWeb } from '../../core/firebase/visita-web';
+import { CONTAR_VISITAS, registrarVisitaWeb } from '../../core/firebase/visita-web';
 import { NpCabeceraBoda } from '../../features/public-site/navegacion/cabecera-boda';
 import { conCabecera as bodaConCabecera } from '../../features/public-site/tema';
 import { NpHomeLanding } from '../../features/home/home-landing';
@@ -251,6 +251,7 @@ export class PublicShell {
   private readonly indexacion = inject(Indexacion);
   protected readonly sesion = inject(SesionInvitado);
   private readonly functions = inject(FIREBASE_FUNCTIONS, { optional: true });
+  private readonly contarVisitas = inject(CONTAR_VISITAS);
   private readonly puertaRegalos = inject(PUERTA_REGALOS_ABIERTOS, { optional: true });
   /** El servidor dijo que esta boda no tiene regalos que enseñar: la sección no sale. */
   private readonly sinRegalos = signal(false);
@@ -439,7 +440,7 @@ export class PublicShell {
     effect(() => {
       const sitio = this.sitio();
       const functions = this.functions;
-      if (!sitio || sitio.status !== 'active' || !functions) return;
+      if (!sitio || sitio.status !== 'active' || !functions || !this.contarVisitas) return;
       void registrarVisitaWeb(functions, this.slug());
     });
 

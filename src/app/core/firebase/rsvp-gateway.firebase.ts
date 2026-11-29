@@ -235,7 +235,8 @@ function camposDelAcompanante(valor: unknown): readonly CampoDelAcompanante[] {
   });
 }
 
-function aPregunta(cruda: unknown): readonly Pregunta[] {
+/** Una pregunta como llega de una invocable, saneada. Se usa con `flatMap`. */
+export function aPregunta(cruda: unknown): readonly Pregunta[] {
   if (cruda === null || typeof cruda !== 'object') return [];
   const p = cruda as Record<string, unknown>;
 

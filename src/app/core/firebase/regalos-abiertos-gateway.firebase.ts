@@ -14,7 +14,13 @@ import type { PuertaRegalosAbiertos } from '../regalos/regalos-abiertos-gateway'
 import { traducirRegalos } from './regalos-gateway.firebase';
 import { FIREBASE_FUNCTIONS } from './functions.providers';
 
-export function crearPuertaRegalosAbiertosFirebase(): PuertaRegalosAbiertos {
+/**
+ * `invocable` solo cambia en Veta (`projects/veta`), que despliega la misma
+ * función con su prefijo en su propio proyecto (`vetaRegalosAbiertos`).
+ */
+export function crearPuertaRegalosAbiertosFirebase(
+  invocable = 'getOpenGifts',
+): PuertaRegalosAbiertos {
   const functions = inject(FIREBASE_FUNCTIONS);
 
   // La portada pregunta si hay regalos para decidir si enseña la sección, y la
@@ -24,7 +30,7 @@ export function crearPuertaRegalosAbiertosFirebase(): PuertaRegalosAbiertos {
 
   async function pedir(slug: string): ReturnType<PuertaRegalosAbiertos['listar']> {
     try {
-      const { data } = await httpsCallable(functions, 'getOpenGifts')({ slug });
+      const { data } = await httpsCallable(functions, invocable)({ slug });
       const respuesta = (data ?? {}) as Record<string, unknown>;
       return {
         ok: true,

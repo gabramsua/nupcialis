@@ -7,8 +7,19 @@
  * la web.
  */
 
+import { InjectionToken } from '@angular/core';
 import type { Functions } from 'firebase/functions';
 import { httpsCallable } from 'firebase/functions';
+
+/**
+ * ¿Se cuentan las visitas? Sí en Nupcialis. Veta (`projects/veta`) reutiliza la
+ * web pública en otro proyecto de Firebase donde `recordWebVisit` no existe, y
+ * lo apaga para no lanzar una llamada que siempre falla.
+ */
+export const CONTAR_VISITAS = new InjectionToken<boolean>('CONTAR_VISITAS', {
+  providedIn: 'root',
+  factory: () => true,
+});
 
 const CLAVE = 'np.visita.contada';
 
