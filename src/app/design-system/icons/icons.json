@@ -488,6 +488,16 @@
           "id": "sliders-horizontal",
           "etiqueta": "Módulos",
           "surfaces": ["panel", "home"]
+        },
+        {
+          "id": "text-aa",
+          "etiqueta": "Fuentes",
+          "surfaces": ["panel"]
+        },
+        {
+          "id": "folder-simple",
+          "etiqueta": "Carpeta",
+          "surfaces": ["panel"]
         }
       ]
     },

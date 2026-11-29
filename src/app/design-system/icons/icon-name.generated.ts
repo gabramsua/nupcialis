@@ -62,6 +62,7 @@ export type NpIconName =
   | 'fish'
   | 'flag-checkered'
   | 'flower'
+  | 'folder-simple'
   | 'fork-knife'
   | 'funnel'
   | 'game-controller'
@@ -119,6 +120,7 @@ export type NpIconName =
   | 'table'
   | 'taxi'
   | 'tent'
+  | 'text-aa'
   | 'train'
   | 'trash'
   | 'tray'
@@ -231,6 +233,8 @@ export const NP_ICON_LABELS: Record<NpIconName, string> = {
   'gear': "Configuración",
   'palette': "Diseño",
   'sliders-horizontal': "Módulos",
+  'text-aa': "Fuentes",
+  'folder-simple': "Carpeta",
   'plus': "Añadir",
   'pencil-simple': "Editar",
   'trash': "Eliminar",
