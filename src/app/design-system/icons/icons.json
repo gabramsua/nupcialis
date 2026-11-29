@@ -732,7 +732,7 @@
         {
           "id": "arrow-right",
           "etiqueta": "Flecha",
-          "surfaces": ["home"]
+          "surfaces": ["panel", "home"]
         }
       ]
     }
