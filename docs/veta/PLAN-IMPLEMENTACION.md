@@ -9,15 +9,15 @@ Gabriel la pruebe de principio a fin.
 
 ## Dónde estamos
 
-_Actualizado el 2026-11-29 (tarde)._
+_Actualizado el 2026-11-29 (noche)._
 
-| Fase                                         | Semana         | Estado       |
-| -------------------------------------------- | -------------- | ------------ |
-| **V0** Fundaciones                           | 29 nov – 6 dic | **En curso** |
-| **V1** Bodas                                 | 7 – 13 dic     | Sin empezar  |
-| **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | Sin empezar  |
-| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | Sin empezar  |
-| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar  |
+| Fase                                         | Semana         | Estado                                           |
+| -------------------------------------------- | -------------- | ------------------------------------------------ |
+| **V0** Fundaciones                           | 29 nov – 6 dic | **En curso**                                     |
+| **V1** Bodas                                 | 7 – 13 dic     | **Adelantada**: alta, listado, detalle y estados |
+| **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | Sin empezar                                      |
+| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | Sin empezar                                      |
+| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar                                      |
 
 Hecho en V0 (2026-11-29):
 

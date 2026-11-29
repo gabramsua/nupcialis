@@ -38,10 +38,25 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Decisiones de Gabriel: QR de activación (V-07), Carmen no ve respuestas
       (V-08), umbrales validados (V-09), fuentes (V-11).
 
+### 2026-11-29 (noche)
+
+- [x] Reglas desplegadas por Gabriel y comprobadas desde fuera (slug público,
+      lo del estudio cerrado).
+- [x] `VARIANTE_PANEL` en Nupcialis: los módulos del panel se reutilizan sin
+      acceso de invitados ni acompañantes y con los enlaces de Veta.
+- [x] La boda nace sembrada (módulos, secciones, preguntas con «Nombre y
+      apellidos», FAQ, iglesia y hacienda en el mapa).
+- [x] Detalle `/webs/bodas/:id` con Datos, La web, Diseño (plantilla), Formulario,
+      Cómo llegar, Regalos, Autobuses, Programa y Preguntas frecuentes.
+- [x] Publicar, volver a borrador, archivar y reactivar, con el bloqueo por
+      confirmaciones sin activar.
+
 ## Ahora (V0)
 
-- [ ] **Gabriel**: `PARA-GABRIEL.md` §1b (desplegar reglas, token de App Check,
-      clave de servicio, darse acceso).
+- [ ] **Gabriel**: volver a desplegar las reglas (`npm run deploy:veta:rules`):
+      ahora el editor de secciones lee `accommodations` y `weddingParty`.
+- [ ] **Gabriel**: darse acceso (`PARA-GABRIEL.md` §1b, pasos 4 y 5) y probar en el
+      navegador: alta de una boda, abrirla y recorrer sus secciones.
 - [ ] **Gabriel**: crear el proyecto de Vercel de Veta (`PARA-GABRIEL.md` §2).
 - [ ] **Gabriel**: contestar V-03, V-04 y V-06; decidir V-10 (módulo de subidas).
 - [ ] `functions-veta/`: paquete de funciones de Veta que reutiliza `functions/src/dominio`
@@ -56,10 +71,10 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 ## Después (V1)
 
 - [ ] `provisionWedding` de Veta.
-- [ ] Conectar el popup y el listado a `provisionWedding` y a Firestore (las pantallas
-      ya están).
-- [ ] Archivar, publicar y reactivar desde el detalle. **Publicar bloqueado** sin
-      confirmaciones activadas (V-07, V-14), con el motivo al lado.
+- [ ] Diseño: las paletas de Carmen en la boda (V2.4) y las fuentes (V2.5).
+- [ ] La web pública lee `public/site`, que escribe una función (proyección y
+      saneado): sin ella la web de Veta no tiene qué enseñar. Paquete de funciones
+      de Veta (V0.7), necesario ya en V3.
 - [ ] Borrar una boda debe borrar también sus subcolecciones (función).
 - [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
 - [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
