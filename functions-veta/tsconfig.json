@@ -18,6 +18,11 @@
     "baseUrl": ".",
     "paths": {
       "firebase-admin/*": ["node_modules/firebase-admin/lib/*"],
+      // firebase-functions no sigue un patrón en sus subrutas: una por una.
+      "firebase-functions/v2/https": ["node_modules/firebase-functions/lib/v2/providers/https"],
+      "firebase-functions/v2/firestore": [
+        "node_modules/firebase-functions/lib/v2/providers/firestore"
+      ],
       "*": ["node_modules/*", "node_modules/@types/*"]
     },
     "sourceMap": true,

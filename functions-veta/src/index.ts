@@ -6,6 +6,14 @@
  * ninguna de las de Nupcialis.
  */
 
+export {
+  vetaActivarRespuestas,
+  vetaCrearActivacion,
+  vetaEnviarRespuesta,
+  vetaFormularioAbierto,
+  vetaLeerRespuestas,
+  vetaRegenerarEnlace,
+} from './confirmaciones';
 export { vetaLimpiarBodaBorrada } from './limpieza';
 export {
   vetaProyeccionBoda,
