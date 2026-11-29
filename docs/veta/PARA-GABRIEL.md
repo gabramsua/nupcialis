@@ -50,6 +50,23 @@ En este orden, desde la raíz del repositorio y en la rama `veta/webs`:
 6. **Carmen**: importa su cuenta (§3) y después
    `node tools/veta/dar-acceso.mjs <correo-de-carmen> estudio`.
 
+## 1c. Desplegar las funciones de Veta
+
+Hacen falta para la web pública (preparan y sanean lo que se publica), para borrar
+del todo una boda y para el QR y las confirmaciones. Desde la raíz:
+
+```powershell
+npm run deploy:veta:functions
+```
+
+Usa `firebase.veta.json`, el codebase `veta` y el alias `veta`: no toca nada de
+Nupcialis. La primera vez Firebase activará APIs (Cloud Functions, Cloud Build,
+Artifact Registry, Eventarc) y tarda unos minutos; si pregunta, acepta. Van a
+`europe-west1`, como las de Nupcialis. Todas se llaman `veta…`.
+
+Las funciones exigen App Check: en local hace falta el token de depuración que ya
+registraste.
+
 ## 2. Proyecto de Vercel de Veta
 
 1. **Add New → Project** sobre el mismo repositorio de GitHub.

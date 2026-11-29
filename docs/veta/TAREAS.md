@@ -51,17 +51,25 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Publicar, volver a borrador, archivar y reactivar, con el bloqueo por
       confirmaciones sin activar.
 
+### 2026-11-29 (noche, 2)
+
+- [x] `functions-veta/`: proyección pública con el saneado de Nupcialis, limpieza
+      de subcolecciones al borrar una boda, y las seis funciones de las
+      confirmaciones (crear activación, activar, formulario, enviar, leer,
+      regenerar). Ninguna puede leer una respuesta.
+- [x] QR de activación en el detalle (sección «Formulario»), con reinicio
+      avisado.
+
 ## Ahora (V0)
 
 - [ ] **Gabriel**: volver a desplegar las reglas (`npm run deploy:veta:rules`):
       ahora el editor de secciones lee `accommodations` y `weddingParty`.
-- [ ] **Gabriel**: darse acceso (`PARA-GABRIEL.md` §1b, pasos 4 y 5) y probar en el
-      navegador: alta de una boda, abrirla y recorrer sus secciones.
+- [ ] **Gabriel (pendiente, ahora no puede)**: darse acceso (`PARA-GABRIEL.md` §1b,
+      pasos 4 y 5) y probar en el navegador: alta de una boda, abrirla y recorrer
+      sus secciones.
+- [ ] **Gabriel**: desplegar las funciones (`PARA-GABRIEL.md` §1c).
 - [ ] **Gabriel**: crear el proyecto de Vercel de Veta (`PARA-GABRIEL.md` §2).
 - [ ] **Gabriel**: contestar V-03, V-04 y V-06; decidir V-10 (módulo de subidas).
-- [ ] `functions-veta/`: paquete de funciones de Veta que reutiliza `functions/src/dominio`
-      (saneado de HTML, proyección pública, slugs). Decidir si es paquete aparte o un
-      segundo `codebase` del mismo.
 - [ ] Acceso: `sesionDesdeClaims` de Veta con `estudio` y `superadmin`, guarda del
       panel, pantalla de entrada con correo/contraseña y Google.
 - [ ] Reglas de Firestore y Storage de Veta + batería de aislamiento (`tests/veta/`).
@@ -75,7 +83,7 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [ ] La web pública lee `public/site`, que escribe una función (proyección y
       saneado): sin ella la web de Veta no tiene qué enseñar. Paquete de funciones
       de Veta (V0.7), necesario ya en V3.
-- [ ] Borrar una boda debe borrar también sus subcolecciones (función).
+- [x] Borrar una boda borra también sus subcolecciones (`vetaLimpiarBodaBorrada`).
 - [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
 - [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
       portada: ver cómo ocultarlas en el componente de Nupcialis sin romperlo (entrada
@@ -83,9 +91,13 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 
 ## V3 (confirmaciones)
 
-- [ ] `crearActivacion` + QR en el panel (librería de QR solo en el panel, cargada
-      al pulsar).
-- [ ] Página `/activar` y función `activarRespuestas`.
+- [x] `vetaCrearActivacion` + QR en el panel.
+- [x] Funciones `vetaActivarRespuestas`, `vetaFormularioAbierto`,
+      `vetaEnviarRespuesta`, `vetaLeerRespuestas`, `vetaRegenerarEnlace`.
+- [ ] Web pública de Veta: resolución por subdominio y pintar `public/site`.
+- [ ] Página `/activar` (novios): crear claves, activar, enseñar el enlace y su QR.
+- [ ] Formulario abierto en la web: sellar y enviar.
+- [ ] Página `/respuestas` (novios): abrir, ver por pregunta, Excel, regenerar.
 - [ ] Aviso «Confirmaciones sin activar» y chip en el listado.
 
 ## Surgido

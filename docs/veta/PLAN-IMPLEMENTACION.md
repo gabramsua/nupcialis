@@ -16,7 +16,7 @@ _Actualizado el 2026-11-29 (noche)._
 | **V0** Fundaciones                           | 29 nov – 6 dic | **En curso**                                     |
 | **V1** Bodas                                 | 7 – 13 dic     | **Adelantada**: alta, listado, detalle y estados |
 | **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | Sin empezar                                      |
-| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | Sin empezar                                      |
+| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | **Empezada**: funciones y QR hechos              |
 | **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar                                      |
 
 Hecho en V0 (2026-11-29):
@@ -59,7 +59,7 @@ Hecho en V0 (2026-11-29):
 | V0.4  | Dominio puro: avisos, paletas, bodas, cifrado                                            | Hecho   |
 | V0.5  | **Proyecto de Firebase de Veta** creado, con Blaze, App Check y su configuración web     | Hecho   |
 | V0.6  | **Proyecto de Vercel de Veta** con su «Ignored Build Step» y su `vercel.json`            | Gabriel |
-| V0.7  | Paquete de funciones de Veta (`functions-veta/`) reutilizando el dominio de `functions/` | Claude  |
+| V0.7  | Paquete de funciones de Veta (`functions-veta/`) reutilizando el dominio de `functions/` | Hecho   |
 | V0.8  | Acceso: claims `estudio` y `superadmin`, guarda del panel, pantalla de entrada           | Hecho   |
 | V0.9  | Importar la cuenta de Carmen desde el Auth de la web de Veta                             | Gabriel |
 | V0.10 | Reglas de Firestore y Storage de Veta con su batería de aislamiento                      | Hecho   |
