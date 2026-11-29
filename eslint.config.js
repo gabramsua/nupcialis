@@ -66,6 +66,8 @@ module.exports = tseslint.config(
     //    porque la comprobación es un `instanceof`.
     files: [
       'src/app/core/firebase/**/*.ts',
+      // La capa equivalente de Veta (projects/veta/CLAUDE.md).
+      'projects/veta/src/app/core/firebase/**/*.ts',
       '**/*.firestore.ts',
       '**/*.firestore.spec.ts',
       'tests/**/*.ts',
@@ -91,5 +93,5 @@ module.exports = tseslint.config(
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended, ...angular.configs.templateAccessibility],
     rules: {},
-  }
+  },
 );

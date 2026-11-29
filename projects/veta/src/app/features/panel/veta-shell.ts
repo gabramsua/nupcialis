@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { NpButton } from '@nupcialis/design-system/components/button/button';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
+import { AccesoStore } from './acceso/acceso.store';
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { MENU } from './menu';
 
@@ -18,7 +20,7 @@ import { MENU } from './menu';
  */
 @Component({
   selector: 'veta-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoDirective, NpIcon],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoDirective, NpButton, NpIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -27,6 +29,11 @@ import { MENU } from './menu';
           <np-icon name="flower" weight="fill" />
           {{ t('veta.app') }}
         </span>
+        <span class="veta-shell__quien">{{ acceso.sesion().email }}</span>
+        <button npButton size="sm" variant="ghost" type="button" (click)="salir()">
+          <np-icon name="sign-out" />
+          {{ t('veta.acceso.salir') }}
+        </button>
       </header>
 
       <div class="veta-shell__cuerpo">
@@ -72,6 +79,14 @@ import { MENU } from './menu';
       padding: var(--np-space-3) var(--np-space-4);
       border-block-end: 1px solid var(--np-surface-border);
       background: var(--np-surface-surface);
+    }
+    .veta-shell__quien {
+      margin-inline-start: auto;
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .veta-shell__marca {
       display: inline-flex;
@@ -163,4 +178,11 @@ import { MENU } from './menu';
 export class VetaShell {
   protected readonly menu = MENU;
   protected readonly avisos = inject(AvisosDelPanel);
+  protected readonly acceso = inject(AccesoStore);
+  private readonly router = inject(Router);
+
+  protected async salir(): Promise<void> {
+    await this.acceso.salir();
+    await this.router.navigateByUrl('/webs/entrar');
+  }
 }

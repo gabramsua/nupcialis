@@ -31,7 +31,8 @@
       "archivarDias": "Archivar: días después de la boda",
       "error": "Un número entero de días, entre 0 y 365.",
       "guardar": "Guardar",
-      "guardado": "Guardado"
+      "guardado": "Guardado",
+      "noGuardado": "No se ha podido guardar. Revisa la conexión y vuelve a probar."
     }
   },
   "enCamino": {
@@ -166,6 +167,29 @@
       "texto": "Se borra la boda de {{ pareja }} con sus textos, su web y sus respuestas. Las imágenes de tu galería no se tocan. Si solo ya se celebró, mejor archívala.",
       "escribe": "Para confirmar, escribe su dirección: {{ slug }}",
       "confirmar": "Borrar para siempre"
+    }
+  },
+  "acceso": {
+    "titulo": "Webs de Veta",
+    "email": "Correo",
+    "password": "Contraseña",
+    "entrar": "Entrar",
+    "olvidada": "He olvidado la contraseña",
+    "o": "o",
+    "google": "Entrar con Google",
+    "salir": "Salir",
+    "recuperacionEnviada": "Si ese correo tiene cuenta, te hemos enviado un enlace para cambiar la contraseña.",
+    "sinPermiso": "Esta cuenta no es del estudio",
+    "sinPermisoTexto": "Has entrado como {{ email }}, pero esa cuenta no tiene acceso al panel. Si debería tenerlo, pídeselo a Gabriel.",
+    "errores": {
+      "credenciales-invalidas": "El correo o la contraseña no son correctos.",
+      "usuario-desactivado": "Esta cuenta está desactivada.",
+      "demasiados-intentos": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "ventana-cerrada": "Se cerró la ventana de Google antes de terminar.",
+      "sin-conexion": "No hay conexión. Inténtalo de nuevo en un momento.",
+      "desconocido": "No hemos podido entrar. Inténtalo de nuevo.",
+      "faltan-datos": "Escribe tu correo y tu contraseña.",
+      "falta-email": "Escribe tu correo para enviarte el enlace."
     }
   }
 }

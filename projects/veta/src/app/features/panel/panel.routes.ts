@@ -1,23 +1,35 @@
 import { Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
+import { provideAppCheck } from '@nupcialis/core/firebase/appcheck.providers';
+import { provideFirebaseAuth } from '@nupcialis/core/firebase/auth.providers';
+import { provideFirestore } from '@nupcialis/core/firebase/firestore.providers';
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
-import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../core/paletas/paletas-gateway';
-import { PUERTA_BODAS, crearPuertaBodasEnMemoria } from '../../core/bodas/bodas-gateway';
+import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
+import { PUERTA_AJUSTES } from '../../core/ajustes/ajustes-gateway';
+import { PUERTA_BODAS } from '../../core/bodas/bodas-gateway';
+import { crearPuertaAccesoFirebase } from '../../core/firebase/acceso.firebase';
+import { crearPuertaAjustesFirestore } from '../../core/firebase/ajustes.firestore';
+import { crearPuertaBodasFirestore } from '../../core/firebase/bodas.firestore';
+import { crearPuertaPaletasFirestore } from '../../core/firebase/paletas.firestore';
+import { PUERTA_PALETAS } from '../../core/paletas/paletas-gateway';
+import { AccesoStore } from './acceso/acceso.store';
+import { guardaEstudio, guardaYaDentro } from './acceso/guardas';
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { BodasStore } from './bodas/bodas.store';
-import { BODAS_DE_MUESTRA, LUGARES_DE_MUESTRA } from './bodas/muestras';
-import { PALETAS_DE_MUESTRA } from './paletas/muestras';
 import type { ClaveMenu } from './menu';
 
 /**
- * El panel de Carmen en `<dominio>/webs`.
+ * El panel de Carmen en `<dominio>/webs`, contra el Firebase de Veta.
  *
- * Los servicios de Firebase se proveerán aquí, por ruta, igual que en
- * Nupcialis (D-18), cuando exista el proyecto de Firebase de Veta (V0.5). La
- * guarda de acceso con los claims `estudio` y `superadmin` llega en V0.8: hasta
- * entonces el panel no habla con Firebase y no hay nada que proteger.
+ * Los servicios de Firebase se proveen aquí, por ruta, igual que en Nupcialis
+ * (D-18): la web de los novios no carga nada de esto. App Check va también
+ * aquí porque Firestore y Storage lo exigen si está en modo obligatorio.
+ *
+ * Las puertas de datos y sus stores van en la rama protegida por la guarda:
+ * nadie sin claim llega a pedir nada a Firestore (y si lo pidiera, las reglas
+ * se lo negarían).
  */
 function enCamino(path: string, clave: ClaveMenu | 'detalle', fase: string) {
   return {
@@ -33,45 +45,52 @@ export const panelRoutes: Routes = [
     providers: [
       provideIconSprite('panel'),
       provideTranslocoScope('veta'),
-      // En memoria hasta que exista Firestore de Veta (V0.5): se puede probar el
-      // panel entero, pero no guarda nada al recargar.
-      {
-        provide: PUERTA_BODAS,
-        useFactory: () => crearPuertaBodasEnMemoria(BODAS_DE_MUESTRA, LUGARES_DE_MUESTRA),
-      },
-      // Aquí y no en la pantalla del listado: el badge de avisos del menú las
-      // necesita en cualquier pantalla.
-      BodasStore,
-      AvisosDelPanel,
+      provideAppCheck(),
+      provideFirebaseAuth(),
+      provideFirestore(),
+      { provide: PUERTA_ACCESO, useFactory: crearPuertaAccesoFirebase },
+      AccesoStore,
     ],
-    loadComponent: () => import('./veta-shell').then((m) => m.VetaShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'bodas' },
       {
-        path: 'bodas',
-        loadComponent: () => import('./bodas/bodas').then((m) => m.PantallaBodas),
-      },
-      enCamino('bodas/:id', 'detalle', 'V1'),
-      {
-        path: 'avisos',
-        loadComponent: () => import('./avisos/avisos').then((m) => m.PantallaAvisos),
+        path: 'entrar',
+        canActivate: [guardaYaDentro],
+        loadComponent: () => import('./acceso/entrar').then((m) => m.Entrar),
       },
       {
-        path: 'paletas',
-        // En memoria hasta que exista Firestore de Veta (V0.5): se puede probar
-        // cómo se trabaja con la pantalla, pero no guarda nada al recargar.
+        path: '',
+        canActivate: [guardaEstudio],
         providers: [
-          {
-            provide: PUERTA_PALETAS,
-            useFactory: () => crearPuertaPaletasEnMemoria(PALETAS_DE_MUESTRA),
-          },
+          { provide: PUERTA_BODAS, useFactory: crearPuertaBodasFirestore },
+          { provide: PUERTA_PALETAS, useFactory: crearPuertaPaletasFirestore },
+          { provide: PUERTA_AJUSTES, useFactory: crearPuertaAjustesFirestore },
+          // Aquí y no en la pantalla del listado: el badge de avisos del menú
+          // las necesita en cualquier pantalla.
+          BodasStore,
+          AvisosDelPanel,
         ],
-        loadComponent: () => import('./paletas/paletas').then((m) => m.PantallaPaletas),
+        loadComponent: () => import('./veta-shell').then((m) => m.VetaShell),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'bodas' },
+          {
+            path: 'bodas',
+            loadComponent: () => import('./bodas/bodas').then((m) => m.PantallaBodas),
+          },
+          enCamino('bodas/:id', 'detalle', 'V1'),
+          {
+            path: 'avisos',
+            loadComponent: () => import('./avisos/avisos').then((m) => m.PantallaAvisos),
+          },
+          {
+            path: 'paletas',
+            loadComponent: () => import('./paletas/paletas').then((m) => m.PantallaPaletas),
+          },
+          enCamino('fuentes', 'fuentes', 'V2'),
+          enCamino('formulario', 'formulario', 'V4'),
+          enCamino('preguntas', 'preguntas', 'V4'),
+          enCamino('galeria', 'galeria', 'V2'),
+        ],
       },
-      enCamino('fuentes', 'fuentes', 'V2'),
-      enCamino('formulario', 'formulario', 'V4'),
-      enCamino('preguntas', 'preguntas', 'V4'),
-      enCamino('galeria', 'galeria', 'V2'),
     ],
   },
 ];

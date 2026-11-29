@@ -8,6 +8,7 @@ import {
   type BodaParaAvisos,
   type UmbralesAvisos,
 } from '../../../dominio/avisos';
+import { PUERTA_AJUSTES } from '../../../core/ajustes/ajustes-gateway';
 import { BodasStore } from '../bodas/bodas.store';
 
 /** La zona de Carmen. El día cambia a medianoche en Sevilla, no en UTC. */
@@ -26,6 +27,7 @@ export const ZONA_DEL_ESTUDIO = 'Europe/Madrid';
 @Injectable()
 export class AvisosDelPanel {
   private readonly bodas = inject(BodasStore);
+  private readonly ajustes = inject(PUERTA_AJUSTES);
   private readonly _bodas = computed<readonly BodaParaAvisos[]>(() =>
     this.bodas.bodas().map((b) => ({
       id: b.id,
@@ -41,8 +43,15 @@ export class AvisosDelPanel {
   readonly avisos = computed(() => avisosOrdenados(this._bodas(), this._umbrales(), this._hoy()));
   readonly badge = computed(() => bodasConAviso(this.avisos()));
 
-  ponerUmbrales(umbrales: UmbralesAvisos): void {
-    this._umbrales.set(umbrales);
+  constructor() {
+    void this.ajustes.leerUmbrales().then((u) => this._umbrales.set(u));
+  }
+
+  /** Carmen los cambia cuando quiera, desde la pantalla de avisos. */
+  async guardarUmbrales(umbrales: UmbralesAvisos): Promise<boolean> {
+    const ok = await this.ajustes.guardarUmbrales(umbrales);
+    if (ok) this._umbrales.set(umbrales);
+    return ok;
   }
 
   /** Para el panel que se queda abierto de un día para otro. */

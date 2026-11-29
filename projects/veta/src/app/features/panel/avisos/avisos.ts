@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -97,9 +104,13 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
           <np-icon name="check" />
           {{ t('umbrales.guardar') }}
         </button>
-        @if (guardado()) {
+        @if (guardado() === 'si') {
           <p role="status" class="veta-avisos__guardado">
             <np-icon name="check-circle" /> {{ t('umbrales.guardado') }}
+          </p>
+        } @else if (guardado() === 'error') {
+          <p role="alert" class="veta-avisos__error">
+            <np-icon name="x-circle" /> {{ t('umbrales.noGuardado') }}
           </p>
         }
       </form>
@@ -164,11 +175,15 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
     .veta-avisos__umbrales button {
       justify-self: start;
     }
-    .veta-avisos__guardado {
+    .veta-avisos__guardado,
+    .veta-avisos__error {
       display: inline-flex;
       gap: var(--np-space-1);
       align-items: center;
       color: var(--np-confirmed-fg);
+    }
+    .veta-avisos__error {
+      color: var(--np-declined-fg);
     }
   `,
 })
@@ -182,10 +197,12 @@ export class PantallaAvisos {
     'archivarDias',
   ];
 
-  protected readonly borrador = signal<Record<keyof UmbralesAvisos, string>>(
+  // Sigue a los umbrales guardados (llegan de Firestore después de pintar) y
+  // se puede editar encima: lo que hace `linkedSignal`.
+  protected readonly borrador = linkedSignal<Record<keyof UmbralesAvisos, string>>(() =>
     this.comoTexto(this.avisos.umbrales()),
   );
-  protected readonly guardado = signal(false);
+  protected readonly guardado = signal<'si' | 'error' | null>(null);
 
   protected readonly errores = computed(() => {
     const b = this.borrador();
@@ -212,19 +229,19 @@ export class PantallaAvisos {
   protected cambiar(clave: keyof UmbralesAvisos, evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.borrador.update((b) => ({ ...b, [clave]: valor }));
-    this.guardado.set(false);
+    this.guardado.set(null);
   }
 
-  protected guardar(evento: Event): void {
+  protected async guardar(evento: Event): Promise<void> {
     evento.preventDefault();
     if (this.hayErrores()) return;
     const b = this.borrador();
-    this.avisos.ponerUmbrales({
+    const ok = await this.avisos.guardarUmbrales({
       acuarelasDias: Number(b.acuarelasDias),
       webDias: Number(b.webDias),
       archivarDias: Number(b.archivarDias),
     });
-    this.guardado.set(true);
+    this.guardado.set(ok ? 'si' : 'error');
   }
 
   private comoTexto(u: UmbralesAvisos): Record<keyof UmbralesAvisos, string> {

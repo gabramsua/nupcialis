@@ -5,6 +5,10 @@
 # Solo se ignoran las sobrescrituras locales.
 src/environments/*.local.ts
 **/serviceAccountKey.json
+# Claves de servicio y exportaciones de usuarios de Veta (docs/veta/PARA-GABRIEL.md)
+**/*-firebase-adminsdk-*.json
+**/veta-webs*.json
+**/usuarios.json
 .env
 .env.*
 !.env.example
