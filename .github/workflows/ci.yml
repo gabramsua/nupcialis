@@ -81,6 +81,11 @@ jobs:
       - name: Tests de reglas contra el emulador
         run: npm run test:rules
 
+      # Las de Veta, contra su propio emulador: son otras reglas para otro
+      # proyecto de Firebase (docs/veta/REQUISITOS.md §3).
+      - name: Tests de reglas de Veta
+        run: npm run test:rules:veta
+
   funciones:
     runs-on: ubuntu-latest
     steps:

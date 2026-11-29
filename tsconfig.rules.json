@@ -4,5 +4,10 @@
     "types": ["vitest/globals", "node"],
     "noEmit": true
   },
-  "include": ["tests/rules/**/*.ts", "vitest.rules.config.ts"]
+  "include": [
+    "tests/rules/**/*.ts",
+    "tests/veta-rules/**/*.ts",
+    "vitest.rules.config.ts",
+    "vitest.rules-veta.config.ts"
+  ]
 }

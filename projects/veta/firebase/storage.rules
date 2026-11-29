@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Veta — reglas de Storage del proyecto veta-webs.
+//
+// - Galería y fuentes: las sube el estudio. Los originales no los lee nadie más
+//   (regla de oro 6: la web pública nunca sirve un original).
+// - Variantes de la galería y fuentes convertidas: públicas para leer, porque
+//   las pinta la web de los novios; las escribe solo la función que las genera.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function esEstudio() {
+      return request.auth != null
+        && (request.auth.token.estudio == true || request.auth.token.superadmin == true);
+    }
+
+    // Originales: hasta 25 MB y solo imágenes (V-06).
+    match /galeria/originales/{nombre} {
+      allow read: if esEstudio();
+      allow create, update: if esEstudio()
+                            && request.resource.size < 25 * 1024 * 1024
+                            && request.resource.contentType.matches('image/(png|jpeg|webp)');
+      allow delete: if esEstudio();
+    }
+
+    match /galeria/variantes/{ruta=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Fuentes subidas por Carmen, en cualquier formato; se convierten a WOFF2.
+    match /fuentes/originales/{nombre} {
+      allow read: if esEstudio();
+      allow create, update: if esEstudio() && request.resource.size < 10 * 1024 * 1024;
+      allow delete: if esEstudio();
+    }
+
+    match /fuentes/web/{ruta=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{todo=**} {
+      allow read, write: if false;
+    }
+  }
+}

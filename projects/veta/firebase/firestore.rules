@@ -1,0 +1,97 @@
+rules_version = '2';
+
+// Veta — reglas del proyecto de Firebase de Veta (veta-webs).
+//
+// Mucho más simples que las de Nupcialis, porque aquí no hay parejas ni
+// invitados con sesión: solo el estudio (Carmen) y el superadmin (Gabriel), que
+// pueden con todo lo del estudio. Lo que de verdad hay que defender:
+//
+// 1. Que nadie sin claim lea ni escriba nada que no sea público.
+// 2. Que **nadie**, tampoco el estudio, lea las respuestas de los invitados
+//    (`sobres`) ni las claves de la boda (`privado`): entran y salen por
+//    función. Es la regla de oro 2 de Veta.
+// 3. Que el slug y la boda no se desincronicen: una boda nace con su slug
+//    reservado en la misma escritura, y un slug solo apunta a su boda.
+//
+// Toda regla nueva llega con su test en tests/veta-rules/. Sin test, no se
+// mergea. Ver docs/veta/REQUISITOS.md §3.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    // El permiso sale del claim, que solo pone el Admin SDK. Nunca de la URL ni
+    // de un campo que mande el cliente (regla de oro 1 de Veta).
+    function esEstudio() {
+      return request.auth != null
+        && (request.auth.token.estudio == true || request.auth.token.superadmin == true);
+    }
+
+    // ---------- índice público de slugs ----------
+    //
+    // Lo lee cualquiera: es como la web resuelve qué boda es `<slug>.<dominio>`.
+    // El estudio lo crea a la vez que la boda y lo borra al cambiar o borrar;
+    // no se actualiza: cambiar de slug es borrar uno y crear otro.
+    match /slugs/{slug} {
+      allow read: if true;
+      allow create: if esEstudio()
+                    && request.resource.data.keys().hasOnly(['weddingId'])
+                    && request.resource.data.weddingId is string
+                    && getAfter(/databases/$(database)/documents/weddings/$(request.resource.data.weddingId)).data.slug == slug;
+      allow update: if false;
+      allow delete: if esEstudio();
+    }
+
+    // ---------- bodas ----------
+
+    match /weddings/{wid} {
+      allow read: if esEstudio();
+      // Una boda nace con su slug reservado en la misma escritura (lote o
+      // transacción): si no, dos altas a la vez podrían quedarse el mismo.
+      allow create: if esEstudio()
+                    && request.resource.data.slug is string
+                    && getAfter(/databases/$(database)/documents/slugs/$(request.resource.data.slug)).data.weddingId == wid;
+      // Cambiar el slug exige tener ya reservado el nuevo para esta boda.
+      allow update: if esEstudio()
+                    && (request.resource.data.slug == resource.data.slug
+                        || getAfter(/databases/$(database)/documents/slugs/$(request.resource.data.slug)).data.weddingId == wid);
+      allow delete: if esEstudio();
+
+      // Proyección pública: lo único que ve un invitado. La escribe la función
+      // que sanea el HTML (regla de oro 4), nunca el navegador.
+      match /public/{docId} {
+        allow read: if true;
+        allow write: if false;
+      }
+
+      // Las respuestas cifradas y las claves de la boda. Cerradas a todo el
+      // mundo, también al estudio: entran y salen por función.
+      match /sobres/{id}  { allow read, write: if false; }
+      match /privado/{id} { allow read, write: if false; }
+
+      // Los módulos del plan básico de Nupcialis que usa Veta.
+      match /faqs/{id}           { allow read, write: if esEstudio(); }
+      match /formQuestions/{id}  { allow read, write: if esEstudio(); }
+      match /locations/{id}      { allow read, write: if esEstudio(); }
+      match /timelineEvents/{id} { allow read, write: if esEstudio(); }
+      match /gifts/{id}          { allow read, write: if esEstudio(); }
+    }
+
+    // ---------- lo del estudio ----------
+
+    match /lugares/{id}              { allow read, write: if esEstudio(); }
+    match /paletas/{id}              { allow read, write: if esEstudio(); }
+    match /fuentes/{id}              { allow read, write: if esEstudio(); }
+    match /carpetas/{id}             { allow read, write: if esEstudio(); }
+    match /galeria/{id}              { allow read, write: if esEstudio(); }
+    match /plantillasFormulario/{id} { allow read, write: if esEstudio(); }
+    match /plantillasFaq/{id}        { allow read, write: if esEstudio(); }
+    match /ajustes/{id}              { allow read, write: if esEstudio(); }
+
+    // ---------- todo lo demás, cerrado ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

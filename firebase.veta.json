@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "projects/veta/firebase/firestore.rules",
+    "indexes": "projects/veta/firebase/firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "projects/veta/firebase/storage.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8081
+    },
+    "singleProjectMode": true
+  }
+}
