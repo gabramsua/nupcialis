@@ -10,6 +10,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '../../../design-system/icons/icon';
+import { NpCamposFormulario, aplicarCambio, type CambioDeRespuesta } from './campos-formulario';
 import { NpCabeceraBoda } from '../navegacion/cabecera-boda';
 import { conCabecera, usarTemaDeLaBoda } from '../tema';
 import type { ResultadoTenant } from '../../../core/tenant/tenant-loader';
@@ -51,7 +52,14 @@ type Carga = 'cargando' | 'lista' | 'error' | 'verificar';
  */
 @Component({
   selector: 'np-confirmar',
-  imports: [NpCabeceraBoda, TranslocoDirective, NpIcon, NpAcompanantes, NpVerificar],
+  imports: [
+    NpCabeceraBoda,
+    TranslocoDirective,
+    NpIcon,
+    NpAcompanantes,
+    NpVerificar,
+    NpCamposFormulario,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Los colores de la pareja, igual que en la web y en la puerta: el invitado
   // no debería notar que esto es otra pantalla.
@@ -155,147 +163,12 @@ type Carga = 'cargando' | 'lista' | 'error' | 'verificar';
                     lo escrito—. Lo encontró la prueba de la pantalla.
                   -->
                   <form (submit)="enviar($event)" novalidate>
-                    @for (p of aLaVista(); track p.id) {
-                      <fieldset class="cf__campo" [class.cf__campo--mal]="falloDe(p.id) !== null">
-                        <legend>
-                          {{ p.label }}
-                          @if (p.required) {
-                            <span
-                              class="cf__obligatoria"
-                              [attr.aria-label]="t('publico.confirmar.obligatoria')"
-                              >*</span
-                            >
-                          }
-                        </legend>
-
-                        @if (p.helpText) {
-                          <p class="cf__pista" [id]="'pista-' + p.id">{{ p.helpText }}</p>
-                        }
-
-                        @switch (p.type) {
-                          @case ('boolean') {
-                            <div class="cf__sino">
-                              <button
-                                type="button"
-                                class="cf__opcion cf__opcion--si"
-                                [class.cf__opcion--puesta]="valor(p.id) === true"
-                                [attr.aria-pressed]="valor(p.id) === true"
-                                (click)="poner(p.id, true)"
-                              >
-                                <np-icon
-                                  name="check-circle"
-                                  [weight]="valor(p.id) === true ? 'fill' : 'regular'"
-                                />
-                                {{ t('publico.confirmar.si') }}
-                              </button>
-                              <button
-                                type="button"
-                                class="cf__opcion cf__opcion--no"
-                                [class.cf__opcion--puesta]="valor(p.id) === false"
-                                [attr.aria-pressed]="valor(p.id) === false"
-                                (click)="poner(p.id, false)"
-                              >
-                                <np-icon
-                                  name="x-circle"
-                                  [weight]="valor(p.id) === false ? 'fill' : 'regular'"
-                                />
-                                {{ t('publico.confirmar.no') }}
-                              </button>
-                            </div>
-                          }
-
-                          @case ('select') {
-                            <select
-                              [attr.aria-describedby]="p.helpText ? 'pista-' + p.id : null"
-                              (change)="ponerTexto(p.id, $event)"
-                            >
-                              <option value="" [selected]="valor(p.id) === undefined">
-                                {{ t('publico.confirmar.elige') }}
-                              </option>
-                              @for (o of p.options; track o.value) {
-                                <option [value]="o.value" [selected]="valor(p.id) === o.value">
-                                  {{ o.label }}
-                                </option>
-                              }
-                            </select>
-                          }
-
-                          @case ('radio') {
-                            <div class="cf__lista">
-                              @for (o of p.options; track o.value) {
-                                <label class="cf__marca">
-                                  <input
-                                    type="radio"
-                                    [name]="p.id"
-                                    [value]="o.value"
-                                    [checked]="valor(p.id) === o.value"
-                                    (change)="poner(p.id, o.value)"
-                                  />
-                                  <span>{{ o.label }}</span>
-                                </label>
-                              }
-                            </div>
-                          }
-
-                          @case ('checkbox') {
-                            <div class="cf__lista">
-                              @for (o of p.options; track o.value) {
-                                <label class="cf__marca">
-                                  <input
-                                    type="checkbox"
-                                    [value]="o.value"
-                                    [checked]="marcada(p.id, o.value)"
-                                    (change)="alternar(p.id, o.value)"
-                                  />
-                                  <span>{{ o.label }}</span>
-                                </label>
-                              }
-                            </div>
-                          }
-
-                          @case ('textarea') {
-                            <textarea
-                              rows="4"
-                              [value]="comoCadena(p.id)"
-                              [attr.aria-describedby]="p.helpText ? 'pista-' + p.id : null"
-                              (input)="ponerTexto(p.id, $event)"
-                            ></textarea>
-                          }
-
-                          @case ('number') {
-                            <input
-                              type="number"
-                              inputmode="numeric"
-                              [value]="comoCadena(p.id)"
-                              (input)="ponerTexto(p.id, $event)"
-                            />
-                          }
-
-                          @case ('date') {
-                            <input
-                              type="date"
-                              [value]="comoCadena(p.id)"
-                              (input)="ponerTexto(p.id, $event)"
-                            />
-                          }
-
-                          @default {
-                            <input
-                              type="text"
-                              [value]="comoCadena(p.id)"
-                              [attr.aria-describedby]="p.helpText ? 'pista-' + p.id : null"
-                              (input)="ponerTexto(p.id, $event)"
-                            />
-                          }
-                        }
-
-                        @if (falloDe(p.id); as motivo) {
-                          <p class="cf__mal" role="alert">
-                            {{ t('publico.confirmar.fallo.' + motivo) }}
-                          </p>
-                        }
-                      </fieldset>
-                    }
+                    <np-campos-formulario
+                      [preguntas]="aLaVista()"
+                      [respuestas]="respuestas()"
+                      [fallos]="fallosPorPregunta()"
+                      (poner)="aplicar($event)"
+                    />
 
                     @if (falloGeneral()) {
                       <div class="cf__aviso cf__aviso--mal" role="alert">
@@ -375,101 +248,6 @@ type Carga = 'cargando' | 'lista' | 'error' | 'verificar';
       display: flex;
       flex-direction: column;
       gap: var(--np-space-5);
-    }
-    .cf__campo {
-      display: flex;
-      flex-direction: column;
-      gap: var(--np-space-2);
-      margin: 0;
-      padding: 0;
-      border: 0;
-    }
-    .cf__campo legend {
-      padding: 0;
-      font-size: var(--np-text-base);
-      font-weight: var(--np-weight-medium);
-    }
-    .cf__obligatoria {
-      color: var(--np-declined-fg);
-    }
-    .cf__pista {
-      margin: 0;
-      font-size: var(--np-text-sm);
-      opacity: 0.75;
-    }
-    input,
-    select,
-    textarea {
-      inline-size: 100%;
-      min-block-size: var(--np-tap-target);
-      padding: var(--np-space-2) var(--np-space-3);
-      border: 1px solid currentColor;
-      border-radius: var(--np-radius-md);
-      background: var(--np-marca-surface, var(--np-surface-surface));
-      color: inherit;
-      font: inherit;
-      /* 16 px o más: por debajo, Safari en iOS hace zoom al enfocar. */
-      font-size: 1rem;
-    }
-    textarea {
-      min-block-size: 6rem;
-      resize: vertical;
-    }
-    /* El sí y el no, dos botones grandes: es la pregunta que contesta todo el
-       mundo y la que más se toca con el pulgar. */
-    .cf__sino {
-      display: flex;
-      gap: var(--np-space-3);
-    }
-    .cf__opcion {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--np-space-2);
-      min-block-size: 3.25rem;
-      border: 2px solid currentColor;
-      border-radius: var(--np-radius-md);
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      font-weight: var(--np-weight-medium);
-      cursor: pointer;
-    }
-    .cf__opcion--si.cf__opcion--puesta {
-      background: var(--np-confirmed-bg);
-      color: var(--np-confirmed-fg);
-    }
-    .cf__opcion--no.cf__opcion--puesta {
-      background: var(--np-declined-bg);
-      color: var(--np-declined-fg);
-    }
-    .cf__lista {
-      display: flex;
-      flex-direction: column;
-      gap: var(--np-space-1);
-    }
-    .cf__marca {
-      display: flex;
-      align-items: center;
-      gap: var(--np-space-3);
-      min-block-size: var(--np-tap-target);
-      font-size: var(--np-text-base);
-    }
-    .cf__marca input {
-      flex: none;
-      inline-size: 1.25rem;
-      min-block-size: 1.25rem;
-      block-size: 1.25rem;
-    }
-    .cf__campo--mal legend {
-      color: var(--np-declined-fg);
-    }
-    .cf__mal {
-      margin: 0;
-      color: var(--np-declined-fg);
-      font-size: var(--np-text-sm);
-      font-weight: var(--np-weight-medium);
     }
     .cf__aviso {
       display: flex;
@@ -567,7 +345,7 @@ export class Confirmar {
     visibles(this.formulario()?.preguntas ?? [], this.respuestas()),
   );
 
-  private readonly fallosPorPregunta = computed(() => {
+  protected readonly fallosPorPregunta = computed(() => {
     const f = this.fallo();
     const fallos: readonly FalloPregunta[] = f?.tipo === 'respuestas' ? f.fallos : [];
     return new Map(fallos.map((x) => [x.questionId, x.motivo]));
@@ -606,22 +384,8 @@ export class Confirmar {
     this.carga.set('lista');
   }
 
-  protected falloDe(questionId: string): FalloPregunta['motivo'] | null {
-    return this.fallosPorPregunta().get(questionId) ?? null;
-  }
-
   protected valor(questionId: string): unknown {
     return this.respuestas()[questionId];
-  }
-
-  protected comoCadena(questionId: string): string {
-    const valor = this.valor(questionId);
-    return valor === undefined || valor === null ? '' : String(valor);
-  }
-
-  protected marcada(questionId: string, opcion: string): boolean {
-    const valor = this.valor(questionId);
-    return Array.isArray(valor) && valor.includes(opcion);
   }
 
   /** Lo contestado, en texto, para el resumen de cuando el plazo ya cerró. */
@@ -636,25 +400,9 @@ export class Confirmar {
     return etiqueta(String(valor));
   }
 
-  protected poner(questionId: string, valor: unknown): void {
-    this.respuestas.update((previas) => ({ ...previas, [questionId]: valor }));
-    this.olvidarFalloDe(questionId);
-  }
-
-  protected ponerTexto(questionId: string, evento: Event): void {
-    const destino = evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-    // Vaciar un campo borra la respuesta en vez de guardar una cadena vacía:
-    // una pregunta opcional que se deja en blanco no debe ocupar sitio.
-    this.poner(questionId, destino.value === '' ? undefined : destino.value);
-  }
-
-  protected alternar(questionId: string, opcion: string): void {
-    const previas = this.valor(questionId);
-    const lista = Array.isArray(previas) ? previas.map(String) : [];
-    const siguiente = lista.includes(opcion)
-      ? lista.filter((v) => v !== opcion)
-      : [...lista, opcion];
-    this.poner(questionId, siguiente.length === 0 ? undefined : siguiente);
+  protected aplicar(cambio: CambioDeRespuesta): void {
+    this.respuestas.update((previas) => aplicarCambio(previas, cambio));
+    this.olvidarFalloDe(cambio.questionId);
   }
 
   protected volverAEditar(): void {
