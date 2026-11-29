@@ -7,7 +7,7 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 
 import { provideFirebaseApp } from '@nupcialis/core/firebase/firebase.providers';
-import { provideI18n } from '@nupcialis/core/i18n/i18n.providers';
+import { provideI18nVeta } from './core/i18n/i18n-veta';
 import { environment } from '../../../../src/environments/environment';
 import { routes } from './app.routes';
 
@@ -30,6 +30,6 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(withFetch()),
     provideFirebaseApp(environment),
-    provideI18n(),
+    provideI18nVeta(),
   ],
 };

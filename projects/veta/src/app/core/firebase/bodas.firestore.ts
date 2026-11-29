@@ -190,7 +190,8 @@ function documentoInicial(): DocumentData {
     },
     modules: modulosVeta(),
     content: { sections: seccionesVeta() },
-    indexable: false,
+    // Las webs publicadas salen en Google (V-04); borrador y archivada, no.
+    indexable: true,
   };
 }
 

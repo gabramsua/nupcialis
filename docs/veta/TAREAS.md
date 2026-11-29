@@ -94,11 +94,27 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] `vetaCrearActivacion` + QR en el panel.
 - [x] Funciones `vetaActivarRespuestas`, `vetaFormularioAbierto`,
       `vetaEnviarRespuesta`, `vetaLeerRespuestas`, `vetaRegenerarEnlace`.
-- [ ] Web pública de Veta: resolución por subdominio y pintar `public/site`.
-- [ ] Página `/activar` (novios): crear claves, activar, enseñar el enlace y su QR.
-- [ ] Formulario abierto en la web: sellar y enviar.
-- [ ] Página `/respuestas` (novios): abrir, ver por pregunta, Excel, regenerar.
-- [ ] Aviso «Confirmaciones sin activar» y chip en el listado.
+- [x] Web pública de Veta: el `PublicShell` de Nupcialis detrás de un `canMatch` por
+      subdominio; en el dominio raíz sale la página de Veta, nunca la HOME de Nupcialis.
+- [x] Página `/activar` (novios): crear claves, activar, enseñar el enlace y su QR.
+- [x] Formulario abierto en la web (`/confirmar`): las preguntas con el componente de
+      Nupcialis (`NpCamposFormulario`), validación en el navegador con el dominio de las
+      funciones, sellar y enviar.
+- [x] Página `/respuestas` (novios): abrir, ver por pregunta y una a una, Excel,
+      cambiar el enlace.
+- [x] Aviso «Confirmaciones sin activar» y chip en el listado.
+- [x] Prueba de punta a punta con un servidor en memoria (`features/web/flujo.spec.ts`):
+      activar, contestar, comprobar que lo guardado no se lee, leer, cambiar el enlace
+      y que el viejo deje de valer.
+- [x] Textos de Veta encima de los de Nupcialis (`/i18n/sobre/es.json`): «Esta boda ya
+      se celebró» y el formulario sin «se puede cambiar».
+- [x] Regalos sin sesión: `vetaRegalosAbiertos` (el cuerpo de `getOpenGifts`, sin copiar).
+- [x] Sin contador de visitas en Veta (`CONTAR_VISITAS`): `recordWebVisit` no existe allí.
+- [x] Bodas nuevas con `indexable: true` (V-04). Las de prueba ya creadas siguen con
+      `false`: se arregla al editarlas cuando exista el interruptor, o a mano.
+- [ ] Programa como imagen o timeline (V3.2) y «Cómo llegar» con las plantillas de
+      Carmen (V3.3). Mientras tanto, «Cómo llegar» es el mapa de Nupcialis (`/mapa`).
+- [ ] Probar en el navegador contra `veta-webs` con las funciones desplegadas (Gabriel).
 
 ## Surgido
 

@@ -278,5 +278,94 @@
   "autocompletar": {
     "quitar": "Quitar",
     "anadir": "Añadir «{{ nombre }}»"
+  },
+  "confirmar": {
+    "volver": "Volver a la web",
+    "privado": "Tu respuesta viaja cifrada: solo los novios pueden leerla.",
+    "cerrado": "Los novios todavía no han abierto las confirmaciones. Vuelve a intentarlo en unos días.",
+    "enviado": "¡Hecho! Los novios ya tienen tu respuesta. Gracias.",
+    "otraVez": "Si necesitas cambiar algo, envía otra respuesta y díselo a los novios: verán las dos.",
+    "otra": "Enviar otra respuesta",
+    "fallo": {
+      "demasiadas": "Se han enviado muchas respuestas desde esta conexión. Espera unos minutos y vuelve a probar.",
+      "lleno": "Esta boda ya no admite más respuestas. Habla con los novios."
+    }
+  },
+  "enlace": {
+    "etiqueta": "El enlace",
+    "copiar": "Copiar enlace",
+    "copiado": "Enlace copiado",
+    "compartir": "Enviar",
+    "alt": "Código QR con el enlace privado de las respuestas",
+    "qr": "Que el otro lo escanee ahora con su móvil.",
+    "descargar": "Descargar el QR"
+  },
+  "activar": {
+    "antetitulo": "Confirmaciones de vuestra boda",
+    "titulo": "Activad vuestras confirmaciones",
+    "texto": "Al pulsar el botón, este móvil crea la llave con la que se abren las respuestas de vuestros invitados.",
+    "soloVosotros": "Solo vosotros podréis leerlas. Ni el estudio ni nadie más puede hacerlo.",
+    "unEnlace": "Os daremos un enlace privado y un QR para que lo tenga también tu pareja.",
+    "perderlo": "Ese enlace es la única llave: si lo perdéis, nadie puede recuperar las respuestas.",
+    "boton": "Activar",
+    "activando": "Activando…",
+    "fallo": {
+      "demasiadas": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+      "sin-verificar": "No hemos podido verificar el navegador. Recarga la página.",
+      "red": "No hay conexión. Prueba otra vez en un momento.",
+      "lleno": "No se ha podido activar. Prueba otra vez.",
+      "no-vale": "Este código ya no vale.",
+      "error": "No se ha podido activar. Prueba otra vez."
+    },
+    "noVale": {
+      "titulo": "Este código ya no vale",
+      "texto": "Puede que ya se haya usado o que haya caducado. Si todavía no tenéis vuestro enlace privado, pedidle al estudio un QR nuevo."
+    },
+    "hecho": {
+      "titulo": "¡Listo! Ya podéis recibir respuestas",
+      "texto": "Vuestras confirmaciones están activadas. A partir de ahora las respuestas de los invitados solo se abren con este enlace.",
+      "guardadlo": "Guardadlo ahora: en favoritos, en una nota o enviándooslo. Esta pantalla no vuelve a salir, y si lo perdéis nadie puede recuperar las respuestas.",
+      "otro": "Vuestro enlace privado",
+      "otroTexto": "Es el mismo para los dos. Copiadlo y guardadlo, y que tu pareja escanee el QR con su móvil (o envíaselo).",
+      "abrir": "Ver las respuestas"
+    }
+  },
+  "respuestas": {
+    "antetitulo": "Solo para los novios",
+    "titulo": "Vuestras confirmaciones",
+    "cargando": "Abriendo las respuestas…",
+    "reintentar": "Volver a intentarlo",
+    "noVale": "Este enlace no vale. Puede que esté incompleto o que lo hayáis cambiado por uno nuevo. Usad el último que creasteis.",
+    "una": "respuesta recibida",
+    "varias": "respuestas recibidas",
+    "privado": "Se abren aquí, en vuestro navegador. Nadie más puede leerlas.",
+    "ilegibles": "Hay {{ n }} respuestas que no se han podido abrir. Puede que llegaran estropeadas.",
+    "ninguna": "Todavía no ha contestado nadie. Cuando lo hagan, aparecerán aquí.",
+    "excel": "Descargar Excel",
+    "sinExcel": "No se ha podido preparar el Excel. Revisa la conexión y prueba otra vez.",
+    "hoja": "Respuestas",
+    "recibida": "Recibida",
+    "si": "Sí",
+    "no": "No",
+    "porPregunta": "Por pregunta",
+    "unaAUna": "Una a una",
+    "suma": "{{ total }} en total ({{ n }} lo han contestado)",
+    "fallo": {
+      "demasiadas": "Demasiadas peticiones. Espera unos minutos y vuelve a probar.",
+      "sin-verificar": "No hemos podido verificar el navegador. Recarga la página.",
+      "red": "No hay conexión. Prueba otra vez en un momento.",
+      "lleno": "No se ha podido completar. Prueba otra vez.",
+      "no-vale": "Este enlace ya no vale.",
+      "error": "Algo ha fallado. Prueba otra vez."
+    },
+    "regenerar": {
+      "titulo": "Cambiar el enlace",
+      "texto": "Si habéis compartido este enlace con alguien que no debía tenerlo, cread uno nuevo. Las respuestas no se pierden.",
+      "boton": "Crear un enlace nuevo",
+      "seguro": "El enlace de ahora dejará de funcionar, también en el móvil de tu pareja. Tendréis que guardar el nuevo y pasárselo.",
+      "confirmar": "Sí, crear uno nuevo",
+      "cancelar": "Cancelar",
+      "hecho": "Enlace nuevo creado. Guardadlo: el anterior ya no funciona."
+    }
   }
 }

@@ -15,6 +15,7 @@ export {
   vetaRegenerarEnlace,
 } from './confirmaciones';
 export { vetaLimpiarBodaBorrada } from './limpieza';
+export { vetaRegalosAbiertos } from './regalos';
 export {
   vetaProyeccionBoda,
   vetaProyeccionCronologia,

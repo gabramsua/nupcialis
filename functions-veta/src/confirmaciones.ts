@@ -160,6 +160,8 @@ export const vetaLeerRespuestas = onCall<EntradaEnlace>(OPCIONES, async (peticio
   ]);
 
   return {
+    // La pública no es secreta, y hace falta para regenerar el enlace.
+    clavePublica: llaves['clavePublica'],
     clavePrivadaEnvuelta: llaves['clavePrivadaEnvuelta'],
     activadoEn: fechaIso(llaves['activadoEn']),
     // Todas las preguntas, también las apagadas: hacen falta para poner
@@ -222,6 +224,7 @@ export const vetaFormularioAbierto = onCall<EntradaFormulario>(OPCIONES, async (
       options: p.options,
       required: p.required,
       visibleIf: p.visibleIf,
+      order: p.order,
     })),
   };
 });

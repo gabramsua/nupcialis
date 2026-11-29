@@ -67,6 +67,15 @@ Artifact Registry, Eventarc) y tarda unos minutos; si pregunta, acepta. Van a
 Las funciones exigen App Check: en local hace falta el token de depuración que ya
 registraste.
 
+**Vuelve a desplegarlas** aunque ya lo hubieras hecho (2026-11-29, noche): hay una
+nueva (`vetaRegalosAbiertos`, los regalos de la web sin sesión) y dos que devuelven un
+campo más (`vetaFormularioAbierto` y `vetaLeerRespuestas`).
+
+Para probar la web en local entra por subdominio, como en Nupcialis:
+`<slug>.localhost:4300`. Con la boda en borrador verás «todavía no está publicada»,
+pero `/activar` ya funciona: genera el QR en el panel, ábrelo en el móvil o copia el
+enlace cambiando el dominio por `<slug>.localhost:4300`.
+
 ## 2. Proyecto de Vercel de Veta
 
 1. **Add New → Project** sobre el mismo repositorio de GitHub.

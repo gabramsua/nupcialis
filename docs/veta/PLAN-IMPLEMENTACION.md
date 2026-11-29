@@ -11,13 +11,13 @@ Gabriel la pruebe de principio a fin.
 
 _Actualizado el 2026-11-29 (noche)._
 
-| Fase                                         | Semana         | Estado                                           |
-| -------------------------------------------- | -------------- | ------------------------------------------------ |
-| **V0** Fundaciones                           | 29 nov – 6 dic | **En curso**                                     |
-| **V1** Bodas                                 | 7 – 13 dic     | **Adelantada**: alta, listado, detalle y estados |
-| **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | Sin empezar                                      |
-| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | **Empezada**: funciones y QR hechos              |
-| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar                                      |
+| Fase                                         | Semana         | Estado                                            |
+| -------------------------------------------- | -------------- | ------------------------------------------------- |
+| **V0** Fundaciones                           | 29 nov – 6 dic | **En curso**                                      |
+| **V1** Bodas                                 | 7 – 13 dic     | **Adelantada**: alta, listado, detalle y estados  |
+| **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | Sin empezar                                       |
+| **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | **Casi**: falta programa y «Cómo llegar» (V3.2–3) |
+| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar                                       |
 
 Hecho en V0 (2026-11-29):
 
