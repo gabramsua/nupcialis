@@ -8,10 +8,9 @@ import type { AppEnvironment } from '../../../../src/environments/environment.mo
  * compartido con Nupcialis que importa `environments/environment` lee esto sin
  * saber para quién compila.
  *
- * **El proyecto de Firebase de Veta aún no existe** (`docs/veta/PARA-GABRIEL.md`,
- * paso 1). Hasta que Gabriel lo cree y pegue aquí su configuración web, la app
- * compila y arranca pero no puede hablar con Firebase. La configuración web no
- * es un secreto: viaja en el bundle de cualquier invitado.
+ * Proyecto `veta-webs` (alias `veta` en `.firebaserc`). La configuración web
+ * no es un secreto: viaja en el bundle de cualquier invitado. La clave de App
+ * Check es la de reCAPTCHA Enterprise de tipo puntuación.
  */
 export const environment: AppEnvironment = {
   name: 'dev',
@@ -19,12 +18,12 @@ export const environment: AppEnvironment = {
   // Las webs de los novios en local: `<slug>.localhost:4300`.
   rootDomain: 'localhost',
   firebase: {
-    apiKey: 'PENDIENTE',
-    authDomain: 'veta-webs-pendiente.firebaseapp.com',
-    projectId: 'veta-webs-pendiente',
-    storageBucket: 'veta-webs-pendiente.firebasestorage.app',
-    messagingSenderId: 'PENDIENTE',
-    appId: 'PENDIENTE',
+    apiKey: 'AIzaSyBQiEIUT99P2M8i1Ldf-xj-ODgyqTZ30_0',
+    authDomain: 'veta-webs.firebaseapp.com',
+    projectId: 'veta-webs',
+    storageBucket: 'veta-webs.firebasestorage.app',
+    messagingSenderId: '126449646013',
+    appId: '1:126449646013:web:ca97591d3ae9d51a1a7ad4',
   },
-  appCheckSiteKey: null,
+  appCheckSiteKey: '6LdVqTguAAAAAFb7ZL-4QPWHWPv5yO3UMBNkaZuQ',
 };
