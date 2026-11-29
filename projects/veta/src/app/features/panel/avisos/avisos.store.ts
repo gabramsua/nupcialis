@@ -9,6 +9,7 @@ import {
   type UmbralesAvisos,
 } from '../../../dominio/avisos';
 import { PUERTA_AJUSTES } from '../../../core/ajustes/ajustes-gateway';
+import { faltaActivar } from '../../../dominio/publicacion';
 import { BodasStore } from '../bodas/bodas.store';
 
 /** La zona de Carmen. El día cambia a medianoche en Sevilla, no en UTC. */
@@ -34,6 +35,11 @@ export class AvisosDelPanel {
       fecha: b.fecha,
       status: b.status,
       tieneAcuarelas: false,
+      faltaActivar: faltaActivar({
+        status: b.status,
+        confirmacionVisible: b.confirmacionVisible ?? false,
+        respuestasActivadas: b.respuestasActivadas ?? false,
+      }),
     })),
   );
   private readonly _umbrales = signal<UmbralesAvisos>(UMBRALES_POR_DEFECTO);

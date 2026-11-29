@@ -85,6 +85,15 @@ describe('avisosDeBoda', () => {
     expect(avisosDeBoda(boda({}), U, '2027-06-01')).toEqual([]);
   });
 
+  it('confirmaciones sin activar: con el mismo margen que la web', () => {
+    const sinActivar = boda({ tieneAcuarelas: true, faltaActivar: true });
+    expect(avisosDeBoda(sinActivar, U, '2027-03-17').map((a) => a.tipo)).toEqual([]); // 31
+    expect(avisosDeBoda(sinActivar, U, '2027-03-18').map((a) => a.tipo)).toEqual([
+      'web',
+      'activar',
+    ]);
+  });
+
   it('una archivada no avisa nunca', () => {
     expect(avisosDeBoda(boda({ status: 'archived' }), U, '2027-04-10')).toEqual([]);
     expect(avisosDeBoda(boda({ status: 'archived' }), U, '2028-01-01')).toEqual([]);

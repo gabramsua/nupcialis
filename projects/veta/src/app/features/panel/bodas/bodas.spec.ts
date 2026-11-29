@@ -162,17 +162,56 @@ describe('el alta de una boda', () => {
     expect(p.dialogo()!.textContent).toContain('Ya hay otra boda con esa dirección.');
   });
 
+  it('la hacienda se busca escribiendo, sin tildes, y se elige', async () => {
+    const p = await montar();
+    await p.pulsar('Nueva boda');
+    const campo = p.dialogo()!.querySelector('#veta-alta-hacienda') as HTMLInputElement;
+    await p.escribir(campo, 'rafael');
+
+    const opciones = [...p.dialogo()!.querySelectorAll('[role="option"]')].map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(opciones[0]).toBe('Hacienda San Rafael');
+    (p.dialogo()!.querySelector('[role="option"]') as HTMLElement).click();
+    await p.escribir(p.campo('novio'), 'Juan');
+
+    expect((p.dialogo()!.querySelector('#veta-alta-hacienda') as HTMLInputElement).value).toBe(
+      'Hacienda San Rafael',
+    );
+  });
+
   it('una hacienda que no está se añade sin salir del popup y queda elegida', async () => {
     const p = await montar();
     await p.pulsar('Nueva boda');
-    await p.pulsar('Añadir una hacienda que no está', p.dialogo()!);
+    const campo = p.dialogo()!.querySelector('#veta-alta-hacienda') as HTMLInputElement;
+    await p.escribir(campo, 'Cortijo El Esparragal');
 
-    const nombre = p.dialogo()!.querySelector('.veta-alta__nuevo input') as HTMLInputElement;
-    await p.escribir(nombre, 'Cortijo El Esparragal');
-    await p.pulsar('Añadir', p.dialogo()!.querySelector('.veta-alta__nuevo')!);
+    const crear = [...p.dialogo()!.querySelectorAll('[role="option"]')].find((o) =>
+      o.textContent?.includes('Añadir «Cortijo El Esparragal»'),
+    ) as HTMLElement;
+    crear.click();
+    await p.escribir(p.campo('novio'), 'Juan');
 
-    const select = p.dialogo()!.querySelector('select') as HTMLSelectElement;
-    expect(select.selectedOptions[0]?.textContent?.trim()).toBe('Cortijo El Esparragal');
+    expect((p.dialogo()!.querySelector('#veta-alta-hacienda') as HTMLInputElement).value).toBe(
+      'Cortijo El Esparragal',
+    );
+  });
+
+  it('el lanzamiento se propone cuatro meses antes de la boda', async () => {
+    const p = await montar();
+    await p.pulsar('Nueva boda');
+    const anio = new Date().getFullYear() + 2;
+    await p.escribir(p.campo('fecha'), `${anio}-07-31`);
+    expect(p.campo('lanzamiento').value).toBe(`${anio}-03-31`);
+  });
+
+  it('si Carmen toca el lanzamiento, deja de seguir a la fecha', async () => {
+    const p = await montar();
+    await p.pulsar('Nueva boda');
+    const anio = new Date().getFullYear() + 2;
+    await p.escribir(p.campo('lanzamiento'), `${anio}-01-10`);
+    await p.escribir(p.campo('fecha'), `${anio}-07-31`);
+    expect(p.campo('lanzamiento').value).toBe(`${anio}-01-10`);
   });
 });
 

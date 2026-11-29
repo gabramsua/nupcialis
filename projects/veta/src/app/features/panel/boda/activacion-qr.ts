@@ -71,6 +71,24 @@ import { fechaLarga } from '../bodas/lista-bodas';
       } @else {
         <p>{{ t('explicacion') }}</p>
 
+        <!-- Las instrucciones para Carmen, a la vista hasta que la boda está activada. -->
+        <details class="veta-qr__pasos" open>
+          <summary>{{ t('comoFunciona') }}</summary>
+          <ol>
+            @for (paso of pasos; track paso) {
+              <li>{{ t('pasos.' + paso) }}</li>
+            }
+          </ol>
+          <ul class="veta-qr__ojo">
+            @for (aviso of avisos; track aviso) {
+              <li>
+                <np-icon name="warning" />
+                <span>{{ t('ojo.' + aviso) }}</span>
+              </li>
+            }
+          </ul>
+        </details>
+
         @if (svg(); as qr) {
           <div
             class="veta-qr__imagen"
@@ -169,6 +187,9 @@ export class ActivacionQr {
   readonly activada = input(false);
   /** Al reiniciar, el panel tiene que volver a leer la boda: ya no está activada. */
   readonly reiniciada = output<void>();
+
+  protected readonly pasos = ['generar', 'ensenar', 'escanear', 'guardar', 'publicar'] as const;
+  protected readonly avisos = ['unSoloUso', 'quienPrimero', 'perderlo'] as const;
 
   protected readonly generando = signal(false);
   protected readonly fallo = signal<FalloActivacion | null>(null);

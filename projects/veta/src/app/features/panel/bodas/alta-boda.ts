@@ -19,7 +19,11 @@ import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import type { BodaGuardada, TipoLugar } from '../../../core/bodas/bodas-gateway';
+import { hoyEn } from '../../../dominio/avisos';
 import { proponerSlug, validarSlugVeta } from '../../../dominio/bodas';
+import { lanzamientoPorDefecto } from '../../../dominio/lanzamiento';
+import { ZONA_DEL_ESTUDIO } from '../avisos/avisos.store';
+import { Autocompletar } from '../compartidos/autocompletar';
 import { environment } from '../../../../../../../src/environments/environment';
 import { BodasStore } from './bodas.store';
 
@@ -39,7 +43,16 @@ const NINGUNO = '';
  */
 @Component({
   selector: 'veta-alta-boda',
-  imports: [ReactiveFormsModule, TranslocoDirective, NpButton, NpField, NpInput, NpModal, NpIcon],
+  imports: [
+    ReactiveFormsModule,
+    TranslocoDirective,
+    NpButton,
+    NpField,
+    NpInput,
+    NpModal,
+    NpIcon,
+    Autocompletar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t; prefix: 'veta.bodas.alta'">
@@ -74,64 +87,29 @@ const NINGUNO = '';
               <input npInput type="date" formControlName="fecha" />
             </np-field>
             <np-field [label]="t('lanzamiento')" [hint]="t('lanzamientoPista')">
-              <input npInput type="date" formControlName="lanzamiento" />
+              <input
+                npInput
+                type="date"
+                formControlName="lanzamiento"
+                (input)="marcarLanzamientoTocado()"
+              />
             </np-field>
           </div>
 
           @for (tipo of tipos; track tipo) {
-            <np-field [label]="t(tipo)">
-              <select npInput [formControlName]="tipo">
-                <option value="">{{ t(tipo === 'iglesia' ? 'sinIglesia' : 'sinHacienda') }}</option>
-                @for (
-                  lugar of tipo === 'hacienda' ? store.haciendas() : store.iglesias();
-                  track lugar.id
-                ) {
-                  <option [value]="lugar.id">{{ lugar.nombre }}</option>
-                }
-              </select>
-            </np-field>
-            @if (anadiendo() === tipo) {
-              <div class="veta-alta__nuevo">
-                <input
-                  npInput
-                  [attr.aria-label]="t('nombreNuevo.' + tipo)"
-                  [placeholder]="t('nombreNuevo.' + tipo)"
-                  [value]="nombreNuevo()"
-                  (input)="nombreNuevo.set(valor($event))"
-                  (keydown.enter)="$event.preventDefault(); anadirLugar(tipo)"
-                />
-                <button
-                  npButton
-                  size="sm"
-                  type="button"
-                  [disabled]="!nombreNuevo().trim()"
-                  (click)="anadirLugar(tipo)"
-                >
-                  {{ t('anadir') }}
-                </button>
-                <button
-                  npButton
-                  size="sm"
-                  variant="ghost"
-                  type="button"
-                  (click)="anadiendo.set(null)"
-                >
-                  {{ t('cancelar') }}
-                </button>
-              </div>
-            } @else {
-              <button
-                npButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                class="veta-alta__mas"
-                (click)="empezarLugar(tipo)"
-              >
-                <np-icon name="plus" />
-                {{ t('anadirLugar.' + tipo) }}
-              </button>
-            }
+            <div class="veta-alta__lugar">
+              <label [for]="'veta-alta-' + tipo">{{ t(tipo) }}</label>
+              <veta-autocompletar
+                [idCampo]="'veta-alta-' + tipo"
+                [opciones]="tipo === 'hacienda' ? store.haciendas() : store.iglesias()"
+                [valor]="valores()[tipo] || null"
+                [placeholder]="t(tipo === 'iglesia' ? 'sinIglesia' : 'sinHacienda')"
+                [permitirCrear]="true"
+                (cambio)="form.controls[tipo].setValue($event ?? '')"
+                (crear)="anadirLugar(tipo, $event)"
+              />
+              <small>{{ t('lugarPista.' + tipo) }}</small>
+            </div>
           }
 
           <np-field
@@ -186,17 +164,16 @@ const NINGUNO = '';
         grid-template-columns: 1fr 1fr;
       }
     }
-    .veta-alta__mas {
-      justify-self: start;
-      margin-block-start: calc(-1 * var(--np-space-2));
+    .veta-alta__lugar {
+      display: grid;
+      gap: var(--np-space-1);
     }
-    .veta-alta__nuevo {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--np-space-2);
+    .veta-alta__lugar label {
+      font-size: var(--np-text-sm);
+      font-weight: var(--np-weight-medium);
     }
-    .veta-alta__nuevo input {
-      flex: 1 1 12rem;
+    .veta-alta__lugar small {
+      color: var(--np-surface-text-muted);
     }
     .veta-alta__casilla {
       display: flex;
@@ -235,15 +212,15 @@ export class AltaBoda implements OnInit {
     infoCompleta: [false],
   });
 
-  private readonly valores = toSignal(this.form.valueChanges, {
+  protected readonly valores = toSignal(this.form.valueChanges, {
     initialValue: this.form.getRawValue(),
   });
   protected readonly enviado = signal(false);
   protected readonly guardando = signal(false);
   protected readonly slugTocado = signal(false);
   protected readonly slugOcupado = signal(false);
-  protected readonly anadiendo = signal<TipoLugar | null>(null);
-  protected readonly nombreNuevo = signal('');
+  /** Carmen ha tocado el lanzamiento: deja de seguir a la fecha de la boda. */
+  private lanzamientoTocado = false;
 
   protected readonly direccion = computed(
     () => `${this.valores().slug || '…'}.${environment.rootDomain}`,
@@ -262,12 +239,22 @@ export class AltaBoda implements OnInit {
     this.form.controls.novio.valueChanges.subscribe(() => this.proponer());
     this.form.controls.novia.valueChanges.subscribe(() => this.proponer());
     this.form.controls.slug.valueChanges.subscribe(() => this.slugOcupado.set(false));
+    // El lanzamiento se propone solo a partir de la fecha de la boda (cuatro
+    // meses antes, o lo que quede) mientras Carmen no lo toque.
+    this.form.controls.fecha.valueChanges.subscribe((fecha) => {
+      if (this.lanzamientoTocado) return;
+      this.form.controls.lanzamiento.setValue(
+        lanzamientoPorDefecto(fecha, hoyEn(ZONA_DEL_ESTUDIO)) ?? '',
+        { emitEvent: false },
+      );
+    });
   }
 
   ngOnInit(): void {
     const b = this.boda();
     if (b) {
       this.slugTocado.set(true);
+      this.lanzamientoTocado = b.lanzamiento !== null;
       this.form.setValue({
         novio: b.novio,
         novia: b.novia,
@@ -286,23 +273,10 @@ export class AltaBoda implements OnInit {
     return this.enviado() && this.form.controls[campo].invalid;
   }
 
-  protected valor(evento: Event): string {
-    return (evento.target as HTMLInputElement).value;
-  }
-
-  protected empezarLugar(tipo: TipoLugar): void {
-    this.nombreNuevo.set('');
-    this.anadiendo.set(tipo);
-  }
-
-  protected async anadirLugar(tipo: TipoLugar): Promise<void> {
-    const nombre = this.nombreNuevo().trim();
-    if (!nombre) return;
+  /** Una hacienda o iglesia que no estaba: se crea y queda elegida, sin salir del popup. */
+  protected async anadirLugar(tipo: TipoLugar, nombre: string): Promise<void> {
     const resultado = await this.store.crearLugar(tipo, nombre);
-    if (resultado.ok) {
-      this.form.controls[tipo].setValue(resultado.valor);
-      this.anadiendo.set(null);
-    }
+    if (resultado.ok) this.form.controls[tipo].setValue(resultado.valor);
   }
 
   protected async guardar(evento: Event): Promise<void> {
@@ -334,6 +308,10 @@ export class AltaBoda implements OnInit {
     } else if (resultado.fallo === 'slug-ocupado') {
       this.slugOcupado.set(true);
     }
+  }
+
+  protected marcarLanzamientoTocado(): void {
+    this.lanzamientoTocado = true;
   }
 
   private proponer(): void {

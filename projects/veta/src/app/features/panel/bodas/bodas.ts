@@ -9,6 +9,7 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import type { EstadoBoda } from '../../../dominio/avisos';
 import { SIN_LUGAR, type AgruparPor, type BodaDelListado } from '../../../dominio/bodas';
+import { Autocompletar } from '../compartidos/autocompletar';
 import { AltaBoda } from './alta-boda';
 import { ListaBodas } from './lista-bodas';
 import { BodasStore } from './bodas.store';
@@ -33,6 +34,7 @@ import { BodasStore } from './bodas.store';
     NpModal,
     NpIcon,
     AltaBoda,
+    Autocompletar,
     ListaBodas,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,40 +69,24 @@ import { BodasStore } from './bodas.store';
               </option>
             }
           </select>
-          <select
-            npInput
-            [attr.aria-label]="t('filtros.hacienda')"
-            (change)="store.cambiarFiltro({ haciendaId: valor($event) || null })"
-          >
-            <option value="" [selected]="!store.filtro().haciendaId">
-              {{ t('filtros.todasHaciendas') }}
-            </option>
-            @for (l of store.haciendas(); track l.id) {
-              <option [value]="l.id" [selected]="store.filtro().haciendaId === l.id">
-                {{ l.nombre }}
-              </option>
-            }
-            <option [value]="sinLugar" [selected]="store.filtro().haciendaId === sinLugar">
-              {{ t('sinHacienda') }}
-            </option>
-          </select>
-          <select
-            npInput
-            [attr.aria-label]="t('filtros.iglesia')"
-            (change)="store.cambiarFiltro({ iglesiaId: valor($event) || null })"
-          >
-            <option value="" [selected]="!store.filtro().iglesiaId">
-              {{ t('filtros.todasIglesias') }}
-            </option>
-            @for (l of store.iglesias(); track l.id) {
-              <option [value]="l.id" [selected]="store.filtro().iglesiaId === l.id">
-                {{ l.nombre }}
-              </option>
-            }
-            <option [value]="sinLugar" [selected]="store.filtro().iglesiaId === sinLugar">
-              {{ t('civil') }}
-            </option>
-          </select>
+          <veta-autocompletar
+            class="veta-bodas__lugar"
+            [etiqueta]="t('filtros.hacienda')"
+            [placeholder]="t('filtros.todasHaciendas')"
+            [opciones]="store.haciendas()"
+            [especiales]="[{ id: sinLugar, nombre: t('sinHacienda') }]"
+            [valor]="store.filtro().haciendaId ?? null"
+            (cambio)="store.cambiarFiltro({ haciendaId: $event })"
+          />
+          <veta-autocompletar
+            class="veta-bodas__lugar"
+            [etiqueta]="t('filtros.iglesia')"
+            [placeholder]="t('filtros.todasIglesias')"
+            [opciones]="store.iglesias()"
+            [especiales]="[{ id: sinLugar, nombre: t('civil') }]"
+            [valor]="store.filtro().iglesiaId ?? null"
+            (cambio)="store.cambiarFiltro({ iglesiaId: $event })"
+          />
           <select npInput [attr.aria-label]="t('filtros.info')" (change)="info(valor($event))">
             <option
               value=""
@@ -279,7 +265,8 @@ import { BodasStore } from './bodas.store';
       align-items: center;
       gap: var(--np-space-2);
     }
-    .veta-bodas__fila select {
+    .veta-bodas__fila select,
+    .veta-bodas__lugar {
       flex: 1 1 10rem;
       inline-size: auto;
     }

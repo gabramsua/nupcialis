@@ -40,9 +40,11 @@ export interface BodaParaAvisos {
   readonly status: EstadoBoda;
   /** ¿Tiene ya alguna acuarela subida? */
   readonly tieneAcuarelas: boolean;
+  /** Pide confirmación y los novios no la han activado con el QR (§7.2). */
+  readonly faltaActivar?: boolean;
 }
 
-export type TipoAviso = 'acuarelas' | 'web' | 'archivar';
+export type TipoAviso = 'acuarelas' | 'web' | 'activar' | 'archivar';
 
 export interface Aviso {
   readonly bodaId: string;
@@ -104,6 +106,10 @@ export function avisosDeBoda(
   if (antes && boda.status !== 'active' && dias <= umbrales.webDias) {
     avisos.push({ bodaId: boda.id, tipo: 'web', dias });
   }
+  // Sin activar no se puede publicar, así que avisa con el mismo margen que la web.
+  if (antes && boda.faltaActivar === true && dias <= umbrales.webDias) {
+    avisos.push({ bodaId: boda.id, tipo: 'activar', dias });
+  }
   if (!antes && boda.status === 'active' && -dias >= umbrales.archivarDias) {
     avisos.push({ bodaId: boda.id, tipo: 'archivar', dias });
   }
@@ -132,7 +138,7 @@ export function avisosOrdenados(
     });
 }
 
-const ORDEN_TIPO: Record<TipoAviso, number> = { web: 0, acuarelas: 1, archivar: 2 };
+const ORDEN_TIPO: Record<TipoAviso, number> = { web: 0, activar: 1, acuarelas: 2, archivar: 3 };
 
 /** El número del badge: bodas con algún aviso, no avisos (una boda puede tener dos). */
 export function bodasConAviso(avisos: readonly Aviso[]): number {

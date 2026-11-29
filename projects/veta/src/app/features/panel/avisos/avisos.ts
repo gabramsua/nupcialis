@@ -26,6 +26,7 @@ import { AvisosDelPanel } from './avisos.store';
 const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIconName }> = {
   web: { chip: 'declined', icono: 'eye' },
   acuarelas: { chip: 'attention', icono: 'palette' },
+  activar: { chip: 'attention', icono: 'qr-code' },
   archivar: { chip: 'info', icono: 'archive' },
 };
 
@@ -81,39 +82,44 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
         </ul>
       }
 
-      <form class="veta-avisos__umbrales" (submit)="guardar($event)">
-        <h2>{{ t('umbrales.titulo') }}</h2>
-        <p>{{ t('umbrales.intro') }}</p>
-        @for (clave of claves; track clave) {
-          <np-field
-            [label]="t('umbrales.' + clave)"
-            [error]="errores()[clave] ? t('umbrales.error') : null"
-          >
-            <input
-              npInput
-              type="number"
-              min="0"
-              max="365"
-              inputmode="numeric"
-              [value]="borrador()[clave]"
-              (input)="cambiar(clave, $event)"
-            />
-          </np-field>
-        }
-        <button npButton variant="primary" type="submit" [disabled]="hayErrores()">
-          <np-icon name="check" />
-          {{ t('umbrales.guardar') }}
-        </button>
-        @if (guardado() === 'si') {
-          <p role="status" class="veta-avisos__guardado">
-            <np-icon name="check-circle" /> {{ t('umbrales.guardado') }}
-          </p>
-        } @else if (guardado() === 'error') {
-          <p role="alert" class="veta-avisos__error">
-            <np-icon name="x-circle" /> {{ t('umbrales.noGuardado') }}
-          </p>
-        }
-      </form>
+      <details class="veta-avisos__ajustes">
+        <summary>
+          <np-icon name="gear" />
+          {{ t('umbrales.titulo') }}
+        </summary>
+        <form class="veta-avisos__umbrales" (submit)="guardar($event)">
+          <p>{{ t('umbrales.intro') }}</p>
+          @for (clave of claves; track clave) {
+            <np-field
+              [label]="t('umbrales.' + clave)"
+              [error]="errores()[clave] ? t('umbrales.error') : null"
+            >
+              <input
+                npInput
+                type="number"
+                min="0"
+                max="365"
+                inputmode="numeric"
+                [value]="borrador()[clave]"
+                (input)="cambiar(clave, $event)"
+              />
+            </np-field>
+          }
+          <button npButton variant="primary" type="submit" [disabled]="hayErrores()">
+            <np-icon name="check" />
+            {{ t('umbrales.guardar') }}
+          </button>
+          @if (guardado() === 'si') {
+            <p role="status" class="veta-avisos__guardado">
+              <np-icon name="check-circle" /> {{ t('umbrales.guardado') }}
+            </p>
+          } @else if (guardado() === 'error') {
+            <p role="alert" class="veta-avisos__error">
+              <np-icon name="x-circle" /> {{ t('umbrales.noGuardado') }}
+            </p>
+          }
+        </form>
+      </details>
     </ng-container>
   `,
   styles: `
@@ -124,10 +130,6 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
     h1 {
       margin: 0;
       font-size: var(--np-text-xl);
-    }
-    h2 {
-      margin: 0;
-      font-size: var(--np-text-lg);
     }
     p {
       margin: 0;
@@ -163,14 +165,24 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
       color: var(--np-surface-text-muted);
       font-size: var(--np-text-sm);
     }
-    .veta-avisos__umbrales {
-      display: grid;
-      gap: var(--np-space-3);
-      max-inline-size: 28rem;
-      padding: var(--np-space-4);
+    .veta-avisos__ajustes {
       border: 1px solid var(--np-surface-border);
       border-radius: var(--np-radius-md);
       background: var(--np-surface-surface);
+    }
+    .veta-avisos__ajustes summary {
+      display: flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: 3rem;
+      padding: var(--np-space-3) var(--np-space-4);
+      font-weight: var(--np-weight-semibold);
+      cursor: pointer;
+    }
+    .veta-avisos__umbrales {
+      display: grid;
+      gap: var(--np-space-3);
+      padding: 0 var(--np-space-4) var(--np-space-4);
     }
     .veta-avisos__umbrales button {
       justify-self: start;

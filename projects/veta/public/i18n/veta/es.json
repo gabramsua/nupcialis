@@ -19,7 +19,8 @@
     "tipo": {
       "acuarelas": "Empezar acuarelas",
       "web": "Web sin publicar",
-      "archivar": "Archivar"
+      "archivar": "Archivar",
+      "activar": "Confirmaciones sin activar"
     },
     "faltan": "Faltan {{ n }} días",
     "pasaron": "Hace {{ n }} días",
@@ -160,14 +161,20 @@
       "obligatorio": "Hace falta para dar de alta la boda.",
       "cancelar": "Cancelar",
       "crear": "Crear boda",
-      "guardar": "Guardar"
+      "guardar": "Guardar",
+      "lugarPista": {
+        "hacienda": "Escribe para buscarla. Si no está, se añade desde aquí.",
+        "iglesia": "Escribe para buscarla. Déjalo vacío si la ceremonia es civil."
+      }
     },
     "borrado": {
       "titulo": "Borrar la boda",
       "texto": "Se borra la boda de {{ pareja }} con sus textos, su web y sus respuestas. Las imágenes de tu galería no se tocan. Si solo ya se celebró, mejor archívala.",
       "escribe": "Para confirmar, escribe su dirección: {{ slug }}",
       "confirmar": "Borrar para siempre"
-    }
+    },
+    "sinActivar": "Confirmaciones sin activar",
+    "abrir": "Abrir la boda"
   },
   "acceso": {
     "titulo": "Webs de Veta",
@@ -253,6 +260,23 @@
       "sin-permiso": "No tienes permiso para generar el QR.",
       "red": "No hay conexión. Prueba otra vez en un momento.",
       "error": "No se ha podido generar el QR. Prueba otra vez."
+    },
+    "comoFunciona": "Cómo funciona",
+    "pasos": {
+      "generar": "Pulsa «Generar QR de activación». Descárgalo o copia el enlace.",
+      "ensenar": "Dáselo a los novios: enséñaselo en pantalla, imprímelo con la papelería o envíales el enlace.",
+      "escanear": "Uno de los dos lo escanea con la cámara del móvil y pulsa «Activar». No hace falta instalar nada.",
+      "guardar": "En su móvil aparece su enlace privado para ver las respuestas, y un segundo QR para que el otro lo escanee en ese momento. Que lo guarden bien.",
+      "publicar": "Aquí verás «Confirmaciones activadas». Desde ese momento ya puedes publicar la web."
+    },
+    "ojo": {
+      "unSoloUso": "El QR vale una sola vez y caduca a los 30 días. Si caduca, genera otro.",
+      "quienPrimero": "Quien lo escanee primero se queda con el enlace. Si lo escanea alguien que no son los novios, genera otro antes de publicar.",
+      "perderlo": "Si los novios pierden su enlace, nadie puede recuperar las respuestas, tampoco nosotros. Díselo al dárselo."
     }
+  },
+  "autocompletar": {
+    "quitar": "Quitar",
+    "anadir": "Añadir «{{ nombre }}»"
   }
 }

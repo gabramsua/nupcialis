@@ -27,6 +27,9 @@ export interface BodaDelListado {
   readonly iglesiaNombre: string | null;
   readonly status: EstadoBoda;
   readonly infoCompleta: boolean;
+  /** Para el chip «sin activar». Opcionales: el dominio del listado no los necesita. */
+  readonly confirmacionVisible?: boolean;
+  readonly respuestasActivadas?: boolean;
 }
 
 /** Cada campo vacío (`undefined` o `null`) es «sin filtro». */

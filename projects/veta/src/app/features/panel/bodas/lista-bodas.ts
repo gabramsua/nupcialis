@@ -9,6 +9,7 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import type { EstadoBoda } from '../../../dominio/avisos';
 import type { BodaDelListado } from '../../../dominio/bodas';
+import { faltaActivar } from '../../../dominio/publicacion';
 
 const ESTADO_CHIP: Record<EstadoBoda, NpStatus> = {
   draft: 'pending',
@@ -30,7 +31,11 @@ export function fechaLarga(iso: string): string {
 }
 
 /**
- * Las tarjetas de un trozo del listado: el listado entero o un grupo.
+ * Las bodas de un trozo del listado (el listado entero o un grupo), como
+ * acordeones a todo el ancho: cerrados al principio, y se pueden abrir varios a
+ * la vez. Cerrado se ve lo que se busca de un vistazo —nombres, fecha y
+ * estado—; abierto, lugares, dirección y acciones. Es `<details>` nativo: se
+ * abre con teclado y lo anuncia el lector de pantalla sin código propio.
  *
  * Estado e info completa van con su chip, que lleva color, icono y texto: el
  * color no viaja solo. La hacienda y la iglesia llevan su icono, y «Civil»
@@ -44,47 +49,71 @@ export function fechaLarga(iso: string): string {
     <ng-container *transloco="let t; prefix: 'veta.bodas'">
       <ul class="veta-bodas__lista">
         @for (boda of bodas(); track boda.id) {
-          <li class="veta-bodas__tarjeta">
-            <a class="veta-bodas__nombres" [routerLink]="['/webs/bodas', boda.id]">
-              {{ t('pareja', { novio: boda.novio, novia: boda.novia }) }}
-            </a>
-            <span class="veta-bodas__fechaBoda">
-              <np-icon name="calendar" />
-              {{ fecha(boda.fecha) }}
-            </span>
-            <span class="veta-bodas__chips">
-              <np-status-chip [status]="chip(boda.status)" [label]="t('estado.' + boda.status)" />
-              <np-status-chip
-                [status]="boda.infoCompleta ? 'confirmed' : 'attention'"
-                [label]="boda.infoCompleta ? t('infoCompleta') : t('faltaInfo')"
-              />
-            </span>
-            <span class="veta-bodas__lugares">
-              <span><np-icon name="tent" /> {{ boda.haciendaNombre ?? t('sinHacienda') }}</span>
-              <span><np-icon name="church" /> {{ boda.iglesiaNombre ?? t('civil') }}</span>
-            </span>
-            <span class="veta-bodas__meta">
-              <code>{{ boda.slug }}</code>
-              @if (boda.lanzamiento) {
-                · {{ t('lanzamiento', { fecha: fecha(boda.lanzamiento) }) }}
-              }
-            </span>
-            <span class="veta-bodas__acciones">
-              <button
-                npButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                (click)="editar.emit(boda.id)"
-              >
-                <np-icon name="pencil-simple" />
-                {{ t('editarDatos') }}
-              </button>
-              <button npButton size="sm" variant="ghost" type="button" (click)="borrar.emit(boda)">
-                <np-icon name="trash" />
-                {{ t('borrar') }}
-              </button>
-            </span>
+          <li>
+            <details class="veta-bodas__tarjeta">
+              <summary>
+                <np-icon class="veta-bodas__flecha" name="caret-down" />
+                <span class="veta-bodas__nombres">
+                  {{ t('pareja', { novio: boda.novio, novia: boda.novia }) }}
+                </span>
+                <span class="veta-bodas__fechaBoda">
+                  <np-icon name="calendar" />
+                  {{ fecha(boda.fecha) }}
+                </span>
+                <span class="veta-bodas__chips">
+                  <np-status-chip
+                    [status]="chip(boda.status)"
+                    [label]="t('estado.' + boda.status)"
+                  />
+                  <np-status-chip
+                    [status]="boda.infoCompleta ? 'confirmed' : 'attention'"
+                    [label]="boda.infoCompleta ? t('infoCompleta') : t('faltaInfo')"
+                  />
+                  @if (sinActivar(boda)) {
+                    <np-status-chip status="attention" [label]="t('sinActivar')" />
+                  }
+                </span>
+              </summary>
+
+              <div class="veta-bodas__cuerpo">
+                <span class="veta-bodas__lugares">
+                  <span><np-icon name="tent" /> {{ boda.haciendaNombre ?? t('sinHacienda') }}</span>
+                  <span><np-icon name="church" /> {{ boda.iglesiaNombre ?? t('civil') }}</span>
+                </span>
+                <span class="veta-bodas__meta">
+                  <code>{{ boda.slug }}</code>
+                  @if (boda.lanzamiento) {
+                    · {{ t('lanzamiento', { fecha: fecha(boda.lanzamiento) }) }}
+                  }
+                </span>
+                <span class="veta-bodas__acciones">
+                  <a npButton size="sm" variant="primary" [routerLink]="['/webs/bodas', boda.id]">
+                    <np-icon name="arrow-right" />
+                    {{ t('abrir') }}
+                  </a>
+                  <button
+                    npButton
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    (click)="editar.emit(boda.id)"
+                  >
+                    <np-icon name="pencil-simple" />
+                    {{ t('editarDatos') }}
+                  </button>
+                  <button
+                    npButton
+                    size="sm"
+                    variant="ghost"
+                    type="button"
+                    (click)="borrar.emit(boda)"
+                  >
+                    <np-icon name="trash" />
+                    {{ t('borrar') }}
+                  </button>
+                </span>
+              </div>
+            </details>
           </li>
         }
       </ul>
@@ -98,22 +127,32 @@ export function fechaLarga(iso: string): string {
       padding: 0;
       list-style: none;
     }
-    @media (min-width: 64rem) {
-      .veta-bodas__lista {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
     .veta-bodas__tarjeta {
-      display: grid;
-      gap: var(--np-space-2);
-      padding: var(--np-space-3) var(--np-space-4);
       border: 1px solid var(--np-surface-border);
       border-radius: var(--np-radius-md);
       background: var(--np-surface-surface);
     }
+    summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--np-space-2) var(--np-space-4);
+      min-block-size: 3.25rem;
+      padding: var(--np-space-3) var(--np-space-4);
+      cursor: pointer;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .veta-bodas__flecha {
+      transition: transform 0.15s;
+    }
+    details[open] .veta-bodas__flecha {
+      transform: rotate(180deg);
+    }
     .veta-bodas__nombres {
       font-weight: var(--np-weight-semibold);
-      color: var(--np-surface-text);
       font-size: var(--np-text-lg);
     }
     .veta-bodas__fechaBoda,
@@ -122,7 +161,19 @@ export function fechaLarga(iso: string): string {
       align-items: center;
       gap: var(--np-space-1);
     }
-    .veta-bodas__chips,
+    .veta-bodas__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--np-space-2);
+      margin-inline-start: auto;
+    }
+    .veta-bodas__cuerpo {
+      display: grid;
+      gap: var(--np-space-2);
+      padding: 0 var(--np-space-4) var(--np-space-3);
+      border-block-start: 1px solid var(--np-surface-border);
+      padding-block-start: var(--np-space-3);
+    }
     .veta-bodas__lugares,
     .veta-bodas__acciones {
       display: flex;
@@ -143,6 +194,14 @@ export class ListaBodas {
 
   protected fecha(iso: string): string {
     return fechaLarga(iso);
+  }
+
+  protected sinActivar(boda: BodaDelListado): boolean {
+    return faltaActivar({
+      status: boda.status,
+      confirmacionVisible: boda.confirmacionVisible ?? false,
+      respuestasActivadas: boda.respuestasActivadas ?? false,
+    });
   }
 
   protected chip(estado: EstadoBoda): NpStatus {
