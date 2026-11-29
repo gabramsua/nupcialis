@@ -9,7 +9,7 @@ Gabriel la pruebe de principio a fin.
 
 ## Dónde estamos
 
-_Actualizado el 2026-11-29._
+_Actualizado el 2026-11-29 (tarde)._
 
 | Fase                                         | Semana         | Estado       |
 | -------------------------------------------- | -------------- | ------------ |
@@ -57,12 +57,12 @@ Hecho en V0 (2026-11-29):
 | V0.2  | Workspace: proyecto `veta` en `angular.json`, `fileReplacements`, ámbito i18n `veta`     | Hecho   |
 | V0.3  | Shell del panel (`/webs`) con el menú de Carmen                                          | Hecho   |
 | V0.4  | Dominio puro: avisos, paletas, bodas, cifrado                                            | Hecho   |
-| V0.5  | **Proyecto de Firebase de Veta** creado, con Blaze, App Check y su configuración web     | Gabriel |
+| V0.5  | **Proyecto de Firebase de Veta** creado, con Blaze, App Check y su configuración web     | Hecho   |
 | V0.6  | **Proyecto de Vercel de Veta** con su «Ignored Build Step» y su `vercel.json`            | Gabriel |
 | V0.7  | Paquete de funciones de Veta (`functions-veta/`) reutilizando el dominio de `functions/` | Claude  |
-| V0.8  | Acceso: claims `estudio` y `superadmin`, guarda del panel, pantalla de entrada           | Claude  |
+| V0.8  | Acceso: claims `estudio` y `superadmin`, guarda del panel, pantalla de entrada           | Hecho   |
 | V0.9  | Importar la cuenta de Carmen desde el Auth de la web de Veta                             | Gabriel |
-| V0.10 | Reglas de Firestore y Storage de Veta con su batería de aislamiento                      | Claude  |
+| V0.10 | Reglas de Firestore y Storage de Veta con su batería de aislamiento                      | Hecho   |
 
 **Terminada cuando** Carmen y Gabriel entran en `<preview>/webs` y ven el menú; nadie
 más entra.
@@ -102,7 +102,7 @@ vistas en la vista previa del panel.
 | V3.1 | Web pública de Veta: resolución por subdominio, proyección pública, plantilla y paleta         |
 | V3.2 | Secciones: portada, programa (imagen o timeline), autobuses, FAQ, regalos                      |
 | V3.3 | Cómo llegar: imagen con uno o dos botones, o plantillas 1–4 (V a «>» en móvil), texto, autobús |
-| V3.4 | Activación por los novios (`V-07`): claves de la boda creadas en su navegador                  |
+| V3.4 | Activación por los novios con **QR** (`V-07`); sin activar no se publica                       |
 | V3.5 | Formulario abierto cifrado: `getRsvpFormAbierto`, `submitSobre` con App Check y límite por IP  |
 | V3.6 | Página privada de los novios: descifrar, ver por pregunta, exportar a Excel, regenerar enlace  |
 | V3.7 | Archivada: «Esta boda ya se celebró»                                                           |

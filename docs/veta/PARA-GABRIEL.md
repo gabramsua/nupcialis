@@ -2,19 +2,53 @@
 
 Lo que solo puedes hacer tú: crear cuentas, desplegar, mirar y decidir. En orden.
 
-## 1. Proyecto de Firebase de Veta
+## 1. Proyecto de Firebase de Veta — **hecho** (2026-11-29)
 
-1. En la consola de Firebase, **proyecto nuevo** (p. ej. `veta-webs`). Plan **Blaze**:
-   Functions y Storage lo necesitan.
-2. Activa **Firestore** (modo producción, región `europe-southwest1` —Madrid— o
-   `europe-west1`, la misma que uses para Functions), **Storage**, **Authentication**
-   (correo/contraseña y Google) y **App Check** con reCAPTCHA Enterprise.
-3. Registra una **app web** y pega su configuración en
-   `projects/veta/src/environments/environment.ts` y `environment.prod.ts` (la
-   configuración web no es un secreto). La clave de App Check va en `appCheckSiteKey`.
-4. Añade el alias en `.firebaserc`: `"veta": "<id-del-proyecto>"`.
-5. Dominios autorizados de Auth: `localhost` y el dominio del panel cuando exista. Las
-   webs de los novios **no** necesitan estar: nadie inicia sesión en ellas.
+Comprobado desde fuera: Auth responde (`localhost`, `veta-webs.firebaseapp.com` y
+`veta-webs.web.app` autorizados), Firestore existe y está cerrado al público, Storage
+existe, y la configuración está en los `environment` y en `.firebaserc` (`veta`).
+
+## 1b. Poner en marcha el panel con datos de verdad
+
+En este orden, desde la raíz del repositorio y en la rama `veta/webs`:
+
+1. **Desplegar las reglas** de Veta (sin ellas Firestore lo rechaza todo, que es lo
+   que hace ahora):
+
+   ```powershell
+   npm run deploy:veta:rules
+   ```
+
+   Usa `firebase.veta.json` y el alias `veta`: no toca las reglas de Nupcialis.
+
+2. **Entrar una vez** en `npm run start:veta` → `http://localhost:4300/webs`, con
+   Google. Te dirá «Esta cuenta no es del estudio»: es lo esperado, todavía no tienes
+   el claim.
+
+3. **Token de depuración de App Check**. En local, reCAPTCHA no funciona y la app usa
+   un token de depuración. La consola del navegador lo enseña al arrancar (como en
+   Nupcialis). Regístralo en la consola de Firebase de **veta-webs** → _App Check_ →
+   _Apps_ → ⋮ → _Administrar tokens de depuración_. Es otro proyecto: el de Nupcialis
+   no vale aquí. Si no has puesto App Check en modo obligatorio para Firestore, esto
+   puede esperar; si lo has puesto, sin el token no carga nada.
+
+4. **Clave de servicio** de veta-webs: _Configuración del proyecto_ → _Cuentas de
+   servicio_ → _Generar nueva clave privada_. Guárdala **fuera del repositorio** (el
+   `.gitignore` ya ignora `veta-webs*.json` y `*-firebase-adminsdk-*.json` por si
+   acaso).
+
+5. **Darte acceso** (hace falta `npm run functions:install` una vez, porque el script
+   usa el `firebase-admin` de `functions/`):
+
+   ```powershell
+   $env:GOOGLE_APPLICATION_CREDENTIALS = "C:\ruta\fuera\del\repo\veta-webs.json"
+   node tools/veta/dar-acceso.mjs tu-correo@gmail.com superadmin
+   ```
+
+   Sal y vuelve a entrar en el panel: ya estás dentro.
+
+6. **Carmen**: importa su cuenta (§3) y después
+   `node tools/veta/dar-acceso.mjs <correo-de-carmen> estudio`.
 
 ## 2. Proyecto de Vercel de Veta
 

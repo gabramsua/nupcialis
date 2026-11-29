@@ -27,11 +27,23 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Pantalla de avisos con umbrales editables y badge en el menú. En memoria.
 - [x] Revisado en el navegador, en escritorio y en móvil.
 
+### 2026-11-29 (tarde)
+
+- [x] Comprobada la configuración de veta-webs y commiteada.
+- [x] Reglas de Firestore y Storage de Veta + batería `tests/veta-rules` en el CI
+      (aquí no se pueden ejecutar: el emulador no se descarga; corren en GitHub).
+- [x] Acceso: claims `estudio`/`superadmin`, pantalla de entrada, guarda, salir.
+- [x] Bodas, lugares, paletas y umbrales contra Firestore. Fuera las muestras.
+- [x] `tools/veta/dar-acceso.mjs`.
+- [x] Decisiones de Gabriel: QR de activación (V-07), Carmen no ve respuestas
+      (V-08), umbrales validados (V-09), fuentes (V-11).
+
 ## Ahora (V0)
 
-- [ ] **Gabriel**: crear el proyecto de Firebase de Veta (`PARA-GABRIEL.md` §1).
+- [ ] **Gabriel**: `PARA-GABRIEL.md` §1b (desplegar reglas, token de App Check,
+      clave de servicio, darse acceso).
 - [ ] **Gabriel**: crear el proyecto de Vercel de Veta (`PARA-GABRIEL.md` §2).
-- [ ] **Gabriel**: decidir V-07 (quién genera el enlace de los novios).
+- [ ] **Gabriel**: contestar V-03, V-04 y V-06; decidir V-10 (módulo de subidas).
 - [ ] `functions-veta/`: paquete de funciones de Veta que reutiliza `functions/src/dominio`
       (saneado de HTML, proyección pública, slugs). Decidir si es paquete aparte o un
       segundo `codebase` del mismo.
@@ -46,11 +58,20 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [ ] `provisionWedding` de Veta.
 - [ ] Conectar el popup y el listado a `provisionWedding` y a Firestore (las pantallas
       ya están).
-- [ ] Archivar, publicar y reactivar desde el detalle.
+- [ ] Archivar, publicar y reactivar desde el detalle. **Publicar bloqueado** sin
+      confirmaciones activadas (V-07, V-14), con el motivo al lado.
+- [ ] Borrar una boda debe borrar también sus subcolecciones (función).
 - [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
 - [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
       portada: ver cómo ocultarlas en el componente de Nupcialis sin romperlo (entrada
       opcional o configuración por token).
+
+## V3 (confirmaciones)
+
+- [ ] `crearActivacion` + QR en el panel (librería de QR solo en el panel, cargada
+      al pulsar).
+- [ ] Página `/activar` y función `activarRespuestas`.
+- [ ] Aviso «Confirmaciones sin activar» y chip en el listado.
 
 ## Surgido
 

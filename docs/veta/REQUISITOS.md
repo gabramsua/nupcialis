@@ -150,7 +150,9 @@ mismos valores que Nupcialis.
 
 - Toda boda nace en borrador. Un borrador **no se ve**: su subdominio responde como
   inexistente.
-- Publicar y volver a borrador: botón en el detalle. No exige nada (ni la casilla).
+- Publicar y volver a borrador: botón en el detalle. No exige la casilla de info
+  completa, pero **sí que las confirmaciones estén activadas** por los novios si la
+  sección Confirmación está visible (§7.2).
 - **Archivar**: botón en el detalle, y aviso cuando toca (§8). No borra ninguna
   imagen, texto ni dato.
 - **Una archivada dice «Esta boda ya se celebró»** con los nombres. Es distinto de
@@ -402,13 +404,43 @@ con cifrado en el navegador, de forma que el servidor solo guarda texto cifrado:
    desenvuelve la clave y la vuelve a envolver con uno nuevo y un `id` nuevo. El
    enlace viejo deja de valer y **no se pierde ninguna respuesta**.
 
-**Quién genera el enlace** (`V-07`, a decidir): si lo genera Carmen y se lo pasa a
-los novios, Carmen lo ha tenido delante. La alternativa es que Carmen mande a los
-novios un enlace de **activación** de un solo uso y sea el navegador de los novios
-el que cree las claves; entonces Carmen nunca tiene el secreto, pero el formulario
-no admite respuestas hasta que los novios lo activan. Las primitivas sirven para
-las dos; mientras no se decida se construye la segunda, que es la que cumple lo
-pedido.
+**Quién genera el enlace: lo activan los novios con un QR** (`V-07`, decidido por
+Gabriel el 2026-11-29). Carmen nunca tiene el secreto:
+
+1. En el detalle de la boda, Carmen pulsa **«Generar QR de activación»**. Una función
+   (`crearActivacion`) crea un **código de un solo uso** (32 bytes; se guarda solo su
+   hash; caduca a los 30 días) y devuelve
+   `https://<slug>.<dominio>/activar#<código>`. El panel lo pinta como **QR**, para
+   enseñarlo en pantalla, descargarlo o imprimirlo con la papelería. El QR **no lleva
+   el secreto de las respuestas**: solo da derecho a crearlo una vez.
+2. Los novios lo **escanean con la cámara del móvil**. La página `/activar` explica qué
+   va a pasar y tiene un botón **«Activar»**: su navegador crea las claves de la boda
+   (`crearLlavesDeBoda`) y las manda a la función `activarRespuestas`, que comprueba
+   el código (existe, no usado, no caducado), guarda la pública, la privada envuelta y
+   el hash del `id`, **quema el código** y marca la fecha de activación.
+3. La página les enseña **su enlace privado**, con tres formas de quedárselo:
+   copiarlo, compartirlo (menú de compartir del móvil) y **un segundo QR** para que el
+   otro miembro de la pareja lo escanee en ese momento. Y un aviso claro: _guardadlo:
+   si lo perdéis, nadie puede recuperar las respuestas_.
+
+**Hasta que no se activa, el formulario no admite respuestas y la web no se puede
+publicar** (obligatorio, decidido por Gabriel). En concreto:
+
+- El botón **Publicar** del detalle está desactivado mientras la sección
+  Confirmación esté visible y sin activar, con el motivo dicho al lado y el botón
+  para generar el QR. Si la boda no usa confirmaciones (sección oculta), no hace
+  falta activar (`V-14`).
+- El **listado** enseña el chip «Confirmaciones sin activar».
+- Los **avisos** añaden uno: «Confirmaciones sin activar», con el mismo umbral que
+  «Web sin publicar».
+- Si alguien intenta contestar en una boda sin activar (no debería poder llegar: no
+  está publicada), la función lo rechaza.
+
+**Lo que el QR no evita**, también con honestidad: quien lo escanee primero activa. Si
+lo escaneara otra persona antes que los novios, se quedaría con el enlace. Por eso la
+página de los novios dice **cuándo se activó**, y el panel también: si los novios no
+reconocen la fecha, Carmen reinicia y genera otro QR antes de publicar (aún no habrá
+respuestas que perder).
 
 **Lo que esto no promete**, para decirlo con honestidad: quien controla el código
 que se sirve (nosotros) podría cambiarlo para quedarse con el secreto. Lo que se
@@ -416,11 +448,12 @@ garantiza es que **los datos guardados no se pueden leer** sin el enlace, ni por
 Carmen desde su panel, ni por nosotros desde la consola de Firebase. La confianza
 en el código se cubre con el contrato de encargado del tratamiento (§9).
 
-**Lo que sí ve Carmen**: cuántas respuestas hay (metadato, no contenido) (`V-08`).
+**Carmen no ve nada de las respuestas**, ni siquiera cuántas hay (`V-08`, decidido:
+no hace falta). Solo si la boda está activada y cuándo.
 
 **Si los novios pierden el enlace**, las respuestas no se pueden recuperar. Carmen
-puede **reiniciar** las claves de la boda: las respuestas anteriores quedan
-ilegibles para siempre, y el panel lo dice antes con todas las letras.
+puede **reiniciar** la activación (nuevo QR): las respuestas anteriores quedan
+ilegibles para siempre, y el panel lo dice antes con todas las letras (`V-12`).
 
 ```
 weddings/{id}/privado/respuestas        // solo Admin SDK
@@ -428,6 +461,10 @@ weddings/{id}/privado/respuestas        // solo Admin SDK
   clavePrivadaEnvuelta: { iv, ct, sal }
   idHash: string                         // SHA-256 del id del enlace
   activadoEn: Timestamp | null
+weddings/{id}/privado/activacion        // solo Admin SDK
+  codigoHash: string                     // SHA-256 del código del QR
+  caducaEn: Timestamp
+  usadoEn: Timestamp | null
 weddings/{id}/sobres/{sobreId}           // cerrada al cliente: entra y sale por función
   epk: JWK, iv: string, ct: string, version: 1, creadoEn: Timestamp
 ```
@@ -439,11 +476,15 @@ weddings/{id}/sobres/{sobreId}           // cerrada al cliente: entra y sale por
 Tres umbrales configurables en la propia pantalla de avisos, **en días contados
 desde la fecha de la boda**:
 
-| Aviso             | Salta cuando                                            | Por defecto (`V-09`) |
-| ----------------- | ------------------------------------------------------- | -------------------- |
-| Empezar acuarelas | Faltan ≤ N días para la boda y la boda está en borrador | 60                   |
-| Web lista         | Faltan ≤ N días y la boda **no** está publicada         | 30                   |
-| Archivar          | Han pasado ≥ N días desde la boda y sigue publicada     | 30                   |
+| Aviso                      | Salta cuando                                                     | Por defecto |
+| -------------------------- | ---------------------------------------------------------------- | ----------- |
+| Empezar acuarelas          | Faltan ≤ N días para la boda y la boda está en borrador (`V-10`) | 60          |
+| Web lista                  | Faltan ≤ N días y la boda **no** está publicada                  | 30          |
+| Confirmaciones sin activar | Mismo umbral que «Web lista», y los novios no han activado       | 30          |
+| Archivar                   | Han pasado ≥ N días desde la boda y sigue publicada              | 30          |
+
+Los valores por defecto están validados con Carmen, y ella los cambia cuando quiera
+desde la pantalla (`V-09`, cerrada).
 
 - **Badge rojo** en el menú con cuántas bodas tienen algún aviso. De momento solo el
   badge: ni correo ni notificación.
