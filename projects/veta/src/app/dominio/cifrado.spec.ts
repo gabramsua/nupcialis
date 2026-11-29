@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ErrorDeCifrado,
+  aBase64url,
+  deBase64url,
   abrirLlaves,
   abrirSobre,
   crearLlavesDeBoda,
@@ -85,8 +87,11 @@ describe('cifrado de las confirmaciones', () => {
     const sobre = await sellar(llaves.clavePublica, RESPUESTA);
     const privada = await abrirLlaves(llaves.clavePrivadaEnvuelta, enlace.secreto);
 
-    const ultimo = sobre.ct.at(-1) === 'A' ? 'B' : 'A';
-    const tocado: Sobre = { ...sobre, ct: sobre.ct.slice(0, -1) + ultimo };
+    // Se cambia un byte de verdad, no un carácter: el último carácter de un
+    // base64 puede llevar solo bits de relleno, que se ignoran al decodificar.
+    const bytes = deBase64url(sobre.ct);
+    bytes[5] = (bytes[5] ?? 0) ^ 0x01;
+    const tocado: Sobre = { ...sobre, ct: aBase64url(bytes) };
     await expect(abrirSobre(privada, tocado)).rejects.toBeInstanceOf(ErrorDeCifrado);
 
     // Cambiarle la clave efímera por la de otro sobre tampoco cuela.
