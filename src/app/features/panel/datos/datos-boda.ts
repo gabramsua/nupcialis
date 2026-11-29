@@ -14,6 +14,7 @@ import { PUERTA_INVITADOS } from '../../../core/invitados/invitados-gateway';
 import type { NpIconName } from '../../../design-system/icons/icon-name.generated';
 import { BodaStore } from '../boda.store';
 import { esTipoDeCeremonia, type TipoDeCeremonia } from '../boda';
+import { VARIANTE_PANEL } from '../variante';
 
 /**
  * Los datos de la boda que fija la pareja.
@@ -135,90 +136,98 @@ import { esTipoDeCeremonia, type TipoDeCeremonia } from '../boda';
         <section class="db__bloque">
           <h3>{{ t('panel.datos.lugares') }}</h3>
           <p>{{ t('panel.datos.lugaresAyuda') }}</p>
-          <a npButton variant="secondary" routerLink="/panel/map">
-            <np-icon name="map-pin" />
-            {{ t('panel.datos.lugaresIr') }}
-          </a>
+          @if (variante.enlace('map'); as enlaceMapa) {
+            <a npButton variant="secondary" [routerLink]="enlaceMapa">
+              <np-icon name="map-pin" />
+              {{ t('panel.datos.lugaresIr') }}
+            </a>
+          }
         </section>
 
-        <section class="db__bloque">
-          <h3>{{ t('panel.acceso.titulo') }}</h3>
-          <p>{{ t('panel.acceso.ayuda') }}</p>
+        @if (variante.accesoInvitados) {
+          <section class="db__bloque">
+            <h3>{{ t('panel.acceso.titulo') }}</h3>
+            <p>{{ t('panel.acceso.ayuda') }}</p>
 
-          <!--
+            <!--
             Cada modo con su nombre y lo que implica debajo. No es relleno: de
             esta elección depende que la web pida identificarse, y «nombre +
             cuatro dígitos» no se entiende sin leer qué pasa si un invitado no
             tiene teléfono.
           -->
-          <div class="db__modos">
-            @for (modo of modos; track modo) {
-              <label class="db__modo">
-                <input
-                  type="radio"
-                  name="modoAcceso"
-                  [value]="modo"
-                  [checked]="modoActual() === modo"
-                  [disabled]="guardandoModo()"
-                  (change)="cambiarModo(modo)"
-                />
-                <span>
-                  <strong>
-                    <np-icon [name]="iconoDe(modo)" />
-                    {{ t('panel.acceso.modo.' + modo) }}
-                  </strong>
-                  <small>{{ t('panel.acceso.modoAyuda.' + modo) }}</small>
-                </span>
-              </label>
-            }
-          </div>
+            <div class="db__modos">
+              @for (modo of modos; track modo) {
+                <label class="db__modo">
+                  <input
+                    type="radio"
+                    name="modoAcceso"
+                    [value]="modo"
+                    [checked]="modoActual() === modo"
+                    [disabled]="guardandoModo()"
+                    (change)="cambiarModo(modo)"
+                  />
+                  <span>
+                    <strong>
+                      <np-icon [name]="iconoDe(modo)" />
+                      {{ t('panel.acceso.modo.' + modo) }}
+                    </strong>
+                    <small>{{ t('panel.acceso.modoAyuda.' + modo) }}</small>
+                  </span>
+                </label>
+              }
+            </div>
 
-          <!--
+            <!--
             El aviso que de verdad importa: con teléfono de por medio, quien no
             lo tenga en la lista se queda fuera, y eso solo se descubre el día
             que un invitado llama por teléfono a la pareja.
           -->
-          @if (modoActual() === 'open' && pideIdentidad()) {
-            <np-alert status="attention" [heading]="t('panel.acceso.abiertaAviso.titulo')">
-              <p>{{ t('panel.acceso.abiertaAviso.ayuda') }}</p>
-            </np-alert>
-          }
-          @if ((modoActual() !== 'open' || pideIdentidad()) && sinTelefono() > 0) {
-            <np-alert status="attention" [heading]="t('panel.acceso.sinTelefono.titulo')">
-              <p>{{ t('panel.acceso.sinTelefono.ayuda', { n: sinTelefono() }) }}</p>
-              <a routerLink="/panel/guests">{{ t('panel.acceso.sinTelefono.verLista') }}</a>
-            </np-alert>
-          }
+            @if (modoActual() === 'open' && pideIdentidad()) {
+              <np-alert status="attention" [heading]="t('panel.acceso.abiertaAviso.titulo')">
+                <p>{{ t('panel.acceso.abiertaAviso.ayuda') }}</p>
+              </np-alert>
+            }
+            @if ((modoActual() !== 'open' || pideIdentidad()) && sinTelefono() > 0) {
+              <np-alert status="attention" [heading]="t('panel.acceso.sinTelefono.titulo')">
+                <p>{{ t('panel.acceso.sinTelefono.ayuda', { n: sinTelefono() }) }}</p>
+                @if (variante.enlace('guests'); as enlaceLista) {
+                  <a [routerLink]="enlaceLista">{{ t('panel.acceso.sinTelefono.verLista') }}</a>
+                }
+              </np-alert>
+            }
 
-          @if (modoGuardado()) {
-            <p class="db__hecho">
-              <np-icon name="check-circle" weight="fill" />
-              {{ t('panel.datos.guardado') }}
-            </p>
-          }
-        </section>
+            @if (modoGuardado()) {
+              <p class="db__hecho">
+                <np-icon name="check-circle" weight="fill" />
+                {{ t('panel.datos.guardado') }}
+              </p>
+            }
+          </section>
+        }
 
-        <section class="db__bloque">
-          <h3>{{ t('panel.acompanantes.titulo') }}</h3>
-          <p>{{ t('panel.acompanantes.ayuda') }}</p>
+        @if (variante.acompanantes) {
+          <section class="db__bloque">
+            <h3>{{ t('panel.acompanantes.titulo') }}</h3>
+            <p>{{ t('panel.acompanantes.ayuda') }}</p>
 
-          <label class="db__interruptor">
-            <input
-              type="checkbox"
-              [checked]="permiteAcompanantes()"
-              [disabled]="guardandoAcompanantes()"
-              (change)="cambiarAcompanantes($event)"
-            />
-            <span>{{ t('panel.acompanantes.permitir') }}</span>
-          </label>
+            <label class="db__interruptor">
+              <input
+                type="checkbox"
+                [checked]="permiteAcompanantes()"
+                [disabled]="guardandoAcompanantes()"
+                (change)="cambiarAcompanantes($event)"
+              />
+              <span>{{ t('panel.acompanantes.permitir') }}</span>
+            </label>
 
-          @if (acompanantesGuardado()) {
-            <p class="db__hecho">
-              <np-icon name="check-circle" weight="fill" />
-              {{ t('panel.datos.guardado') }}
-            </p>
-          }
-        </section>
+            @if (acompanantesGuardado()) {
+              <p class="db__hecho">
+                <np-icon name="check-circle" weight="fill" />
+                {{ t('panel.datos.guardado') }}
+              </p>
+            }
+          </section>
+        }
       </section>
     </ng-container>
   `,
@@ -350,7 +359,9 @@ import { esTipoDeCeremonia, type TipoDeCeremonia } from '../boda';
 })
 export class DatosBoda {
   protected readonly store = inject(BodaStore);
-  private readonly invitados = inject(PUERTA_INVITADOS);
+  protected readonly variante = inject(VARIANTE_PANEL);
+  // Opcional: donde no hay acceso de invitados (Veta) no hay lista que contar.
+  private readonly invitados = inject(PUERTA_INVITADOS, { optional: true });
   private readonly fb = inject(FormBuilder);
 
   private readonly i18n = inject(TranslocoService);
@@ -399,6 +410,7 @@ export class DatosBoda {
   }
 
   private async contarSinTelefono(): Promise<void> {
+    if (!this.invitados || !this.variante.accesoInvitados) return;
     const resultado = await this.invitados.listar();
     if (resultado.ok) {
       this.sinTelefono.set(resultado.invitados.filter((i) => !i.phone).length);

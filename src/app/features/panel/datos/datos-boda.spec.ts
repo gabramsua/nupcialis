@@ -11,6 +11,7 @@ import type { BodaDelPanel } from '../boda';
 import { BODA_DE_PRUEBA } from '../boda.testing';
 import { BodaStore } from '../boda.store';
 import type { DatosBasicosParaGuardar } from '../boda.firestore';
+import { VARIANTE_PANEL, type VariantePanel } from '../variante';
 import { DatosBoda } from './datos-boda';
 
 /**
@@ -22,7 +23,7 @@ import { DatosBoda } from './datos-boda';
 
 const ES = JSON.parse(readFileSync('public/i18n/es.json', 'utf8')) as Record<string, unknown>;
 
-function montar(boda: BodaDelPanel) {
+function montar(boda: BodaDelPanel, variante?: VariantePanel) {
   const guardadas: DatosBasicosParaGuardar[] = [];
   const store = {
     boda: signal<BodaDelPanel | null>(boda),
@@ -56,6 +57,7 @@ function montar(boda: BodaDelPanel) {
       provideRouter([]),
       { provide: BodaStore, useValue: store },
       { provide: PUERTA_INVITADOS, useValue: invitados },
+      ...(variante ? [{ provide: VARIANTE_PANEL, useValue: variante }] : []),
     ],
   });
 
@@ -167,5 +169,29 @@ describe('Datos de la boda', () => {
       modulos: { quiz: { enabled: true, visibility: 'visible' } },
     });
     expect(el.textContent).not.toContain('Para jugar y subir fotos, los invitados');
+  });
+});
+
+describe('Datos de la boda en otra variante del panel', () => {
+  it('en Nupcialis enseña cómo entran los invitados y los acompañantes', () => {
+    const { el } = montar(BODA_DE_PRUEBA);
+    expect(el.textContent).toContain('Cómo entran los invitados');
+    expect(el.querySelector('a[href="/panel/map"]')).not.toBeNull();
+  });
+
+  it('sin acceso de invitados ni acompañantes (Veta) no los enseña ni pide la lista', () => {
+    const listar = vi.fn();
+    const variante: VariantePanel = {
+      enlace: (destino) => (destino === 'map' ? '/webs/bodas/b1' : null),
+      accesoInvitados: false,
+      acompanantes: false,
+    };
+    const { el } = montar(BODA_DE_PRUEBA, variante);
+    TestBed.inject(PUERTA_INVITADOS).listar = listar;
+
+    expect(el.textContent).not.toContain('Cómo entran los invitados');
+    expect(el.querySelector('input[type="checkbox"]')).toBeNull();
+    expect(el.querySelector('a[href="/webs/bodas/b1"]')).not.toBeNull();
+    expect(listar).not.toHaveBeenCalled();
   });
 });

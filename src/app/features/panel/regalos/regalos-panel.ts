@@ -29,6 +29,7 @@ import {
   MAX_TITULO,
 } from '../../public-site/regalos/regalos';
 import { BodaStore } from '../boda.store';
+import { VARIANTE_PANEL } from '../variante';
 import { RegalosStore } from './regalos.store';
 import { NpInput } from '../../../design-system/components/field/input';
 
@@ -90,10 +91,12 @@ const VACIO: Formulario = {
             <h2>{{ t('panel.regalos.titulo') }}</h2>
             <p>{{ t('panel.regalos.ayuda') }}</p>
           </div>
-          <a npButton variant="ghost" size="sm" routerLink="/panel/gifts/recibidos">
-            <np-icon name="currency-eur" />
-            {{ t('panel.regalos.verRecibidos') }}
-          </a>
+          @if (variante.enlace('gifts/recibidos'); as enlaceRecibidos) {
+            <a npButton variant="ghost" size="sm" [routerLink]="enlaceRecibidos">
+              <np-icon name="currency-eur" />
+              {{ t('panel.regalos.verRecibidos') }}
+            </a>
+          }
         </header>
 
         <!-- Cómo aportar -->
@@ -465,6 +468,7 @@ const VACIO: Formulario = {
   `,
 })
 export class PanelRegalos {
+  protected readonly variante = inject(VARIANTE_PANEL);
   protected readonly store = inject(RegalosStore);
   protected readonly boda = inject(BodaStore);
 

@@ -18,6 +18,7 @@ import {
 import type { TipoPregunta } from '../../../core/rsvp/rsvp-gateway';
 import { PUERTA_RESPUESTAS } from '../../../core/rsvp/respuestas-gateway';
 import { BodaStore } from '../boda.store';
+import { VARIANTE_PANEL } from '../variante';
 import { PreguntasStore } from './preguntas.store';
 import { resumirPregunta } from './resumen-respuestas';
 import { NpInput } from '../../../design-system/components/field/input';
@@ -88,10 +89,12 @@ const DIAS_PLAZO_POR_DEFECTO = 7;
               Lo que han contestado, al lado de las preguntas: es lo mismo visto
               del otro lado, y es donde la pareja lo busca.
             -->
-            <a npButton variant="secondary" routerLink="/panel/rsvp/respuestas">
-              <np-icon name="chat-circle-text" />
-              {{ t('panel.rsvp.verRespuestas') }}
-            </a>
+            @if (variante.enlace('rsvp/respuestas'); as enlaceRespuestas) {
+              <a npButton variant="secondary" [routerLink]="enlaceRespuestas">
+                <np-icon name="chat-circle-text" />
+                {{ t('panel.rsvp.verRespuestas') }}
+              </a>
+            }
             <button npButton type="button" (click)="nueva()">
               <np-icon name="plus" />
               {{ t('panel.rsvp.nueva') }}
@@ -492,6 +495,7 @@ const DIAS_PLAZO_POR_DEFECTO = 7;
   `,
 })
 export class PreguntasRsvp {
+  protected readonly variante = inject(VARIANTE_PANEL);
   protected readonly store = inject(PreguntasStore);
   private readonly boda = inject(BodaStore);
   private readonly respuestas = inject(PUERTA_RESPUESTAS);

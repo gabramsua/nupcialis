@@ -1,0 +1,35 @@
+import { InjectionToken } from '@angular/core';
+import type { UrlTree } from '@angular/router';
+
+/**
+ * Lo que cambia del panel cuando lo usa otra aplicación del workspace.
+ *
+ * Nupcialis no provee esto y se queda con `VARIANTE_NUPCIALIS`: los enlaces a
+ * `/panel/...` y todos los bloques a la vista, exactamente como siempre.
+ *
+ * La app de Veta (`projects/veta`) abre los mismos módulos sobre una boda que
+ * edita el estudio, sin invitados con acceso ni acompañantes, y con las
+ * respuestas cifradas para que solo las lean los novios. Provee su variante en
+ * el detalle de la boda (docs/veta/REQUISITOS.md §5).
+ */
+export type DestinoPanel = 'map' | 'guests' | 'rsvp/respuestas' | 'gifts/recibidos';
+
+export interface VariantePanel {
+  /** A dónde lleva un enlace interno del panel. `null` lo esconde. */
+  enlace(destino: DestinoPanel): string | UrlTree | null;
+  /** «Cómo entran los invitados» en Datos de la boda. */
+  readonly accesoInvitados: boolean;
+  /** «Acompañantes» en Datos de la boda. */
+  readonly acompanantes: boolean;
+}
+
+export const VARIANTE_NUPCIALIS: VariantePanel = {
+  enlace: (destino) => `/panel/${destino}`,
+  accesoInvitados: true,
+  acompanantes: true,
+};
+
+export const VARIANTE_PANEL = new InjectionToken<VariantePanel>('VARIANTE_PANEL', {
+  providedIn: 'root',
+  factory: () => VARIANTE_NUPCIALIS,
+});
