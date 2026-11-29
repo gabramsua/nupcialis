@@ -21,8 +21,35 @@
     "fuentes": "Las fuentes precargadas y las tuyas, subidas en cualquier formato. Cada una se verá escrita en su propia letra al elegirla.",
     "formulario": "Las preguntas del formulario de confirmación con las que nace cada boda nueva. Luego se ajustan en cada boda.",
     "preguntas": "Las preguntas frecuentes con las que nace cada boda nueva. Luego se ajustan en cada boda.",
-    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…",
-    "paletas": "Tus paletas con nombre y hexadecimales, ordenadas por tonalidad, para dar a cada boda la suya."
+    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…"
+  },
+  "paletas": {
+    "titulo": "Paletas",
+    "intro": "Pega los colores de una vez, como salen de tu programa de diseño. El primero es el principal.",
+    "nombre": "Nombre",
+    "nombreEjemplo": "Olivo",
+    "colores": "Colores",
+    "coloresPista": "Entre {{ min }} y {{ max }} colores en hexadecimal, separados por espacios, comas o saltos de línea.",
+    "vistaPrevia": "Vista previa de la paleta",
+    "principal": "Principal",
+    "contrasteTitulo": "El texto puede leerse mal",
+    "contrasteTexto": "El color más oscuro sobre el más claro no llega al contraste mínimo recomendado. Puedes guardarla igualmente.",
+    "pocoContraste": "Poco contraste",
+    "anadir": "Añadir paleta",
+    "guardarCambios": "Guardar cambios",
+    "cancelar": "Cancelar",
+    "ordenar": "Ordenar paletas",
+    "orden": {
+      "tonalidad": "Por tonalidad",
+      "manual": "A mano"
+    },
+    "subir": "Subir {{ nombre }}",
+    "bajar": "Bajar {{ nombre }}",
+    "editar": "Editar",
+    "borrar": "Borrar",
+    "confirmarBorrar": "Sí, borrar",
+    "vacia": "Aún no hay paletas",
+    "vaciaTexto": "Escribe un nombre y pega sus colores arriba."
   },
   "web": {
     "titulo": "Webs de boda de Veta",

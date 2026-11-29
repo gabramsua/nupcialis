@@ -3,7 +3,9 @@ import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
+import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../core/paletas/paletas-gateway';
 import { AvisosDelPanel } from './avisos/avisos.store';
+import { PALETAS_DE_MUESTRA } from './paletas/muestras';
 import type { ClaveMenu } from './menu';
 
 /**
@@ -31,7 +33,18 @@ export const panelRoutes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'bodas' },
       enCamino('bodas', 'V1'),
       enCamino('avisos', 'V4'),
-      enCamino('paletas', 'V2'),
+      {
+        path: 'paletas',
+        // En memoria hasta que exista Firestore de Veta (V0.5): se puede probar
+        // cómo se trabaja con la pantalla, pero no guarda nada al recargar.
+        providers: [
+          {
+            provide: PUERTA_PALETAS,
+            useFactory: () => crearPuertaPaletasEnMemoria(PALETAS_DE_MUESTRA),
+          },
+        ],
+        loadComponent: () => import('./paletas/paletas').then((m) => m.PantallaPaletas),
+      },
       enCamino('fuentes', 'V2'),
       enCamino('formulario', 'V4'),
       enCamino('preguntas', 'V4'),
