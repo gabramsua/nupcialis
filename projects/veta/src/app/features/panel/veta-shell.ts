@@ -1,0 +1,146 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+
+import { NpIcon } from '@nupcialis/design-system/icons/icon';
+import { NpStatusChip } from '@nupcialis/design-system/components/status-chip/status-chip';
+
+import { AvisosDelPanel } from './avisos/avisos.store';
+import { MENU } from './menu';
+
+/**
+ * El panel de Carmen. Misma estética que el panel de la pareja de Nupcialis
+ * (REQUISITOS de Veta §9): cabecera, menú en fila deslizable en móvil y en
+ * columna a partir de tableta, y el activo marcado por fondo, peso y barra, no
+ * solo por color.
+ *
+ * El badge de avisos lleva número y texto para lectores de pantalla: el rojo
+ * solo no es información.
+ */
+@Component({
+  selector: 'veta-shell',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, TranslocoDirective, NpIcon, NpStatusChip],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ng-container *transloco="let t">
+      <header class="veta-shell__cabecera">
+        <span class="veta-shell__marca">
+          <np-icon name="flower" weight="fill" />
+          {{ t('veta.app') }}
+        </span>
+      </header>
+
+      <div class="veta-shell__cuerpo">
+        <nav class="veta-shell__menu" [attr.aria-label]="t('veta.menu.navegacion')">
+          @for (entrada of menu; track entrada.clave) {
+            <a
+              class="veta-shell__enlace"
+              [routerLink]="entrada.ruta"
+              routerLinkActive="veta-shell__enlace--activo"
+              ariaCurrentWhenActive="page"
+            >
+              <np-icon [name]="entrada.icono" />
+              <span class="veta-shell__nombre">{{ t('veta.menu.' + entrada.clave) }}</span>
+              @if (entrada.clave === 'avisos' && avisos.badge() > 0) {
+                <np-status-chip
+                  status="declined"
+                  emphasis="strong"
+                  [count]="avisos.badge()"
+                  [label]="t('veta.avisos.badge', { n: avisos.badge() })"
+                />
+              }
+            </a>
+          }
+        </nav>
+
+        <main class="veta-shell__contenido">
+          <router-outlet />
+        </main>
+      </div>
+    </ng-container>
+  `,
+  styles: `
+    :host {
+      display: block;
+      min-block-size: 100dvh;
+      background: var(--np-surface-canvas);
+    }
+    .veta-shell__cabecera {
+      display: flex;
+      align-items: center;
+      gap: var(--np-space-3);
+      padding: var(--np-space-3) var(--np-space-4);
+      border-block-end: 1px solid var(--np-surface-border);
+      background: var(--np-surface-surface);
+    }
+    .veta-shell__marca {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      font-weight: var(--np-weight-semibold);
+    }
+    .veta-shell__marca np-icon {
+      color: var(--np-cat-rosa);
+    }
+    .veta-shell__cuerpo {
+      display: grid;
+      gap: var(--np-space-4);
+      padding: var(--np-space-4);
+    }
+    .veta-shell__menu {
+      display: flex;
+      gap: var(--np-space-2);
+      overflow-x: auto;
+      padding-block-end: var(--np-space-2);
+    }
+    .veta-shell__enlace {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      flex-shrink: 0;
+      min-block-size: 2.75rem;
+      padding-inline: var(--np-space-3);
+      border-radius: var(--np-radius-md);
+      color: var(--np-surface-text);
+      text-decoration: none;
+      font-size: var(--np-text-sm);
+      white-space: nowrap;
+    }
+    .veta-shell__enlace:hover {
+      background: var(--np-surface-alt);
+    }
+    .veta-shell__enlace--activo {
+      background: var(--np-surface-alt);
+      font-weight: var(--np-weight-bold);
+      box-shadow: inset 0 -3px 0 var(--np-cat-rosa);
+    }
+    .veta-shell__contenido {
+      display: flex;
+      flex-direction: column;
+      gap: var(--np-space-4);
+      min-inline-size: 0;
+    }
+    @media (min-width: 48rem) {
+      .veta-shell__cuerpo {
+        grid-template-columns: 14rem minmax(0, 1fr);
+        align-items: start;
+        padding: var(--np-space-5);
+      }
+      .veta-shell__menu {
+        flex-direction: column;
+        overflow-x: visible;
+        padding-block-end: 0;
+      }
+      .veta-shell__enlace--activo {
+        box-shadow: inset 4px 0 0 var(--np-cat-rosa);
+      }
+      .veta-shell__nombre {
+        margin-inline-end: auto;
+      }
+    }
+  `,
+})
+export class VetaShell {
+  protected readonly menu = MENU;
+  protected readonly avisos = inject(AvisosDelPanel);
+}

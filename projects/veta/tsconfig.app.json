@@ -1,0 +1,9 @@
+/* La app de Veta. Compila su código y lo compartido de Nupcialis que importe. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}

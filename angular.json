@@ -123,6 +123,121 @@
           }
         }
       }
+    },
+    "veta": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "projects/veta",
+      "sourceRoot": "projects/veta/src",
+      "prefix": "veta",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "projects/veta/src/main.ts",
+            "index": "projects/veta/src/index.html",
+            "tsConfig": "projects/veta/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "allowedCommonJsDependencies": ["leaflet"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public/icons",
+                "output": "/icons"
+              },
+              {
+                "glob": "es.json",
+                "input": "public/i18n",
+                "output": "/i18n"
+              },
+              {
+                "glob": "**/*",
+                "input": "projects/veta/public"
+              },
+              {
+                "glob": "leaflet.css",
+                "input": "node_modules/leaflet/dist",
+                "output": "/vendor/leaflet"
+              },
+              {
+                "glob": "jodit.min.css",
+                "input": "node_modules/jodit/es2021",
+                "output": "/vendor/jodit"
+              }
+            ],
+            "styles": ["projects/veta/src/styles.scss"],
+            "fileReplacements": [
+              {
+                "replace": "src/environments/environment.ts",
+                "with": "projects/veta/src/environments/environment.ts"
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "600kB",
+                  "maximumError": "800kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "projects/veta/src/environments/environment.prod.ts"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "veta:build:production"
+            },
+            "development": {
+              "buildTarget": "veta:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "port": 4300,
+            "headers": {
+              "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+            }
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/veta/tsconfig.spec.json"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["projects/veta/**/*.ts", "projects/veta/**/*.html"]
+          }
+        }
+      }
     }
   }
 }

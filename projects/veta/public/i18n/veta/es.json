@@ -1,0 +1,32 @@
+{
+  "app": "Webs de Veta",
+  "menu": {
+    "navegacion": "Herramientas del estudio",
+    "bodas": "Bodas",
+    "avisos": "Avisos",
+    "paletas": "Paletas",
+    "fuentes": "Fuentes",
+    "formulario": "Formulario de confirmación",
+    "preguntas": "Preguntas frecuentes",
+    "galeria": "Galería"
+  },
+  "avisos": {
+    "badge": "{{ n }} bodas con avisos"
+  },
+  "enCamino": {
+    "fase": "Llega en {{ fase }}",
+    "titulo": "Esta pantalla está en camino",
+    "bodas": "Dar de alta bodas en un momento, encontrarlas filtrando por cualquier campo, agruparlas por hacienda, iglesia o información completa, y entrar en cada una para montar su web.",
+    "avisos": "Qué bodas necesitan acuarelas, web o archivarse, y los días de margen de cada aviso.",
+    "fuentes": "Las fuentes precargadas y las tuyas, subidas en cualquier formato. Cada una se verá escrita en su propia letra al elegirla.",
+    "formulario": "Las preguntas del formulario de confirmación con las que nace cada boda nueva. Luego se ajustan en cada boda.",
+    "preguntas": "Las preguntas frecuentes con las que nace cada boda nueva. Luego se ajustan en cada boda.",
+    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…",
+    "paletas": "Tus paletas con nombre y hexadecimales, ordenadas por tonalidad, para dar a cada boda la suya."
+  },
+  "web": {
+    "titulo": "Webs de boda de Veta",
+    "texto": "Cada boda tiene su propia dirección. Si buscabas la web de unos novios, revisa el enlace que te enviaron.",
+    "alPanel": "Entrar al panel del estudio"
+  }
+}

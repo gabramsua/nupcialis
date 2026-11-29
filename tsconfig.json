@@ -12,7 +12,12 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    // La app de Veta importa lo compartido de Nupcialis con este alias. En
+    // `src/` no se usa: allí todo sigue siendo relativo, como siempre.
+    "paths": {
+      "@nupcialis/*": ["./src/app/*"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -26,6 +31,12 @@
     },
     {
       "path": "./tsconfig.spec.json"
+    },
+    {
+      "path": "./projects/veta/tsconfig.app.json"
+    },
+    {
+      "path": "./projects/veta/tsconfig.spec.json"
     }
   ]
 }

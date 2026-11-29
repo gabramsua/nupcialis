@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "npm run check:plantillas && ng build",
+    "build:veta": "ng build veta",
     "check:plantillas": "node tools/comprueba-plantillas.mjs",
     "deploy:functions": "node tools/desplegar-functions.mjs",
     "deploy:prod": "npm run deploy:rules -- --project prod && npm run deploy:functions -- --project prod",
@@ -23,7 +24,9 @@
     "ng": "ng",
     "prepare": "husky",
     "start": "npm run check:plantillas && ng serve",
-    "test": "npm run check:plantillas && ng test",
+    "start:veta": "ng serve veta",
+    "test": "npm run check:plantillas && ng test nupcialis",
+    "test:veta": "ng test veta",
     "test:rules": "firebase emulators:exec --only firestore --project nupcialis-rules-test \"vitest run --config vitest.rules.config.ts\"",
     "tokens": "node tools/tokens.mjs",
     "tokens:check": "node tools/tokens.mjs --check",

@@ -1,0 +1,8 @@
+/* Las pruebas de Veta. Las de Nupcialis siguen en `tsconfig.spec.json` de la raíz. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts"]
+}

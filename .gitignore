@@ -54,3 +54,4 @@ __screenshots__/
 # Sistema
 .DS_Store
 Thumbs.db
+/projects/veta/salida-vercel
