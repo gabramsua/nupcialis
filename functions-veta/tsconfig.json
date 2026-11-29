@@ -23,6 +23,7 @@
       "firebase-functions/v2/firestore": [
         "node_modules/firebase-functions/lib/v2/providers/firestore"
       ],
+      "firebase-functions/v2/storage": ["node_modules/firebase-functions/lib/v2/providers/storage"],
       "*": ["node_modules/*", "node_modules/@types/*"]
     },
     "sourceMap": true,

@@ -14,12 +14,10 @@ import { AlojamientosStore } from '@nupcialis/features/panel/alojamientos/alojam
 import { PanelAutobuses } from '@nupcialis/features/panel/autobuses/autobuses';
 import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { CronologiaStore } from '@nupcialis/features/panel/cronologia/cronologia.store';
-import { PanelCronologia } from '@nupcialis/features/panel/cronologia/cronologia';
 import { DatosBoda } from '@nupcialis/features/panel/datos/datos-boda';
 import { SelectorPlantilla } from '@nupcialis/features/panel/diseno/selector-plantilla';
 import { FaqsStore } from '@nupcialis/features/panel/faqs/faqs.store';
 import { PanelFaqs } from '@nupcialis/features/panel/faqs/faqs';
-import { PanelMapa } from '@nupcialis/features/panel/mapa/mapa-panel';
 import { UbicacionesStore } from '@nupcialis/features/panel/mapa/ubicaciones.store';
 import { PersonasStore } from '@nupcialis/features/panel/personas/personas.store';
 import { PanelRegalos } from '@nupcialis/features/panel/regalos/regalos-panel';
@@ -39,6 +37,11 @@ import {
 import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
+import { ComoLlegarBoda } from './como-llegar-boda';
+import { PortadaBoda } from './portada-boda';
+import { ProgramaBoda } from './programa-boda';
+import { WebBodaStore } from './web-boda.store';
+import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { varianteVeta } from './variante-veta';
 
 /** Las secciones del detalle, en el orden del encargo (REQUISITOS de Veta §5). */
@@ -94,12 +97,13 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     EditorSecciones,
     SelectorPlantilla,
     PreguntasRsvp,
-    PanelMapa,
     PanelRegalos,
     PanelAutobuses,
-    PanelCronologia,
     PanelFaqs,
     ActivacionQr,
+    PortadaBoda,
+    ProgramaBoda,
+    ComoLlegarBoda,
   ],
   providers: [
     {
@@ -118,6 +122,8 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     UbicacionesStore,
     PreguntasStore,
     RegalosStore,
+    GaleriaStore,
+    WebBodaStore,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -208,7 +214,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <np-preguntas-rsvp />
             }
             @case ('comoLlegar') {
-              <np-panel-mapa />
+              <veta-como-llegar-boda />
             }
             @case ('regalos') {
               <np-panel-regalos />
@@ -217,13 +223,13 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <np-panel-autobuses />
             }
             @case ('programa') {
-              <np-panel-cronologia />
+              <veta-programa-boda />
             }
             @case ('preguntas') {
               <np-panel-faqs />
             }
-            @default {
-              <np-alert status="info" [heading]="t('acuarelasPronto')" />
+            @case ('acuarelas') {
+              <veta-portada-boda />
             }
           }
         </div>

@@ -19,7 +19,7 @@ service firebase.storage {
       allow read: if esEstudio();
       allow create, update: if esEstudio()
                             && request.resource.size < 25 * 1024 * 1024
-                            && request.resource.contentType.matches('image/(png|jpeg|webp)');
+                            && request.resource.contentType.matches('image/(png|jpeg)');
       allow delete: if esEstudio();
     }
 

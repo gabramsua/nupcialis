@@ -18,6 +18,10 @@ import { PUERTA_RESPUESTAS } from '@nupcialis/core/rsvp/respuestas-gateway';
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
 import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
+import { PUERTA_GALERIA } from '../../core/galeria/galeria-gateway';
+import { PUERTA_WEB_BODA } from '../../core/bodas/web-boda-gateway';
+import { crearPuertaWebBodaFirestore } from '../../core/firebase/web-boda.firestore';
+import { crearPuertaGaleriaFirebase } from '../../core/firebase/galeria.firebase';
 import { PUERTA_ACTIVACION } from '../../core/confirmaciones/activacion-gateway';
 import { crearPuertaActivacionFirebase } from '../../core/firebase/activacion.firebase';
 import { PUERTA_AJUSTES } from '../../core/ajustes/ajustes-gateway';
@@ -78,6 +82,9 @@ export const panelRoutes: Routes = [
           { provide: PUERTA_BODAS, useFactory: crearPuertaBodasFirestore },
           { provide: PUERTA_PALETAS, useFactory: crearPuertaPaletasFirestore },
           { provide: PUERTA_AJUSTES, useFactory: crearPuertaAjustesFirestore },
+          // La galería la usan su pantalla y el detalle de cada boda.
+          provideFirebaseStorage(),
+          { provide: PUERTA_GALERIA, useFactory: crearPuertaGaleriaFirebase },
           // Aquí y no en la pantalla del listado: el badge de avisos del menú
           // las necesita en cualquier pantalla.
           BodasStore,
@@ -108,6 +115,7 @@ export const panelRoutes: Routes = [
               provideRegalosDelPanel(),
               { provide: PUERTA_RESPUESTAS, useValue: RESPUESTAS_CERRADAS },
               { provide: PUERTA_ACTIVACION, useFactory: crearPuertaActivacionFirebase },
+              { provide: PUERTA_WEB_BODA, useFactory: crearPuertaWebBodaFirestore },
             ],
             loadComponent: () => import('./boda/detalle-boda').then((m) => m.DetalleBoda),
           },
@@ -122,7 +130,10 @@ export const panelRoutes: Routes = [
           enCamino('fuentes', 'fuentes', 'V2'),
           enCamino('formulario', 'formulario', 'V4'),
           enCamino('preguntas', 'preguntas', 'V4'),
-          enCamino('galeria', 'galeria', 'V2'),
+          {
+            path: 'galeria',
+            loadComponent: () => import('./galeria/galeria').then((m) => m.PantallaGaleria),
+          },
         ],
       },
     ],

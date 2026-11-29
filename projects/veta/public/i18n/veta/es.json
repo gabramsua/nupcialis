@@ -80,7 +80,59 @@
     "texto": "Cada boda tiene su propia dirección. Si buscabas la web de unos novios, revisa el enlace que te enviaron.",
     "alPanel": "Entrar al panel del estudio",
     "misRespuestas": "Ver las confirmaciones",
-    "soloEnEsteMovil": "Solo sale en vuestros móviles"
+    "soloEnEsteMovil": "Solo sale en vuestros móviles",
+    "falloGuardar": "No se ha podido guardar. Revisa la conexión y prueba otra vez.",
+    "portada": {
+      "titulo": "Portada",
+      "ayuda": "La acuarela o la foto que abre la web, detrás de los nombres y la cuenta atrás.",
+      "imagen": "Imagen de portada",
+      "galeria": "Las imágenes que subas desde aquí se guardan en la galería, en una carpeta con el nombre de esta boda.",
+      "irGaleria": "Abrir la galería"
+    },
+    "programa": {
+      "titulo": "Programa",
+      "como": "¿Cómo se enseña el programa?",
+      "modo": {
+        "imagen": "Una imagen",
+        "timeline": "El timeline de la herramienta"
+      },
+      "imagen": "Imagen del programa",
+      "sinImagen": "Mientras no elijas una imagen, la web enseñará el timeline (si tiene momentos) o nada."
+    },
+    "comoLlegar": {
+      "titulo": "Cómo llegar",
+      "como": "¿Cómo se enseña?",
+      "modo": {
+        "imagen": "Una imagen",
+        "plantilla": "Una composición"
+      },
+      "ayuda": {
+        "imagen": "Una imagen y, debajo, un botón a Google Maps por cada ubicación (ceremonia y celebración si es religiosa; una si es civil).",
+        "plantilla": "Varias imágenes colocadas según la composición. El fondo, si lo hay, es opcional."
+      },
+      "plantilla": "Composición",
+      "plantillas": {
+        "1": "Dos en diagonal",
+        "2": "Dos en diagonal con fondo",
+        "3": "Tres en V",
+        "4": "Tres en V con fondo"
+      },
+      "hueco": {
+        "unica": "Imagen",
+        "a": "Primera imagen",
+        "b": "Segunda imagen",
+        "c": "Tercera imagen",
+        "fondo": "Fondo (opcional)"
+      },
+      "faltan": "Faltan imágenes: hasta que estén todas, la web enseña el mapa.",
+      "texto": "Texto (opcional, debajo de las imágenes)",
+      "guardarTexto": "Guardar el texto",
+      "autobus": "Enlace a los autobuses al final",
+      "etiquetaAutobus": "Texto del enlace",
+      "autobusAyuda": "La casilla se recuerda para la próxima boda que crees.",
+      "ubicaciones": "Ubicaciones",
+      "ubicacionesAyuda": "De aquí salen los botones a Google Maps: la ceremonia y la celebración."
+    }
   },
   "bodas": {
     "titulo": "Bodas",
@@ -376,5 +428,68 @@
       "hecho": "Enlace nuevo creado. Guardadlo: el anterior ya no funciona."
     },
     "sinEnlace": "Este móvil no tiene guardado vuestro enlace privado. Abridlo desde donde lo guardasteis (el WhatsApp, favoritos o el QR) y a partir de ahí este móvil lo recordará."
+  },
+  "galeria": {
+    "titulo": "Galería",
+    "intro": "Tus acuarelas, en carpetas, para usarlas en cualquier boda. Sube PNG o JPG de 3000 px en el lado largo; las versiones para la web se preparan solas.",
+    "carpetas": "Carpetas",
+    "sinCarpeta": "Sin carpeta",
+    "nuevaCarpeta": "Nueva carpeta",
+    "nombreCarpeta": "Nombre de la carpeta",
+    "crear": "Crear",
+    "guardar": "Guardar",
+    "cancelar": "Cancelar",
+    "subir": "Subir imágenes",
+    "pista": "También puedes arrastrar los ficheros aquí abajo.",
+    "renombrarCarpeta": "Renombrar",
+    "borrarCarpeta": "Borrar carpeta",
+    "borrarCarpetaLlena": "Solo se puede borrar vacía: mueve o borra antes sus imágenes.",
+    "vacia": "Todavía no hay carpetas",
+    "vaciaTexto": "Crea la primera (por ejemplo, «Iglesias» o «Haciendas») y sube tus acuarelas.",
+    "carpetaVacia": "Esta carpeta está vacía",
+    "arrastra": "Sube imágenes con el botón o arrástralas aquí.",
+    "procesando": "Preparando…",
+    "fallida": "No se ha podido preparar",
+    "nombreImagen": "Nombre de la imagen",
+    "renombrar": "Renombrar {{ nombre }}",
+    "mover": "Mover {{ nombre }} a otra carpeta",
+    "moverA": "Mover a…",
+    "borrar": "Borrar {{ nombre }}",
+    "borrarTitulo": "Borrar «{{ nombre }}»",
+    "mirandoUsos": "Mirando si alguna boda la usa…",
+    "sinUsos": "Ninguna boda la usa. Se borrará con todas sus versiones.",
+    "enUso": "La usan {{ n }} bodas que no están archivadas",
+    "archivadas": "Y {{ n }} bodas archivadas:",
+    "borrarUsada": "Si la borras, esas webs se quedarán sin esta imagen. ¿Seguro?",
+    "borrarSi": "Borrar",
+    "descartar": "Quitar de la lista",
+    "estado": {
+      "draft": "en borrador",
+      "active": "publicada",
+      "archived": "archivada"
+    },
+    "fallo": {
+      "tipo": "Solo PNG o JPG.",
+      "grande": "Pesa más de 25 MB.",
+      "vacio": "El fichero está vacío.",
+      "sin-permiso": "No tienes permiso para esto.",
+      "red": "Sin conexión. Prueba otra vez.",
+      "error": "No se ha podido subir. Prueba otra vez."
+    },
+    "sinImagen": "Sin imagen",
+    "noEsta": "La imagen ya no está en la galería",
+    "elegir": "Elegir",
+    "cambiar": "Cambiar",
+    "quitar": "Quitar",
+    "elegirTitulo": "Elegir: {{ que }}",
+    "subirAqui": "Subir a la carpeta de esta boda"
+  },
+  "publico": {
+    "programa": "Programa de la boda",
+    "comoLlegar": "Cómo llegar",
+    "llegarA": {
+      "ceremonia": "Cómo llegar a la ceremonia",
+      "banquete": "Cómo llegar a la celebración"
+    }
   }
 }

@@ -14,6 +14,7 @@ export {
   vetaLeerRespuestas,
   vetaRegenerarEnlace,
 } from './confirmaciones';
+export { vetaLimpiarImagenBorrada, vetaVariantesImagen } from './galeria';
 export { vetaLimpiarBodaBorrada } from './limpieza';
 export { vetaRegalosAbiertos } from './regalos';
 export {

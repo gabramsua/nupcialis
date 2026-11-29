@@ -63,7 +63,7 @@ export async function sembrarBoda(env: RulesTestEnvironment): Promise<void> {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await db.doc(`weddings/${BODA}`).set({ slug: SLUG, status: 'draft' });
-    await db.doc(`slugs/${SLUG}`).set({ weddingId: BODA });
+    await db.doc(`slugs/${SLUG}`).set({ weddingId: BODA, status: 'active' });
     await db.doc(`weddings/${BODA}/public/site`).set({ status: 'active' });
     await db.doc(`weddings/${BODA}/sobres/s1`).set({ ct: 'cifrado' });
     await db.doc(`weddings/${BODA}/privado/respuestas`).set({ idHash: 'x' });

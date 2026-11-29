@@ -36,8 +36,10 @@ service cloud.firestore {
     match /slugs/{slug} {
       allow read: if true;
       allow create: if esEstudio()
-                    && request.resource.data.keys().hasOnly(['weddingId'])
+                    && request.resource.data.keys().hasOnly(['weddingId', 'status'])
                     && request.resource.data.weddingId is string
+                    // La web solo resuelve slugs en 'active'; la cuarentena no existe en Veta.
+                    && request.resource.data.status == 'active'
                     && getAfter(/databases/$(database)/documents/weddings/$(request.resource.data.weddingId)).data.slug == slug;
       allow update: if false;
       allow delete: if esEstudio();

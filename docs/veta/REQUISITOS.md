@@ -354,16 +354,28 @@ Carpetas **de un solo nivel** («esto no es Drive»): crear, renombrar, borrar
 | En la web             | `srcset` con las variantes: un móvil descarga la de 960                        |
 
 ```
-galeria/{imagenId}
+galeria/{imagenId}                          // original en galeria/originales/<id>.<png|jpg>
   carpetaId: string
   nombre: string
-  original: { ruta, ancho, alto, bytes, tipo }
-  variantes: { 480, 960, 1600, 2400 }       // rutas WebP; aparecen cuando el servidor termina
-  usos: string[]                            // weddingIds que la referencian
-carpetas/{carpetaId}
+  tipo: 'image/png' | 'image/jpeg'
+  bytes: number
+  ancho, alto: number | null                // del original; los pone el servidor
+  variantes: { 480, 960, 1600, 2400 }       // URLs WebP; aparecen cuando el servidor termina
+  fallida: boolean                          // el servidor no ha podido sacar variantes
+carpetas/{carpetaId}                        // la de una boda: boda-<weddingId>
   nombre: string
   orden: number
+
+weddings/{id}.veta
+  portadaId, programa { modo, imagenId }, comoLlegar { modo, plantilla, imagenes, texto, autobus }
+  imagenesUsadas: string[]                  // las que se ven en su web; para avisar al borrar
+weddings/{id}/public/veta                   // la proyección: srcset y texto saneado
 ```
+
+Los usos se apuntan **en la boda** (`imagenesUsadas`) y no en la imagen: así los
+escribe quien edita la boda, sin tocar la ficha de la galería, y se buscan con una
+consulta `array-contains`. Solo cuentan las imágenes que **se ven**: una imagen que se
+quedó en un hueco de una composición que ya no se usa no avisa al borrarla.
 
 **Borrar una imagen usada**: se avisa con los datos de cada boda que la usa —
 nombres, fecha y estado—, separando **archivadas** y **en uso**, y se pregunta

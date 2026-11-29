@@ -1,0 +1,242 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+
+import { NpIcon } from '@nupcialis/design-system/icons/icon';
+import { enlaceParaLlegar } from '@nupcialis/features/public-site/mapa/ubicaciones';
+
+import { huecosDe, type Hueco } from '../../../dominio/web-veta';
+import { DatosWebVeta } from './datos-web-veta';
+
+/** Los sitios con botón, en este orden: primero se va a la ceremonia. */
+const CON_BOTON = ['ceremonia', 'banquete'] as const;
+
+/**
+ * «Cómo llegar» de Veta (REQUISITOS de Veta §5.4).
+ *
+ * - **Imagen**: la acuarela y debajo un botón a Google Maps por sitio
+ *   (ceremonia y celebración, o solo la celebración si es civil).
+ * - **Composición 1–4**: las imágenes colocadas con CSS grid. La 3 y la 4 son
+ *   una V que en el móvil se convierte en «>».
+ *
+ * Luego el texto (ya saneado en servidor; Angular lo vuelve a sanear) y, si
+ * Carmen lo ha marcado, el autobús, que lleva a la sección de autobuses.
+ */
+@Component({
+  selector: 'veta-como-llegar',
+  imports: [TranslocoDirective, NpIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (datos.comoLlegar(); as c) {
+      <ng-container *transloco="let t; prefix: 'veta.publico'">
+        <div
+          class="cl"
+          [class]="'cl cl--' + (c.modo === 'imagen' ? 'imagen' : 'p' + c.plantilla)"
+          [class.cl--con-fondo]="!!c.imagenes.fondo"
+        >
+          @for (h of huecos(); track h) {
+            @if (c.imagenes[h]; as img) {
+              <img
+                [class]="'cl__' + h"
+                [src]="img.src"
+                [srcset]="img.srcset"
+                [sizes]="
+                  h === 'unica' || h === 'fondo'
+                    ? '(min-width: 52rem) 48rem, 100vw'
+                    : '(min-width: 52rem) 24rem, 60vw'
+                "
+                [attr.width]="img.ancho"
+                [attr.height]="img.alto"
+                [alt]="h === 'fondo' ? '' : t('comoLlegar')"
+                loading="lazy"
+                decoding="async"
+              />
+            }
+          }
+        </div>
+
+        @if (c.modo === 'imagen' && botones().length > 0) {
+          <div class="cl__botones">
+            @for (b of botones(); track b.id) {
+              <a class="cl__boton" [href]="b.enlace" target="_blank" rel="noopener">
+                <np-icon name="navigation-arrow" weight="fill" />
+                <span>
+                  {{ t('llegarA.' + b.tipo) }}
+                  <small>{{ b.nombre }}</small>
+                </span>
+              </a>
+            }
+          </div>
+        }
+
+        @if (c.texto) {
+          <div class="np-rico cl__texto" [innerHTML]="c.texto"></div>
+        }
+
+        @if (c.autobus.mostrar && seccionBuses(); as id) {
+          <a class="cl__autobus" [href]="'#s-' + id">
+            <np-icon name="bus" weight="fill" />
+            {{ c.autobus.etiqueta }}
+          </a>
+        }
+      </ng-container>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+    }
+    .cl {
+      position: relative;
+      display: grid;
+      gap: var(--np-space-2, 0.5rem);
+      max-inline-size: 48rem;
+      margin-inline: auto;
+    }
+    /* El fondo, a todo lo que ocupe la composición, detrás. */
+    .cl__fondo {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      block-size: 100%;
+      object-fit: cover;
+    }
+    .cl--con-fondo {
+      padding: 6%;
+    }
+    .cl__a,
+    .cl__b,
+    .cl__c {
+      position: relative;
+      z-index: 1;
+    }
+    /* 1 y 2: dos en diagonal, la segunda montada sobre la primera. */
+    .cl--p1,
+    .cl--p2 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .cl--p1 .cl__a,
+    .cl--p2 .cl__a {
+      grid-column: 1 / 4;
+      grid-row: 1;
+    }
+    .cl--p1 .cl__b,
+    .cl--p2 .cl__b {
+      grid-column: 3 / 6;
+      grid-row: 2;
+      margin-block-start: -18%;
+    }
+    /* 3 y 4: en V (arriba, abajo en medio, arriba). */
+    .cl--p3,
+    .cl--p4 {
+      grid-template-columns: repeat(3, 1fr);
+      align-items: start;
+    }
+    .cl--p3 .cl__a,
+    .cl--p4 .cl__a {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .cl--p3 .cl__b,
+    .cl--p4 .cl__b {
+      grid-column: 2;
+      grid-row: 1;
+      margin-block-start: 45%;
+    }
+    .cl--p3 .cl__c,
+    .cl--p4 .cl__c {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    /* En el móvil la V no cabe: se tumba y queda «>» (izquierda, derecha, izquierda). */
+    @media (max-width: 40rem) {
+      .cl--p3,
+      .cl--p4 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .cl--p3 .cl__a,
+      .cl--p4 .cl__a {
+        grid-column: 1 / 4;
+        grid-row: 1;
+      }
+      .cl--p3 .cl__b,
+      .cl--p4 .cl__b {
+        grid-column: 3 / 6;
+        grid-row: 2;
+        margin-block-start: -12%;
+      }
+      .cl--p3 .cl__c,
+      .cl--p4 .cl__c {
+        grid-column: 1 / 4;
+        grid-row: 3;
+        margin-block-start: -12%;
+      }
+    }
+    .cl__botones {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-block-start: 1rem;
+    }
+    .cl__boton,
+    .cl__autobus {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-block-size: 3rem;
+      padding: 0.6rem 1.1rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .cl__boton span {
+      display: grid;
+      text-align: start;
+    }
+    .cl__boton small {
+      opacity: 0.75;
+    }
+    .cl__texto {
+      max-inline-size: 40rem;
+      margin: 1.25rem auto 0;
+    }
+    .cl__autobus {
+      display: flex;
+      inline-size: max-content;
+      margin: 1.25rem auto 0;
+    }
+  `,
+})
+export class ComoLlegarVeta {
+  protected readonly datos = inject(DatosWebVeta);
+
+  /** El fondo primero, para que quede detrás en el orden del documento. */
+  protected readonly huecos = computed<readonly Hueco[]>(() => {
+    const c = this.datos.comoLlegar();
+    if (!c) return [];
+    const huecos = huecosDe(c.modo, c.plantilla);
+    return [...huecos].sort((x, y) => Number(y === 'fondo') - Number(x === 'fondo'));
+  });
+
+  protected readonly botones = computed(() => {
+    const t = this.datos.tenant();
+    if (t?.tipo !== 'ok') return [];
+    return CON_BOTON.flatMap((tipo) => {
+      const u = t.sitio.ubicaciones.find((x) => x.type === tipo);
+      return u ? [{ id: u.id, tipo, nombre: u.name, enlace: enlaceParaLlegar(u) }] : [];
+    });
+  });
+
+  /** La sección de autobuses, si está a la vista: si no, el enlace no lleva a ningún sitio. */
+  protected readonly seccionBuses = computed(() => {
+    const t = this.datos.tenant();
+    if (t?.tipo !== 'ok') return null;
+    return t.sitio.secciones.find((s) => s.type === 'buses' && s.enabled)?.id ?? null;
+  });
+}

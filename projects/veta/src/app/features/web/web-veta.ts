@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { estiloDeLaBoda } from '@nupcialis/features/public-site/tema';
+import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
 import { recordado } from './compartidos/recuerdo';
+import { DatosWebVeta } from './secciones/datos-web-veta';
+import { sustitutosVeta } from './secciones/sustitutos-veta';
 import { slugDelHost } from './compartidos/slug';
 import { UBICACION } from './compartidos/ubicacion';
 
@@ -22,6 +25,9 @@ import { UBICACION } from './compartidos/ubicacion';
 @Component({
   selector: 'veta-web',
   imports: [PublicShell, RouterLink, TranslocoDirective, NpIcon],
+  // El programa en imagen y «Cómo llegar» de Carmen, en lugar de los de
+  // Nupcialis: las plantillas los encuentran aquí, en el inyector de arriba.
+  providers: [DatosWebVeta, { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Los colores de la pareja, para que la puerta no desentone al pie de la web.
   host: { '[style]': 'estilo()' },
@@ -67,7 +73,12 @@ import { UBICACION } from './compartidos/ubicacion';
 export class WebVeta {
   readonly tenant = input.required<ResultadoTenant>();
   protected readonly estilo = computed(() => estiloDeLaBoda(this.tenant()));
+  private readonly datos = inject(DatosWebVeta);
 
   private readonly slug = slugDelHost(inject(UBICACION).hostname) ?? '';
   protected readonly esDeLosNovios = this.slug !== '' && recordado(this.slug) !== null;
+
+  constructor() {
+    effect(() => void this.datos.cargar(this.tenant()));
+  }
 }

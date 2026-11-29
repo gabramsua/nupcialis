@@ -114,8 +114,24 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Sin contador de visitas en Veta (`CONTAR_VISITAS`): `recordWebVisit` no existe allí.
 - [x] Bodas nuevas con `indexable: true` (V-04). Las de prueba ya creadas siguen con
       `false`: se arregla al editarlas cuando exista el interruptor, o a mano.
-- [ ] Programa como imagen o timeline (V3.2) y «Cómo llegar» con las plantillas de
-      Carmen (V3.3). Mientras tanto, «Cómo llegar» es el mapa de Nupcialis (`/mapa`).
+- [x] Programa como imagen o timeline (V3.2) y «Cómo llegar» con las plantillas de
+      Carmen (V3.3), pintados en lugar de los de Nupcialis con `SUSTITUTOS_DE_SECCION`.
+- [x] Arreglado: el slug de las bodas de Veta no llevaba `status: 'active'` y la web de
+      Nupcialis lo tomaba por cuarentena («no encontrada»). Ahora nace activo, las
+      reglas lo exigen y la proyección arregla las bodas viejas en cuanto se tocan.
+
+## V2 (imágenes)
+
+- [x] Galería (V2.1): carpetas de un nivel, subir con botón o arrastrando, progreso,
+      renombrar, mover y borrar; variantes WebP en servidor (`vetaVariantesImagen`,
+      con `sharp`), y el original y las variantes se borran al borrar la ficha.
+- [x] Borrar imagen usada (V2.2): aviso con nombres, fecha y estado, archivadas aparte.
+- [x] Acuarelas de la boda (V2.3) y portada de la galería (V2.6, la imagen; la fuente
+      va con V2.5): hueco de imagen que elige de la galería o sube a la carpeta de la boda.
+- [x] Proyección `public/veta` (programa e imágenes de «Cómo llegar» como `srcset`,
+      texto saneado) y reproyección cuando una imagen termina de procesarse.
+- [ ] Paletas de Carmen en la boda (V2.4) y fuentes (V2.5).
+- [ ] Probar una subida real contra `veta-webs` (Gabriel): ver que las variantes llegan.
 - [ ] Probar en el navegador contra `veta-webs` con las funciones desplegadas (Gabriel).
 
 ## Surgido

@@ -6,10 +6,27 @@ import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
 import type { PuertaAjustes } from '../ajustes/ajustes-gateway';
 import { UMBRALES_POR_DEFECTO, leerUmbrales } from '../../dominio/avisos';
 
-/** `ajustes/avisos`. Si no existe o no se puede leer, los valores por defecto. */
+/** `ajustes/avisos` y `ajustes/recordados`. Si no existen o no se pueden leer, los valores por defecto. */
 export function crearPuertaAjustesFirestore(): PuertaAjustes {
-  const ref = doc(inject(FIRESTORE), 'ajustes', 'avisos');
+  const db = inject(FIRESTORE);
+  const ref = doc(db, 'ajustes', 'avisos');
+  const recordados = doc(db, 'ajustes', 'recordados');
   return {
+    async leerAutobus() {
+      try {
+        return (await getDoc(recordados)).get('autobusEnComoLlegar') === true;
+      } catch {
+        return false;
+      }
+    },
+    async guardarAutobus(mostrar) {
+      try {
+        await setDoc(recordados, { autobusEnComoLlegar: mostrar }, { merge: true });
+        return true;
+      } catch {
+        return false;
+      }
+    },
     async leerUmbrales() {
       try {
         const snap = await getDoc(ref);

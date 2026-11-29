@@ -80,7 +80,9 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
-          tx.set(slug(datos.slug), { weddingId: ref.id });
+          // `status: 'active'`: la web de Nupcialis trata cualquier otro valor (o
+          // ninguno) como un slug en cuarentena, y la boda saldría «no encontrada».
+          tx.set(slug(datos.slug), { weddingId: ref.id, status: 'active' });
 
           // Las semillas, en la misma transacción: una boda a medio sembrar
           // dejaría los paneles de Nupcialis en blanco sin que nadie supiera por qué.
@@ -119,7 +121,7 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
             updatedAt: serverTimestamp(),
           });
           if (cambia) {
-            tx.set(slug(datos.slug), { weddingId: id });
+            tx.set(slug(datos.slug), { weddingId: id, status: 'active' });
             if (typeof slugViejo === 'string') tx.delete(slug(slugViejo));
           }
         });

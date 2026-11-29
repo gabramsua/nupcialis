@@ -19,7 +19,12 @@ import {
 
 import { PUERTA_BODAS, crearPuertaBodasEnMemoria } from '../../../core/bodas/bodas-gateway';
 import { PUERTA_ACTIVACION } from '../../../core/confirmaciones/activacion-gateway';
+import { PUERTA_AJUSTES, crearPuertaAjustesEnMemoria } from '../../../core/ajustes/ajustes-gateway';
+import { PUERTA_WEB_BODA, PuertaWebBodaEnMemoria } from '../../../core/bodas/web-boda-gateway';
+import { PUERTA_GALERIA, PuertaGaleriaEnMemoria } from '../../../core/galeria/galeria-gateway';
+import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { BodasStore } from '../bodas/bodas.store';
+import { WebBodaStore } from './web-boda.store';
 import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
 import { varianteVeta } from './variante-veta';
 
@@ -99,6 +104,9 @@ async function abrir(seccion: SeccionDetalle) {
         provide: PUERTA_ACTIVACION,
         useValue: { crear: async () => ({ ok: false, fallo: 'error' }) },
       },
+      { provide: PUERTA_GALERIA, useValue: new PuertaGaleriaEnMemoria() },
+      { provide: PUERTA_WEB_BODA, useValue: new PuertaWebBodaEnMemoria() },
+      { provide: PUERTA_AJUSTES, useValue: crearPuertaAjustesEnMemoria() },
     ],
   });
   // Los stores de los dobles en lugar de los del componente (que hablan con
@@ -108,6 +116,8 @@ async function abrir(seccion: SeccionDetalle) {
       providers: [
         { provide: BODA_ACTIVA, useValue: signal('muestra') },
         { provide: VARIANTE_PANEL, useFactory: () => varianteVeta('muestra') },
+        GaleriaStore,
+        WebBodaStore,
       ],
     },
   });

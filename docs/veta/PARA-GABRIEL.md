@@ -67,6 +67,14 @@ Artifact Registry, Eventarc) y tarda unos minutos; si pregunta, acepta. Van a
 Las funciones exigen App Check: en local hace falta el token de depuración que ya
 registraste.
 
+**Despliegue del 2026-11-30 (galería e imágenes)**: reglas de Firestore **y de
+Storage** (`npm run deploy:veta:rules`) y funciones (`npm run deploy:veta:functions`).
+Antes, `npm run functions-veta:install`: hay una dependencia nueva, `sharp`, que saca
+las variantes WebP. Las funciones nuevas son `vetaVariantesImagen` (se dispara al
+subir un original) y `vetaLimpiarImagenBorrada`. Las reglas cambian porque el slug
+ahora nace con `status: 'active'`: las bodas de prueba que ya tenías se arreglan solas
+la próxima vez que guardes algo en ellas.
+
 **Vuelve a desplegarlas** aunque ya lo hubieras hecho (2026-11-29, noche): hay una
 nueva (`vetaRegalosAbiertos`, los regalos de la web sin sesión) y dos que devuelven un
 campo más (`vetaFormularioAbierto` y `vetaLeerRespuestas`).

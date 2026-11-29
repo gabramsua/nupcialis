@@ -115,8 +115,21 @@ describe('la boda y su slug', () => {
     const db = estudio(env);
     const lote = writeBatch(db);
     lote.set(doc(db, 'weddings', 'nueva'), { slug: 'luisycarmen', status: 'draft' });
-    lote.set(doc(db, 'slugs', 'luisycarmen'), { weddingId: 'nueva' });
+    lote.set(doc(db, 'slugs', 'luisycarmen'), { weddingId: 'nueva', status: 'active' });
     await assertSucceeds(lote.commit());
+  });
+
+  it('el slug nace activo, que es lo único que resuelve la web', async () => {
+    const db = estudio(env);
+    for (const status of ['quarantined', undefined]) {
+      const lote = writeBatch(db);
+      lote.set(doc(db, 'weddings', 'nueva'), { slug: 'luisycarmen', status: 'draft' });
+      lote.set(
+        doc(db, 'slugs', 'luisycarmen'),
+        status ? { weddingId: 'nueva', status } : { weddingId: 'nueva' },
+      );
+      await assertFails(lote.commit());
+    }
   });
 
   it('sin reservar el slug no nace la boda', async () => {
@@ -127,12 +140,14 @@ describe('la boda y su slug', () => {
     const db = estudio(env);
     const lote = writeBatch(db);
     lote.set(doc(db, 'weddings', 'nueva'), { slug: SLUG });
-    lote.set(doc(db, 'slugs', SLUG), { weddingId: 'nueva' });
+    lote.set(doc(db, 'slugs', SLUG), { weddingId: 'nueva', status: 'active' });
     await assertFails(lote.commit());
   });
 
   it('un slug no se reescribe: se borra y se crea otro', async () => {
-    await assertFails(updateDoc(doc(estudio(env), 'slugs', SLUG), { weddingId: 'otra' }));
+    await assertFails(
+      updateDoc(doc(estudio(env), 'slugs', SLUG), { weddingId: 'otra', status: 'active' }),
+    );
   });
 
   it('un slug solo apunta a una boda que lo lleva', async () => {
@@ -145,7 +160,7 @@ describe('la boda y su slug', () => {
 
     const lote = writeBatch(db);
     lote.update(doc(db, 'weddings', BODA), { slug: 'otro' });
-    lote.set(doc(db, 'slugs', 'otro'), { weddingId: BODA });
+    lote.set(doc(db, 'slugs', 'otro'), { weddingId: BODA, status: 'active' });
     lote.delete(doc(db, 'slugs', SLUG));
     await assertSucceeds(lote.commit());
   });

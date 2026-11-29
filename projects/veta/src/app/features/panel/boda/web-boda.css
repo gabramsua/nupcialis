@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+.vb {
+  display: grid;
+  gap: var(--np-space-3);
+  max-inline-size: 44rem;
+  margin-block-end: var(--np-space-6);
+}
+h2 {
+  margin: 0;
+  font-size: var(--np-text-lg);
+}
+.vb__ayuda {
+  margin: 0;
+  color: var(--np-surface-text-muted);
+  font-size: var(--np-text-sm);
+}
+.vb__modos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--np-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.vb__modos legend {
+  margin-block-end: var(--np-space-2);
+  font-weight: var(--np-weight-medium);
+}
+.vb__modo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--np-space-2);
+  min-block-size: var(--np-tap-target);
+  padding-inline: var(--np-space-3);
+  border: 1px solid var(--np-surface-border);
+  border-radius: var(--np-radius-md);
+  background: var(--np-surface-surface);
+  cursor: pointer;
+}
+.vb__modo:has(input:checked) {
+  border-color: var(--np-surface-text);
+  font-weight: var(--np-weight-medium);
+}
+.vb__huecos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--np-space-4);
+}
+.vb__plantillas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: var(--np-space-2);
+}
+.vb__plantilla {
+  display: grid;
+  gap: var(--np-space-1);
+  justify-items: center;
+  padding: var(--np-space-2);
+  border: 2px solid var(--np-surface-border);
+  border-radius: var(--np-radius-md);
+  background: var(--np-surface-surface);
+  cursor: pointer;
+  font-size: var(--np-text-sm);
+}
+.vb__plantilla:has(input:checked) {
+  border-color: var(--np-surface-text);
+  font-weight: var(--np-weight-medium);
+}
+.vb__plantilla input {
+  position: absolute;
+  opacity: 0;
+}
+.vb__plantilla:has(input:focus-visible) {
+  outline: 2px solid var(--np-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+.vb__esquema {
+  inline-size: 6rem;
+  block-size: 4.5rem;
+}
+.vb__esquema rect {
+  fill: var(--np-surface-text-muted);
+}
+.vb__esquema .vb__fondo {
+  fill: var(--np-surface-border);
+}
+.vb__autobus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--np-space-3);
+}
+.vb__autobus label:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--np-space-2);
+  min-block-size: var(--np-tap-target);
+}
+.vb__acciones {
+  display: flex;
+  gap: var(--np-space-2);
+}

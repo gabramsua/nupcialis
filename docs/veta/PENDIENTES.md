@@ -4,23 +4,25 @@ Lo que se ha supuesto para poder avanzar y espera la validación de Gabriel. **N
 resuelve por cuenta propia**: se pregunta. Al validarse, se pasa a `REQUISITOS.md` y
 se marca aquí como cerrada.
 
-| Id   | Asunto                                     | Estado                        |
-| ---- | ------------------------------------------ | ----------------------------- |
-| V-01 | Mención a Nupcialis en las webs            | Apagada, en standby           |
-| V-02 | Dominio definitivo                         | **Esperando a Carmen**        |
-| V-03 | Gestión del catálogo de haciendas/iglesias | Cerrada: desde el popup       |
-| V-04 | Indexación en buscadores                   | Cerrada: sí salen en Google   |
-| V-05 | Número de colores y papel de cada uno      | **Esperando a Carmen**        |
-| V-06 | Tamaño de las imágenes                     | Cerrada: 3000 px, PNG o JPG   |
-| V-07 | Quién genera el enlace de los novios       | Cerrada: QR de activación     |
-| V-08 | Carmen ve cuántas respuestas hay           | Cerrada: no ve nada           |
-| V-09 | Umbrales de los avisos por defecto         | Cerrada: 60/30/30, editables  |
-| V-10 | Cuándo salta el aviso de acuarelas         | **Gabriel lo piensa**         |
-| V-11 | Fuentes por plantilla o elegidas           | Cerrada: Carmen las elige     |
-| V-12 | Reiniciar si los novios pierden el enlace  | Supuesto, a validar           |
-| V-13 | `vercel.json` de Nupcialis                 | Cambiado, a validar           |
-| V-14 | Publicar sin confirmaciones                | Cerrada: se puede publicar    |
-| V-15 | Volver a las respuestas sin el enlace      | Cerrada: el móvil lo recuerda |
+| Id   | Asunto                                      | Estado                        |
+| ---- | ------------------------------------------- | ----------------------------- |
+| V-01 | Mención a Nupcialis en las webs             | Apagada, en standby           |
+| V-02 | Dominio definitivo                          | **Esperando a Carmen**        |
+| V-03 | Gestión del catálogo de haciendas/iglesias  | Cerrada: desde el popup       |
+| V-04 | Indexación en buscadores                    | Cerrada: sí salen en Google   |
+| V-05 | Número de colores y papel de cada uno       | **Esperando a Carmen**        |
+| V-06 | Tamaño de las imágenes                      | Cerrada: 3000 px, PNG o JPG   |
+| V-07 | Quién genera el enlace de los novios        | Cerrada: QR de activación     |
+| V-08 | Carmen ve cuántas respuestas hay            | Cerrada: no ve nada           |
+| V-09 | Umbrales de los avisos por defecto          | Cerrada: 60/30/30, editables  |
+| V-10 | Cuándo salta el aviso de acuarelas          | **Gabriel lo piensa**         |
+| V-11 | Fuentes por plantilla o elegidas            | Cerrada: Carmen las elige     |
+| V-12 | Reiniciar si los novios pierden el enlace   | Supuesto, a validar           |
+| V-13 | `vercel.json` de Nupcialis                  | Cambiado, a validar           |
+| V-14 | Publicar sin confirmaciones                 | Cerrada: se puede publicar    |
+| V-15 | Volver a las respuestas sin el enlace       | Cerrada: el móvil lo recuerda |
+| V-16 | Botones de Google Maps en las composiciones | Supuesto, a validar           |
+| V-17 | Programa en imagen sin imagen elegida       | Supuesto, a validar           |
 
 ---
 
@@ -135,3 +137,15 @@ y si vuelven a escanear el QR de Carmen, en vez de «Este código ya no vale» s
 lleva a sus respuestas. Riesgo asumido: quien tenga su móvil desbloqueado puede verlas,
 igual que su WhatsApp. Si el enlace recordado deja de valer (lo cambió el otro), se
 olvida solo.
+
+### V-16 · Botones de Google Maps en las composiciones — **supuesto, a validar**
+
+El encargo pone los botones a Google Maps solo bajo la opción A (una imagen). En las
+composiciones 1–4 no hay botones: las imágenes, el texto y el autobús. **Pregunta para
+Carmen**: ¿los quiere también en las composiciones? Es quitar una condición.
+
+### V-17 · Programa en imagen sin imagen — **supuesto, a validar**
+
+Si Carmen deja el programa en «imagen» pero aún no ha elegido ninguna (o se está
+procesando), la web enseña la cronología de Nupcialis (vacía: «el programa llegará
+pronto») en vez de un hueco. Lo mismo con «Cómo llegar» incompleto: sale el mapa.
