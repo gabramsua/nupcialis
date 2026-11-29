@@ -4,22 +4,23 @@ Lo que se ha supuesto para poder avanzar y espera la validación de Gabriel. **N
 resuelve por cuenta propia**: se pregunta. Al validarse, se pasa a `REQUISITOS.md` y
 se marca aquí como cerrada.
 
-| Id   | Asunto                                     | Estado                       |
-| ---- | ------------------------------------------ | ---------------------------- |
-| V-01 | Mención a Nupcialis en las webs            | Apagada, en standby          |
-| V-02 | Dominio definitivo                         | **Esperando a Carmen**       |
-| V-03 | Gestión del catálogo de haciendas/iglesias | Cerrada: desde el popup      |
-| V-04 | Indexación en buscadores                   | Cerrada: sí salen en Google  |
-| V-05 | Número de colores y papel de cada uno      | **Esperando a Carmen**       |
-| V-06 | Tamaño de las imágenes                     | Cerrada: 3000 px, PNG o JPG  |
-| V-07 | Quién genera el enlace de los novios       | Cerrada: QR de activación    |
-| V-08 | Carmen ve cuántas respuestas hay           | Cerrada: no ve nada          |
-| V-09 | Umbrales de los avisos por defecto         | Cerrada: 60/30/30, editables |
-| V-10 | Cuándo salta el aviso de acuarelas         | **Gabriel lo piensa**        |
-| V-11 | Fuentes por plantilla o elegidas           | Cerrada: Carmen las elige    |
-| V-12 | Reiniciar si los novios pierden el enlace  | Supuesto, a validar          |
-| V-13 | `vercel.json` de Nupcialis                 | Cambiado, a validar          |
-| V-14 | Publicar sin confirmaciones                | Cerrada: se puede publicar   |
+| Id   | Asunto                                     | Estado                        |
+| ---- | ------------------------------------------ | ----------------------------- |
+| V-01 | Mención a Nupcialis en las webs            | Apagada, en standby           |
+| V-02 | Dominio definitivo                         | **Esperando a Carmen**        |
+| V-03 | Gestión del catálogo de haciendas/iglesias | Cerrada: desde el popup       |
+| V-04 | Indexación en buscadores                   | Cerrada: sí salen en Google   |
+| V-05 | Número de colores y papel de cada uno      | **Esperando a Carmen**        |
+| V-06 | Tamaño de las imágenes                     | Cerrada: 3000 px, PNG o JPG   |
+| V-07 | Quién genera el enlace de los novios       | Cerrada: QR de activación     |
+| V-08 | Carmen ve cuántas respuestas hay           | Cerrada: no ve nada           |
+| V-09 | Umbrales de los avisos por defecto         | Cerrada: 60/30/30, editables  |
+| V-10 | Cuándo salta el aviso de acuarelas         | **Gabriel lo piensa**         |
+| V-11 | Fuentes por plantilla o elegidas           | Cerrada: Carmen las elige     |
+| V-12 | Reiniciar si los novios pierden el enlace  | Supuesto, a validar           |
+| V-13 | `vercel.json` de Nupcialis                 | Cambiado, a validar           |
+| V-14 | Publicar sin confirmaciones                | Cerrada: se puede publicar    |
+| V-15 | Volver a las respuestas sin el enlace      | Cerrada: el móvil lo recuerda |
 
 ---
 
@@ -124,3 +125,13 @@ a `main`.
 
 Si la sección Confirmación está oculta, se publica sin activar nada (Gabriel,
 2026-11-29). Si está visible, hace falta la activación por QR.
+
+### V-15 · Volver a las respuestas sin el enlace a mano — **cerrada**
+
+Gabriel (2026-11-29): el móvil de los novios recuerda su enlace (almacenamiento del
+navegador, solo en ese subdominio) al activar o al abrirlo. Al entrar en la web de la
+boda desde ese móvil sale abajo «Ver las confirmaciones», que un invitado no ve nunca;
+y si vuelven a escanear el QR de Carmen, en vez de «Este código ya no vale» se les
+lleva a sus respuestas. Riesgo asumido: quien tenga su móvil desbloqueado puede verlas,
+igual que su WhatsApp. Si el enlace recordado deja de valer (lo cambió el otro), se
+olvida solo.

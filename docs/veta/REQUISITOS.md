@@ -425,6 +425,12 @@ Gabriel el 2026-11-29). Carmen nunca tiene el secreto:
    activación** y **un solo enlace privado para los dos**: el segundo QR es el mismo
    enlace, no otro. Y un aviso claro: _guardadlo:
    si lo perdéis, nadie puede recuperar las respuestas_.
+4. **El móvil lo recuerda** (`V-15`): al activar o al abrir el enlace, ese navegador
+   lo guarda en su almacenamiento (solo en ese subdominio, no sale del móvil). Así,
+   meses después, en la web de la boda sale abajo **«Ver las confirmaciones»**, solo en
+   los móviles de los novios; y si vuelven a escanear el QR de Carmen, en vez de «este
+   código ya no vale» se les lleva a sus respuestas. Si el enlace recordado deja de
+   valer (lo cambió el otro), se olvida solo y tienen que abrir el nuevo una vez.
 
 **Hasta que no se activa, el formulario no admite respuestas y la web no se puede
 publicar** (obligatorio, decidido por Gabriel). En concreto:

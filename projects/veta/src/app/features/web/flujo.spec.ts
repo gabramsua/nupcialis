@@ -162,6 +162,7 @@ function abrirRespuestas(enlace: string) {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   servidor = new PuertaConfirmacionPublicaEnMemoria(PREGUNTAS, CODIGO);
 });
 
@@ -177,6 +178,8 @@ describe('las confirmaciones de Veta, de punta a punta', () => {
 
   it('el código vale una sola vez', async () => {
     await activar();
+    // Desde otro móvil, que no recuerda nada.
+    localStorage.clear();
     const otra = montar(ActivarVeta, { pathname: '/activar', hash: `#${CODIGO}` });
     await otra.asentar();
     await otra.pulsar('Activar');
@@ -245,10 +248,56 @@ describe('las confirmaciones de Veta, de punta a punta', () => {
 
   it('un enlace con el secreto cambiado no abre nada', async () => {
     const enlace = await activar();
-    const [base, secreto] = enlace.split('.') as [string, string];
-    const cambiado = `${base}.${secreto.slice(0, -1)}${secreto.endsWith('A') ? 'B' : 'A'}`;
+    const punto = enlace.lastIndexOf('.');
+    const [base, secreto] = [enlace.slice(0, punto), enlace.slice(punto + 1)];
+    // El primer carácter: el último solo lleva bits de relleno y cambiarlo no cambia nada.
+    const cambiado = `${base}.${secreto.startsWith('A') ? 'B' : 'A'}${secreto.slice(1)}`;
     const p = abrirRespuestas(cambiado);
     await p.asentar();
     expect(p.raiz.textContent).toContain('Este enlace no vale');
   });
+
+  it('un mes después: el móvil recuerda el enlace, y al volver a escanear el QR no asusta', async () => {
+    const enlace = await activar();
+    await contestar('Ana López', true, 'carne');
+
+    // Entran sin el enlace a mano (desde la web de la boda): se abre igual.
+    const sinEnlace = abrirRespuestas('http://juanymaria.localhost:4200/respuestas');
+    await sinEnlace.asentar();
+    expect(sinEnlace.raiz.textContent).toContain('Ana López');
+
+    // Vuelven a escanear el QR de Carmen: ya lo tienen, se les lleva a las respuestas.
+    const otraVez = montar(ActivarVeta, { pathname: '/activar', hash: `#${CODIGO}` });
+    await otraVez.asentar();
+    expect(otraVez.raiz.textContent).toContain('este móvil tiene vuestro enlace guardado');
+    expect(otraVez.raiz.querySelector('a[href="/respuestas"]')).not.toBeNull();
+    // Y si aun así activan con el QR viejo, siguen en la misma pantalla.
+    await otraVez.pulsar('Activar con este QR');
+    expect(otraVez.raiz.textContent).toContain('este móvil tiene vuestro enlace guardado');
+
+    // El otro cambia el enlace: el recuerdo de este móvil deja de valer y se olvida.
+    const otro = abrirRespuestas(enlace);
+    await otro.asentar();
+    servidor.llaves = { ...servidor.llaves!, idHash: '0'.repeat(64) };
+    const viejo = abrirRespuestas('http://juanymaria.localhost:4200/respuestas');
+    await viejo.asentar();
+    expect(viejo.raiz.textContent).toContain('Este enlace no vale');
+    expect(localStorage.getItem('veta.respuestas.juanymaria')).toBeNull();
+
+    const nada = abrirRespuestas('http://juanymaria.localhost:4200/respuestas');
+    await nada.asentar();
+    expect(nada.raiz.textContent).toContain('no tiene guardado vuestro enlace');
+  });
+
+  it('un invitado no tiene nada recordado', async () => {
+    await contestarSinActivar();
+    expect(localStorage.length).toBe(0);
+  });
 });
+
+async function contestarSinActivar() {
+  const p = montar(ConfirmarVeta, {});
+  p.fixture.componentRef.setInput('tenant', TENANT);
+  p.fixture.detectChanges();
+  await p.asentar();
+}

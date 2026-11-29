@@ -1,0 +1,73 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+
+import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
+import { NpIcon } from '@nupcialis/design-system/icons/icon';
+import { estiloDeLaBoda } from '@nupcialis/features/public-site/tema';
+import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
+
+import { recordado } from './compartidos/recuerdo';
+import { slugDelHost } from './compartidos/slug';
+import { UBICACION } from './compartidos/ubicacion';
+
+/**
+ * La web de la boda: la de Nupcialis tal cual, y debajo la puerta de los novios
+ * a sus confirmaciones, **solo en un móvil que ya tiene su enlace** (lo guardó
+ * al activar o al abrirlo). Un invitado no la ve nunca: no hay nada que
+ * enseñarle y no debe saber que existe una página de respuestas.
+ *
+ * El enlace no lleva el secreto: `/respuestas` lo coge del móvil.
+ */
+@Component({
+  selector: 'veta-web',
+  imports: [PublicShell, RouterLink, TranslocoDirective, NpIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Los colores de la pareja, para que la puerta no desentone al pie de la web.
+  host: { '[style]': 'estilo()' },
+  template: `
+    <np-public-shell [tenant]="tenant()" />
+    @if (esDeLosNovios) {
+      <p class="vw" *transloco="let t; prefix: 'veta.web'">
+        <a routerLink="/respuestas">
+          <np-icon name="lock-simple" />
+          {{ t('misRespuestas') }}
+        </a>
+        <small>{{ t('soloEnEsteMovil') }}</small>
+      </p>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+    .vw {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--np-space-1);
+      margin: 0;
+      padding: var(--np-space-5) var(--np-space-4) var(--np-space-6);
+      background: var(--np-marca-background, var(--np-surface-canvas));
+      color: var(--np-marca-text, var(--np-surface-text));
+      font-size: var(--np-text-sm);
+    }
+    .vw a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: var(--np-tap-target);
+      color: inherit;
+    }
+    .vw small {
+      opacity: 0.7;
+    }
+  `,
+})
+export class WebVeta {
+  readonly tenant = input.required<ResultadoTenant>();
+  protected readonly estilo = computed(() => estiloDeLaBoda(this.tenant()));
+
+  private readonly slug = slugDelHost(inject(UBICACION).hostname) ?? '';
+  protected readonly esDeLosNovios = this.slug !== '' && recordado(this.slug) !== null;
+}

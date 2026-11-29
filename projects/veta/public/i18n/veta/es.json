@@ -78,7 +78,9 @@
   "web": {
     "titulo": "Webs de boda de Veta",
     "texto": "Cada boda tiene su propia dirección. Si buscabas la web de unos novios, revisa el enlace que te enviaron.",
-    "alPanel": "Entrar al panel del estudio"
+    "alPanel": "Entrar al panel del estudio",
+    "misRespuestas": "Ver las confirmaciones",
+    "soloEnEsteMovil": "Solo sale en vuestros móviles"
   },
   "bodas": {
     "titulo": "Bodas",
@@ -324,10 +326,16 @@
     "hecho": {
       "titulo": "¡Listo! Ya podéis recibir respuestas",
       "texto": "Vuestras confirmaciones están activadas. A partir de ahora las respuestas de los invitados solo se abren con este enlace.",
-      "guardadlo": "Guardadlo ahora: en favoritos, en una nota o enviándooslo. Esta pantalla no vuelve a salir, y si lo perdéis nadie puede recuperar las respuestas.",
+      "guardadlo": "Este móvil lo recordará, pero guardadlo también fuera de él: en favoritos, en una nota o enviándooslo. Si perdéis el móvil y el enlace, nadie puede recuperar las respuestas.",
       "otro": "Vuestro enlace privado",
       "otroTexto": "Es el mismo para los dos. Copiadlo y guardadlo, y que tu pareja escanee el QR con su móvil (o envíaselo).",
       "abrir": "Ver las respuestas"
+    },
+    "ya": {
+      "titulo": "Ya están activadas",
+      "texto": "Ya activasteis las confirmaciones, y este móvil tiene vuestro enlace guardado.",
+      "nuevo": "¿El estudio os ha dado un QR nuevo porque perdisteis el enlace? Entonces sí hay que activar otra vez.",
+      "activar": "Activar con este QR"
     }
   },
   "respuestas": {
@@ -366,6 +374,7 @@
       "confirmar": "Sí, crear uno nuevo",
       "cancelar": "Cancelar",
       "hecho": "Enlace nuevo creado. Guardadlo: el anterior ya no funciona."
-    }
+    },
+    "sinEnlace": "Este móvil no tiene guardado vuestro enlace privado. Abridlo desde donde lo guardasteis (el WhatsApp, favoritos o el QR) y a partir de ahí este móvil lo recordará."
   }
 }

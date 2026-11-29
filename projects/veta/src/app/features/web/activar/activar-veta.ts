@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
@@ -12,10 +13,11 @@ import { crearLlavesDeBoda, enlaceATexto } from '../../../dominio/cifrado';
 import { leerToken } from '../../../dominio/forma-cifrado';
 import { HOJA } from '../compartidos/hoja';
 import { QrEnlace } from '../compartidos/qr-enlace';
+import { recordado, recordar } from '../compartidos/recuerdo';
 import { slugDelHost } from '../compartidos/slug';
 import { UBICACION } from '../compartidos/ubicacion';
 
-type Estado = 'listo' | 'activando' | 'hecho' | 'no-vale' | 'error';
+type Estado = 'listo' | 'activando' | 'hecho' | 'ya' | 'no-vale' | 'error';
 
 /**
  * Donde llegan los novios al escanear el QR de Carmen (REQUISITOS de Veta §7.2).
@@ -33,7 +35,7 @@ type Estado = 'listo' | 'activando' | 'hecho' | 'no-vale' | 'error';
  */
 @Component({
   selector: 'veta-activar',
-  imports: [TranslocoDirective, NpIcon, QrEnlace],
+  imports: [RouterLink, TranslocoDirective, NpIcon, QrEnlace],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="vh" *transloco="let t; prefix: 'veta.activar'">
@@ -53,7 +55,28 @@ type Estado = 'listo' | 'activando' | 'hecho' | 'no-vale' | 'error';
           <p class="vh__ayuda">{{ t('hecho.otroTexto') }}</p>
           <veta-qr-enlace [enlace]="enlace()" [nombre]="'respuestas-' + slug" />
           <hr />
-          <a class="vh__boton" [href]="enlace()">{{ t('hecho.abrir') }}</a>
+          <a class="vh__boton" routerLink="/respuestas">{{ t('hecho.abrir') }}</a>
+        }
+        @case ('ya') {
+          <!--
+            Lo normal al volver a escanear el QR de Carmen: ya activaron, y este
+            móvil se acuerda del enlace. No es un error que contar.
+          -->
+          <h1>{{ t('ya.titulo') }}</h1>
+          <div class="vh__aviso vh__aviso--si" role="status">
+            <np-icon name="check-circle" weight="fill" />
+            <p>{{ t('ya.texto') }}</p>
+          </div>
+          <div class="vh__acciones">
+            <a class="vh__boton" routerLink="/respuestas">{{ t('hecho.abrir') }}</a>
+          </div>
+          @if (codigo) {
+            <!-- Por si Carmen reinició y este QR es nuevo: se puede activar igual. -->
+            <p class="vh__ayuda">{{ t('ya.nuevo') }}</p>
+            <button type="button" class="vh__boton vh__boton--suave" (click)="activar()">
+              {{ t('ya.activar') }}
+            </button>
+          }
         }
         @case ('no-vale') {
           <h1>{{ t('noVale.titulo') }}</h1>
@@ -130,9 +153,14 @@ export class ActivarVeta {
   private readonly ubicacion = inject(UBICACION);
 
   protected readonly slug = slugDelHost(this.ubicacion.hostname) ?? '';
-  private readonly codigo = leerToken(this.ubicacion.hash.replace(/^#/, ''));
+  protected readonly codigo = leerToken(this.ubicacion.hash.replace(/^#/, ''));
 
-  protected readonly estado = signal<Estado>(this.codigo && this.slug ? 'listo' : 'no-vale');
+  /** Este móvil ya activó (o abrió el enlace) antes. */
+  private readonly yaLoTiene = this.slug !== '' && recordado(this.slug) !== null;
+
+  protected readonly estado = signal<Estado>(
+    this.yaLoTiene ? 'ya' : this.codigo && this.slug ? 'listo' : 'no-vale',
+  );
   protected readonly fallo = signal<FalloPublico | null>(null);
   protected readonly enlace = signal('');
 
@@ -153,10 +181,12 @@ export class ActivarVeta {
       const r = await this.puerta.activar(this.slug, this.codigo, llaves);
       if (r.ok) {
         const { protocol, host } = this.ubicacion;
-        this.enlace.set(`${protocol}//${host}/respuestas#${enlaceATexto(enlace)}`);
+        const fragmento = enlaceATexto(enlace);
+        recordar(this.slug, fragmento);
+        this.enlace.set(`${protocol}//${host}/respuestas#${fragmento}`);
         this.estado.set('hecho');
       } else if (r.fallo === 'no-vale') {
-        this.estado.set('no-vale');
+        this.estado.set(this.yaLoTiene ? 'ya' : 'no-vale');
       } else {
         this.fallo.set(r.fallo);
         this.estado.set('error');

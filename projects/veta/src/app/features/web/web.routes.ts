@@ -73,8 +73,7 @@ export const webRoutes: Routes = [
           },
         ],
         resolve: { tenant: tenantResolver },
-        loadComponent: () =>
-          import('@nupcialis/layouts/public-shell/public-shell').then((m) => m.PublicShell),
+        loadComponent: () => import('./web-veta').then((m) => m.WebVeta),
       },
       {
         path: 'confirmar',

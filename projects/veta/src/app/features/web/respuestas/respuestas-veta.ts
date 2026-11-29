@@ -38,10 +38,11 @@ import {
 } from '../../../dominio/respuestas';
 import { HOJA } from '../compartidos/hoja';
 import { QrEnlace } from '../compartidos/qr-enlace';
+import { olvidar, recordado, recordar } from '../compartidos/recuerdo';
 import { slugDelHost } from '../compartidos/slug';
 import { UBICACION } from '../compartidos/ubicacion';
 
-type Estado = 'cargando' | 'listo' | 'no-vale' | 'error';
+type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
 
 /**
  * Las respuestas de los invitados, abiertas en el navegador de los novios
@@ -66,6 +67,12 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'error';
       @switch (estado()) {
         @case ('cargando') {
           <p class="vh__ayuda">{{ t('cargando') }}</p>
+        }
+        @case ('sin-enlace') {
+          <div class="vh__aviso" role="status">
+            <np-icon name="info" weight="fill" />
+            <p>{{ t('sinEnlace') }}</p>
+          </div>
         }
         @case ('no-vale') {
           <div class="vh__aviso vh__aviso--mal" role="alert">
@@ -311,7 +318,14 @@ export class RespuestasVeta implements OnInit {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly slug = slugDelHost(this.ubicacion.hostname) ?? '';
-  private enlace: EnlaceNovios | null = textoAEnlace(this.ubicacion.hash);
+  /**
+   * El del `#` si viene; si no, el que recuerda este móvil (se entra desde la
+   * web de la boda, sin el enlace a mano).
+   */
+  private readonly delRecuerdo = !textoAEnlace(this.ubicacion.hash);
+  private enlace: EnlaceNovios | null = textoAEnlace(
+    this.delRecuerdo && this.slug ? (recordado(this.slug) ?? '') : this.ubicacion.hash,
+  );
 
   protected readonly estado = signal<Estado>('cargando');
   protected readonly fallo = signal<FalloPublico | null>(null);
@@ -340,7 +354,7 @@ export class RespuestasVeta implements OnInit {
   async cargar(): Promise<void> {
     const enlace = this.enlace;
     if (!enlace || !this.slug) {
-      this.estado.set('no-vale');
+      this.estado.set(this.delRecuerdo ? 'sin-enlace' : 'no-vale');
       return;
     }
     this.estado.set('cargando');
@@ -349,6 +363,8 @@ export class RespuestasVeta implements OnInit {
     const r = await this.puerta.leer(this.slug, enlace.id);
     if (!r.ok) {
       if (r.fallo === 'no-vale') {
+        // Un recuerdo que ya no vale (cambiaron el enlace en el otro móvil) se olvida.
+        if (this.delRecuerdo) olvidar(this.slug);
         this.estado.set('no-vale');
       } else {
         this.fallo.set(r.fallo);
@@ -362,6 +378,7 @@ export class RespuestasVeta implements OnInit {
       privada = await abrirLlaves(r.valor.clavePrivadaEnvuelta, enlace.secreto);
     } catch {
       // El id vale pero el secreto no: un enlace copiado a medias.
+      if (this.delRecuerdo) olvidar(this.slug);
       this.estado.set('no-vale');
       return;
     }
@@ -383,6 +400,8 @@ export class RespuestasVeta implements OnInit {
       });
     }
 
+    // Vale: este móvil se lo queda para la próxima vez.
+    recordar(this.slug, enlaceATexto(enlace));
     this.datos.set(r.valor);
     this.abiertas.set(abiertas);
     this.ilegibles.set(ilegibles);
@@ -427,6 +446,7 @@ export class RespuestasVeta implements OnInit {
       this.datos.set({ ...datos, clavePrivadaEnvuelta: llaves.clavePrivadaEnvuelta });
       const { protocol, host, pathname } = this.ubicacion;
       const texto = enlaceATexto(enlace);
+      recordar(this.slug, texto);
       // El viejo ya no vale: la barra pasa a tener el nuevo, para el favorito.
       this.documento.defaultView?.history.replaceState(null, '', `${pathname}#${texto}`);
       this.nuevo.set(`${protocol}//${host}/respuestas#${texto}`);

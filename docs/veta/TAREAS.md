@@ -103,6 +103,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Página `/respuestas` (novios): abrir, ver por pregunta y una a una, Excel,
       cambiar el enlace.
 - [x] Aviso «Confirmaciones sin activar» y chip en el listado.
+- [x] El móvil de los novios recuerda su enlace (V-15): «Ver las confirmaciones» al pie
+      de la web solo en sus móviles, y volver a escanear el QR les lleva a las respuestas.
 - [x] Prueba de punta a punta con un servidor en memoria (`features/web/flujo.spec.ts`):
       activar, contestar, comprobar que lo guardado no se lee, leer, cambiar el enlace
       y que el viejo deje de valer.
