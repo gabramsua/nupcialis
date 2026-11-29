@@ -38,6 +38,7 @@ import {
 } from '../../../dominio/publicacion';
 import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
+import { ActivacionQr } from './activacion-qr';
 import { varianteVeta } from './variante-veta';
 
 /** Las secciones del detalle, en el orden del encargo (REQUISITOS de Veta §5). */
@@ -98,6 +99,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     PanelAutobuses,
     PanelCronologia,
     PanelFaqs,
+    ActivacionQr,
   ],
   providers: [
     {
@@ -159,6 +161,11 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
             @if (bloqueo(accion); as motivo) {
               <np-alert status="attention" [heading]="t('bloqueo.' + motivo + '.titulo')">
                 <p>{{ t('bloqueo.' + motivo + '.texto') }}</p>
+                @if (seccion() !== 'formulario') {
+                  <a [routerLink]="[]" [queryParams]="{ seccion: 'formulario' }">
+                    {{ t('bloqueo.' + motivo + '.ir') }}
+                  </a>
+                }
               </np-alert>
             }
           }
@@ -192,6 +199,12 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <np-alert status="info" [heading]="t('paletasPronto')" />
             }
             @case ('formulario') {
+              <veta-activacion-qr
+                [weddingId]="boda.boda()?.weddingId ?? ''"
+                [slug]="boda.boda()?.slug ?? ''"
+                [activada]="paraPublicar().respuestasActivadas"
+                (reiniciada)="bodas.cargar()"
+              />
               <np-preguntas-rsvp />
             }
             @case ('comoLlegar') {
@@ -281,7 +294,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
 })
 export class BodaAbierta {
   protected readonly boda = inject(BodaStore);
-  private readonly bodas = inject(BodasStore);
+  protected readonly bodas = inject(BodasStore);
   private readonly ruta = inject(ActivatedRoute);
 
   protected readonly secciones = SECCIONES_DETALLE;
@@ -307,7 +320,7 @@ export class BodaAbierta {
   protected readonly acciones = computed(() => accionesDeEstado(this.status()));
 
   /** Lo que la regla de publicación necesita saber de esta boda. */
-  private readonly paraPublicar = computed(() => {
+  protected readonly paraPublicar = computed(() => {
     const b = this.boda.boda();
     const id = b?.weddingId ?? '';
     return {

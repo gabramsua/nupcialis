@@ -18,6 +18,7 @@ import {
 } from '@nupcialis/core/personas/personas-gateway';
 
 import { PUERTA_BODAS, crearPuertaBodasEnMemoria } from '../../../core/bodas/bodas-gateway';
+import { PUERTA_ACTIVACION } from '../../../core/confirmaciones/activacion-gateway';
 import { BodasStore } from '../bodas/bodas.store';
 import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
 import { varianteVeta } from './variante-veta';
@@ -94,6 +95,10 @@ async function abrir(seccion: SeccionDetalle) {
         useValue: { subir: async () => ({ path: '', url: '' }), borrar: async () => undefined },
       },
       PersonasStore,
+      {
+        provide: PUERTA_ACTIVACION,
+        useValue: { crear: async () => ({ ok: false, fallo: 'error' }) },
+      },
     ],
   });
   // Los stores de los dobles en lugar de los del componente (que hablan con

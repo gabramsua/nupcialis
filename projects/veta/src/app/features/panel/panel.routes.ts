@@ -18,6 +18,8 @@ import { PUERTA_RESPUESTAS } from '@nupcialis/core/rsvp/respuestas-gateway';
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
 import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
+import { PUERTA_ACTIVACION } from '../../core/confirmaciones/activacion-gateway';
+import { crearPuertaActivacionFirebase } from '../../core/firebase/activacion.firebase';
 import { PUERTA_AJUSTES } from '../../core/ajustes/ajustes-gateway';
 import { PUERTA_BODAS } from '../../core/bodas/bodas-gateway';
 import { crearPuertaAccesoFirebase } from '../../core/firebase/acceso.firebase';
@@ -105,6 +107,7 @@ export const panelRoutes: Routes = [
               providePreguntas(),
               provideRegalosDelPanel(),
               { provide: PUERTA_RESPUESTAS, useValue: RESPUESTAS_CERRADAS },
+              { provide: PUERTA_ACTIVACION, useFactory: crearPuertaActivacionFirebase },
             ],
             loadComponent: () => import('./boda/detalle-boda').then((m) => m.DetalleBoda),
           },

@@ -211,7 +211,8 @@
     "bloqueo": {
       "confirmaciones-sin-activar": {
         "titulo": "Faltan las confirmaciones por activar",
-        "texto": "La web pide confirmación de asistencia y los novios aún no la han activado con su QR. Hasta entonces el formulario no admite respuestas, así que no se puede publicar. Si esta boda no quiere formulario, oculta la sección «Confirmación» en «La web»."
+        "texto": "La web pide confirmación de asistencia y los novios aún no la han activado con su QR. Hasta entonces el formulario no admite respuestas, así que no se puede publicar. Si esta boda no quiere formulario, oculta la sección «Confirmación» en «La web».",
+        "ir": "Ir al QR de activación"
       }
     },
     "secciones": "Partes de la boda",
@@ -229,5 +230,29 @@
     },
     "paletasPronto": "Tus paletas llegan aquí en la fase de imágenes, paletas y fuentes (V2).",
     "acuarelasPronto": "Las acuarelas de la boda llegan en la fase de imágenes (V2), cuando decidamos cómo se centralizan las subidas."
+  },
+  "qr": {
+    "titulo": "Activación de las confirmaciones",
+    "explicacion": "Solo los novios podrán leer las respuestas de sus invitados. Para eso tienen que activarlas escaneando este QR con su móvil. Hasta entonces no se puede publicar la web.",
+    "generar": "Generar QR de activación",
+    "alt": "Código QR para que los novios activen sus confirmaciones",
+    "caduca": "Vale una sola vez, hasta el {{ fecha }}.",
+    "descargar": "Descargar QR",
+    "copiar": "Copiar enlace",
+    "copiado": "Enlace copiado",
+    "nota": "Si cierras esta pantalla sin descargarlo, genera otro: este deja de valer.",
+    "activada": "Confirmaciones activadas",
+    "activadaTexto": "Los novios ya tienen su enlace privado. Ni tú ni nadie más puede leer las respuestas.",
+    "reiniciar": "Los novios han perdido su enlace",
+    "reiniciarTitulo": "Se perderán todas las respuestas recibidas",
+    "reiniciarTexto": "Sin el enlace de los novios nadie puede abrir las respuestas que ya hay, ni nosotros. Si reinicias, se borran y los novios tendrán que activar de nuevo con un QR nuevo.",
+    "reiniciarConfirmar": "Reiniciar y generar un QR nuevo",
+    "cancelar": "Cancelar",
+    "fallo": {
+      "ya-activada": "Esta boda ya está activada.",
+      "sin-permiso": "No tienes permiso para generar el QR.",
+      "red": "No hay conexión. Prueba otra vez en un momento.",
+      "error": "No se ha podido generar el QR. Prueba otra vez."
+    }
   }
 }
