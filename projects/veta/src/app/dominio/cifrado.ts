@@ -24,16 +24,15 @@
  * novios, el formulario del invitado y la página de respuestas.
  */
 
+import { MAX_BYTES_SOBRE, VERSION_SOBRE, leerSobre as leerFormaSobre } from './forma-cifrado';
+
+export { MAX_BYTES_SOBRE, VERSION_SOBRE };
+
 /** Bytes sobre un `ArrayBuffer` normal, que es lo que acepta Web Crypto. */
 type Bytes = Uint8Array<ArrayBuffer>;
 
-export const VERSION_SOBRE = 1;
-
 /** Bytes de azar de cada mitad del enlace. 32 bytes = 43 caracteres base64url. */
 export const BYTES_DEL_ENLACE = 32;
-
-/** Un sobre más grande que esto no es una respuesta a un formulario de boda. */
-export const MAX_BYTES_SOBRE = 32 * 1024;
 
 const CURVA: EcKeyGenParams = { name: 'ECDH', namedCurve: 'P-256' };
 const INFO_ENVOLTORIO = texto('veta/envoltorio/v1');
@@ -172,30 +171,11 @@ export async function abrirSobre(clavePrivada: CryptoKey, sobre: Sobre): Promise
 }
 
 /**
- * La forma de un sobre, comprobada sin abrirlo.
- *
- * La usa el servidor antes de guardar —es lo único que puede comprobar de una
- * respuesta— y la página de los novios antes de intentar abrirlo.
+ * La forma de un sobre, comprobada sin abrirlo. Vive en `forma-cifrado.ts`
+ * para que la use también el servidor.
  */
 export function leerSobre(valor: unknown): Sobre | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const v = valor as Record<string, unknown>;
-  const epk = v['epk'] as Record<string, unknown> | undefined;
-
-  if (v['version'] !== VERSION_SOBRE) return null;
-  if (typeof v['iv'] !== 'string' || !BASE64URL.test(v['iv']) || v['iv'].length !== 16) return null;
-  if (typeof v['ct'] !== 'string' || !BASE64URL.test(v['ct'])) return null;
-  if (v['ct'].length > Math.ceil((MAX_BYTES_SOBRE * 4) / 3)) return null;
-  if (!epk || epk['kty'] !== 'EC' || epk['crv'] !== 'P-256') return null;
-  if (typeof epk['x'] !== 'string' || typeof epk['y'] !== 'string') return null;
-  if ('d' in epk) return null;
-
-  return {
-    version: VERSION_SOBRE,
-    epk: { kty: 'EC', crv: 'P-256', x: epk['x'], y: epk['y'] },
-    iv: v['iv'],
-    ct: v['ct'],
-  };
+  return leerFormaSobre(valor);
 }
 
 // ── El enlace ────────────────────────────────────────────────────────────────
