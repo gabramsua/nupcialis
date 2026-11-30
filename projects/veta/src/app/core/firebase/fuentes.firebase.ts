@@ -22,6 +22,8 @@ import { usosEnBodas } from './usos.firestore';
 export function crearPuertaFuentesFirebase(): PuertaFuentes {
   const db = inject(FIRESTORE);
   const storage = inject(FIREBASE_STORAGE);
+  // Ver galeria.firebase.ts: sin esto un fallo tarda 10 minutos en aparecer.
+  storage.maxUploadRetryTime = 60_000;
   const coleccion = collection(db, 'fuentes');
 
   async function intentar<T>(trabajo: () => Promise<T>): Promise<ResultadoFuentes<T>> {

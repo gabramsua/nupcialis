@@ -459,7 +459,8 @@
       "vacio": "El fichero está vacío.",
       "sin-permiso": "No tienes permiso para esto.",
       "red": "Sin conexión. Prueba otra vez.",
-      "error": "No se ha podido subir. Prueba otra vez."
+      "error": "No se ha podido subir. Prueba otra vez.",
+      "app-check": "Firebase no reconoce este navegador. En local, registra el token de depuración de App Check (ver la consola)."
     },
     "sinImagen": "Sin imagen",
     "noEsta": "La imagen ya no está en la galería",
@@ -467,7 +468,8 @@
     "cambiar": "Cambiar",
     "quitar": "Quitar",
     "elegirTitulo": "Elegir: {{ que }}",
-    "subirAqui": "Subir a la carpeta de esta boda"
+    "subirAqui": "Subir a la carpeta de esta boda",
+    "terminando": "Terminando…"
   },
   "publico": {
     "programa": "Programa de la boda",

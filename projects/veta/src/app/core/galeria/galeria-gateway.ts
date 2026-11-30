@@ -16,7 +16,8 @@ import {
  * después de subir, y la pantalla tiene que ver cómo cada imagen pasa de
  * «procesando» a lista sin recargar.
  */
-export type FalloGaleria = 'sin-permiso' | 'red' | 'error';
+/** `app-check`: Firebase no se fía de este navegador (en local, falta el token de depuración). */
+export type FalloGaleria = 'sin-permiso' | 'app-check' | 'red' | 'error';
 
 export type Resultado<T = null> =
   { readonly ok: true; readonly valor: T } | { readonly ok: false; readonly fallo: FalloGaleria };

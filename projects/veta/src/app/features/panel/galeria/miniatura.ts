@@ -41,6 +41,8 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
     :host {
       display: grid;
       place-items: center;
+      inline-size: 100%;
+      min-inline-size: 0;
       aspect-ratio: 4 / 3;
       overflow: hidden;
       border-radius: var(--np-radius-md);
@@ -55,8 +57,12 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
     }
     .vm__estado {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: var(--np-space-1);
+      max-inline-size: calc(100% - 2 * var(--np-space-2));
+      text-align: center;
       padding: var(--np-space-1) var(--np-space-2);
       border-radius: var(--np-radius-md);
       background: var(--np-surface-surface);

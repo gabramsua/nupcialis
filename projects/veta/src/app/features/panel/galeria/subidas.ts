@@ -21,6 +21,9 @@ import { GaleriaStore } from '../../../core/galeria/galeria.store';
             <button type="button" (click)="store.descartarSubida(s.clave)">
               <np-icon name="x" [label]="t('descartar')" />
             </button>
+          } @else if (s.progreso >= 1) {
+            <!-- Subida entera; falta que Storage la dé por buena. -->
+            <span class="vs__terminando">{{ t('terminando') }}</span>
           } @else {
             <progress max="1" [value]="s.progreso">{{ s.progreso * 100 }}%</progress>
           }
@@ -50,7 +53,14 @@ import { GaleriaStore } from '../../../core/galeria/galeria.store';
       color: var(--np-declined-fg);
     }
     .vs__nombre {
+      min-inline-size: 0;
+      overflow: hidden;
       font-weight: var(--np-weight-medium);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vs__terminando {
+      color: var(--np-surface-text-muted);
     }
     progress {
       flex: 1;

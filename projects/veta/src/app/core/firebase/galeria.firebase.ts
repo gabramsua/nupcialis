@@ -29,6 +29,10 @@ import {
 export function crearPuertaGaleriaFirebase(): PuertaGaleria {
   const db = inject(FIRESTORE);
   const storage = inject(FIREBASE_STORAGE);
+  // Por defecto el SDK reintenta una subida fallida durante 10 minutos sin
+  // decir nada: la barra se queda llena y parece colgada. Con un minuto, un
+  // fallo de verdad (permisos, App Check, red) aparece pronto y con su motivo.
+  storage.maxUploadRetryTime = 60_000;
   const carpetas = collection(db, 'carpetas');
   const galeria = collection(db, 'galeria');
 
@@ -120,7 +124,11 @@ export function crearPuertaGaleriaFirebase(): PuertaGaleria {
             tarea.on(
               'state_changed',
               (s) => alProgreso(s.totalBytes ? s.bytesTransferred / s.totalBytes : 0),
-              mal,
+              (error) => {
+                // El código exacto, para poder diagnosticarlo desde la consola.
+                console.error('[veta] subida a la galería', error);
+                mal(error);
+              },
               () => listo(),
             );
           });
@@ -184,6 +192,8 @@ function aImagen(id: string, d: DocumentData): Imagen | null {
 
 function traducir(error: unknown): FalloGaleria {
   const codigo = (error as { code?: string } | null)?.code ?? '';
+  if (/app-check|appcheck/i.test(codigo)) return 'app-check';
+  if (/retry-limit-exceeded/.test(codigo)) return 'red';
   if (/permission-denied|unauthenticated|unauthorized/.test(codigo)) return 'sin-permiso';
   if (/unavailable|deadline-exceeded|retry-limit|network/.test(codigo)) return 'red';
   return 'error';

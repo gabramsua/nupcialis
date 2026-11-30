@@ -122,7 +122,8 @@ import { Subidas } from './subidas';
       grid-area: et;
       font-weight: var(--np-weight-medium);
     }
-    veta-miniatura,
+    /* Solo la del hueco: las del selector van en su propia rejilla. */
+    .vc > veta-miniatura,
     .vc__vacio {
       grid-area: img;
     }
@@ -185,6 +186,7 @@ import { Subidas } from './subidas';
     }
     .vc__opcion {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--np-space-1);
       inline-size: 100%;
       padding: var(--np-space-1);
@@ -203,6 +205,9 @@ import { Subidas } from './subidas';
     .vc__opcion:disabled {
       cursor: default;
       opacity: 0.7;
+    }
+    .vc__opcion veta-miniatura {
+      inline-size: 100%;
     }
     .vc__opcion span {
       overflow: hidden;
