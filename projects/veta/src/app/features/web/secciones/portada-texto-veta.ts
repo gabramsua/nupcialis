@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { DatosWebVeta } from './datos-web-veta';
+import { DatosWeb } from './datos-web';
 
 /**
  * El texto de la portada (REQUISITOS de Veta §5.1), debajo de la cuenta atrás,
@@ -27,5 +27,5 @@ import { DatosWebVeta } from './datos-web-veta';
   `,
 })
 export class PortadaTextoVeta {
-  protected readonly datos = inject(DatosWebVeta);
+  protected readonly datos = inject(DatosWeb);
 }

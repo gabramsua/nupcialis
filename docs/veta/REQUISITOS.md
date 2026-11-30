@@ -196,18 +196,29 @@ enlaces viejos dejan de funcionar y el panel lo avisa antes.
 Es **el panel del plan básico de Nupcialis**, con sus pantallas y su estética,
 abierto sobre la boda elegida. Lo que entra:
 
-| Pantalla de Nupcialis        | En Veta                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| Datos de la boda             | Sí, **sin** «Cómo entran los invitados» ni «Acompañantes». Con la foto de portada    |
-| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                 |
-| Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada          |
-| Formulario de confirmaciones | Sí, sobre las preguntas copiadas al crear la boda (§6.1). Sin preguntas por invitado |
-| Cómo llegar (mapa)           | Sí, y además las plantillas de imágenes de Veta (§5.4)                               |
-| Regalos                      | Sí, con su visibilidad                                                               |
-| Autobuses                    | Sí, íntegro                                                                          |
-| Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                        |
-| Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                       |
-| Acuarelas de la boda         | **Nuevo**: las imágenes de esta boda, subidas o traídas de la galería (§6.5)         |
+Las pestañas de la boda, en este orden: **Datos, Diseño, Web, Portada, Acuarelas,
+Programa, Cómo llegar, Autobuses, Formulario, Regalos y Preguntas frecuentes**.
+
+| Pantalla de Nupcialis        | En Veta                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| Datos de la boda             | Sí, **sin** «Cómo entran los invitados», «Acompañantes» ni «Lugares» (tienen pestaña) |
+| Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada           |
+| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                  |
+| Portada                      | **Nuevo**: la acuarela o foto de portada y su texto                                   |
+| Acuarelas de la boda         | **Nuevo**: galería pequeña con las imágenes de esta boda (§6.5)                       |
+| Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                         |
+| Cómo llegar (mapa)           | Sí, y además las plantillas de imágenes de Veta (§5.4)                                |
+| Autobuses                    | Sí, íntegro                                                                           |
+| Formulario de confirmaciones | Sí, sobre las preguntas copiadas al crear la boda (§6.1). Sin preguntas por invitado  |
+| Regalos                      | Solo la cuenta y su visibilidad. **Sin lista de regalos**                             |
+| Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                        |
+
+**Vista previa**: desde la cabecera de la boda, Carmen ve la web tal como va
+(móvil u ordenador), con lo guardado hasta ese momento. Es solo para mirar: no se
+puede pulsar nada dentro.
+
+Los avisos de lo que bloquea la boda (p. ej. «faltan las confirmaciones por activar»)
+salen plegados: se abren al pulsar.
 
 Todo lo demás de Nupcialis (invitados, mesas, quiz, galería de invitados, playlist,
 libro, presupuesto…) **no existe** en Veta. Si un día se reutiliza algo más, llega

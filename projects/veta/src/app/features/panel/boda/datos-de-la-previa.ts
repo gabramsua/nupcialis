@@ -1,0 +1,83 @@
+import { computed, inject, signal, type Signal } from '@angular/core';
+
+import { BodaStore } from '@nupcialis/features/panel/boda.store';
+import { seccionesDeLaBoda, usarDatosPrevia } from '@nupcialis/features/panel/web/datos-previa';
+import type { DatosPortada } from '@nupcialis/features/public-site/plantillas/portada';
+
+import { PUERTA_WEB_BODA } from '../../../core/bodas/web-boda-gateway';
+import { GaleriaStore } from '../../../core/galeria/galeria.store';
+import { fuentePublica, type FuentesDeBoda } from '../../../dominio/fuentes';
+import { proyectarTextos } from '../../../dominio/textos-boda';
+import { proyectarWebVeta, type ImagenParaProyectar } from '../../../dominio/web-veta';
+import { DatosWeb } from '../../web/secciones/datos-web';
+import { FuentesStore } from '../fuentes/fuentes.store';
+import { TextosBodaStore } from './textos-boda.store';
+import { WebBodaStore } from './web-boda.store';
+
+/**
+ * Los datos de la vista previa: **lo que Carmen tiene en pantalla**, no lo
+ * publicado. Hace en el navegador lo mismo que la proyección del servidor
+ * (`proyectarWebVeta`, `proyectarTextos`, `fuentePublica`) con los stores de
+ * la boda abierta, así que cada cambio se ve al momento.
+ *
+ * El HTML de los textos no se sanea aquí: lo sanea Angular al pintarlo, y es
+ * Carmen viendo lo que ella misma acaba de escribir.
+ */
+export class DatosDeLaPrevia extends DatosWeb {
+  private readonly web = inject(WebBodaStore);
+  private readonly galeria = inject(GaleriaStore);
+  private readonly textosBoda = inject(TextosBodaStore);
+  private readonly fuentesStore = inject(FuentesStore);
+  private readonly puerta = inject(PUERTA_WEB_BODA);
+  private readonly boda = inject(BodaStore);
+
+  /** Lo que pinta la plantilla de Nupcialis: igual que su propia vista previa. */
+  readonly portada: Signal<DatosPortada> = usarDatosPrevia(() => seccionesDeLaBoda(this.boda));
+
+  private readonly elegidas = signal<FuentesDeBoda>({ titulos: null, texto: null });
+
+  readonly cargado = signal(true);
+
+  private readonly publica = computed(() => {
+    const imagenes = new Map<string, ImagenParaProyectar>(
+      this.galeria.imagenes().map((i) => [i.id, i]),
+    );
+    return proyectarWebVeta(this.web.web(), imagenes, (html) => html);
+  });
+
+  readonly programa = computed(() => this.publica().programa);
+  readonly comoLlegar = computed(() => this.publica().comoLlegar);
+
+  private fuente(id: string | null) {
+    return fuentePublica(this.fuentesStore.fuente(id));
+  }
+
+  readonly fuentes = computed(() => ({
+    titulos: this.fuente(this.elegidas().titulos),
+    texto: this.fuente(this.elegidas().texto),
+  }));
+
+  readonly textos = computed(() =>
+    proyectarTextos(
+      this.textosBoda.textos(),
+      (html) => html,
+      (id) => this.fuente(id),
+    ),
+  );
+
+  readonly ubicaciones = computed(() => this.portada().ubicaciones);
+  readonly seccionBuses = computed(
+    () => this.portada().secciones.find((s) => s.type === 'buses' && s.enabled)?.id ?? null,
+  );
+
+  constructor() {
+    super();
+    // Las fuentes elegidas viven en «Diseño»; aquí se leen al abrir.
+    const id = this.boda.boda()?.weddingId;
+    if (id) {
+      void this.puerta.leerDiseno(id).then((d) => {
+        if (d) this.elegidas.set(d.fuentes);
+      });
+    }
+  }
+}

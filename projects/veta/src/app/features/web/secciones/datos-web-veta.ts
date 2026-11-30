@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 
 import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 
@@ -6,6 +6,7 @@ import { crearLectorWebVeta } from '../../../core/firebase/web-veta-publica.fire
 import type { FuentePublica } from '../../../dominio/fuentes';
 import type { TextosPublicos } from '../../../dominio/textos-boda';
 import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-veta';
+import { DatosWeb } from './datos-web';
 
 /**
  * `weddings/{id}/public/veta`: el programa en imagen y «Cómo llegar» de la
@@ -15,7 +16,7 @@ import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-ve
  * de Nupcialis (cronología y mapa): mejor eso que un hueco.
  */
 @Injectable()
-export class DatosWebVeta {
+export class DatosWebVeta extends DatosWeb {
   private readonly leer = crearLectorWebVeta();
 
   readonly cargado = signal(false);
@@ -27,6 +28,15 @@ export class DatosWebVeta {
     texto: null,
   });
   readonly textos = signal<TextosPublicos>({ portada: null, hacienda: null, iglesia: null });
+  readonly ubicaciones = computed(() => {
+    const t = this.tenant();
+    return t?.tipo === 'ok' ? t.sitio.ubicaciones : [];
+  });
+  readonly seccionBuses = computed(() => {
+    const t = this.tenant();
+    if (t?.tipo !== 'ok') return null;
+    return t.sitio.secciones.find((s) => s.type === 'buses' && s.enabled)?.id ?? null;
+  });
   private pedido = '';
 
   async cargar(tenant: ResultadoTenant): Promise<void> {

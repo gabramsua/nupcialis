@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { ComoLlegarVeta } from './como-llegar-veta';
-import { DatosWebVeta } from './datos-web-veta';
+import { DatosWeb } from './datos-web';
 import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
 import { Esperando, sustitutosVeta } from './sustitutos-veta';
@@ -27,12 +27,12 @@ class Sonda {
 function montar() {
   TestBed.configureTestingModule({
     providers: [
-      { provide: DatosWebVeta, useClass: DatosAMano },
+      { provide: DatosWeb, useClass: DatosAMano },
       { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
     ],
   });
   return {
-    datos: TestBed.inject(DatosWebVeta) as unknown as DatosAMano,
+    datos: TestBed.inject(DatosWeb) as unknown as DatosAMano,
     elegir: TestBed.createComponent(Sonda).componentInstance.elegir,
   };
 }

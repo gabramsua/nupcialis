@@ -5,7 +5,7 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { enlaceParaLlegar } from '@nupcialis/features/public-site/mapa/ubicaciones';
 
 import { huecosDe, type Hueco } from '../../../dominio/web-veta';
-import { DatosWebVeta } from './datos-web-veta';
+import { DatosWeb } from './datos-web';
 
 /** Los sitios con botón, en este orden: primero se va a la ceremonia. */
 const CON_BOTON = ['ceremonia', 'banquete'] as const;
@@ -259,7 +259,7 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
   `,
 })
 export class ComoLlegarVeta {
-  protected readonly datos = inject(DatosWebVeta);
+  protected readonly datos = inject(DatosWeb);
 
   /** El fondo primero, para que quede detrás en el orden del documento. */
   protected readonly huecos = computed<readonly Hueco[]>(() => {
@@ -270,10 +270,9 @@ export class ComoLlegarVeta {
   });
 
   protected readonly botones = computed(() => {
-    const t = this.datos.tenant();
-    if (t?.tipo !== 'ok') return [];
+    const ubicaciones = this.datos.ubicaciones();
     return CON_BOTON.flatMap((tipo) => {
-      const u = t.sitio.ubicaciones.find((x) => x.type === tipo);
+      const u = ubicaciones.find((x) => x.type === tipo);
       return u ? [{ id: u.id, tipo, nombre: u.name, enlace: enlaceParaLlegar(u) }] : [];
     });
   });
@@ -294,9 +293,5 @@ export class ComoLlegarVeta {
   });
 
   /** La sección de autobuses, si está a la vista: si no, el enlace no lleva a ningún sitio. */
-  protected readonly seccionBuses = computed(() => {
-    const t = this.datos.tenant();
-    if (t?.tipo !== 'ok') return null;
-    return t.sitio.secciones.find((s) => s.type === 'buses' && s.enabled)?.id ?? null;
-  });
+  protected readonly seccionBuses = computed(() => this.datos.seccionBuses());
 }

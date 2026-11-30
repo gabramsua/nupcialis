@@ -269,17 +269,18 @@
     "secciones": "Partes de la boda",
     "seccion": {
       "datos": "Datos de la boda",
-      "acuarelas": "Acuarelas",
-      "web": "La web",
       "diseno": "Diseño",
-      "formulario": "Formulario",
-      "comoLlegar": "Cómo llegar",
-      "regalos": "Regalos",
-      "autobuses": "Autobuses",
+      "web": "La web",
+      "portada": "Portada",
+      "acuarelas": "Acuarelas",
       "programa": "Programa",
+      "comoLlegar": "Cómo llegar",
+      "autobuses": "Autobuses",
+      "formulario": "Formulario",
+      "regalos": "Regalos",
       "preguntas": "Preguntas frecuentes"
     },
-    "paletasPronto": "Tus paletas llegan aquí en la fase de imágenes, paletas y fuentes (V2)."
+    "vistaPrevia": "Vista previa"
   },
   "qr": {
     "titulo": "Activación de las confirmaciones",
@@ -598,5 +599,22 @@
       "draft": "1 en borrador",
       "archived": "1 archivada"
     }
+  },
+  "previa": {
+    "titulo": "Vista previa",
+    "dispositivo": "Ver como",
+    "movil": "Móvil",
+    "ordenador": "Ordenador",
+    "nota": "Así va quedando, con lo que hay ahora en el panel. Aún no se ha publicado nada.",
+    "cerrar": "Cerrar"
+  },
+  "acuarelas": {
+    "titulo": "Acuarelas de esta boda",
+    "ayuda": "Las imágenes que has subido para esta boda. Las que ya salen en la web van marcadas.",
+    "subir": "Subir imágenes",
+    "irGaleria": "Ver toda la galería",
+    "vacia": "Aún no hay acuarelas de esta boda",
+    "vaciaTexto": "Súbelas aquí, con el botón o arrastrándolas, o desde la portada, el programa o «Cómo llegar».",
+    "enLaWeb": "En la web"
   }
 }

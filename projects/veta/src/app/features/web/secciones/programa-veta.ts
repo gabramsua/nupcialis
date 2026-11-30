@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import { DatosWebVeta } from './datos-web-veta';
+import { DatosWeb } from './datos-web';
 
 /**
  * El programa como imagen (REQUISITOS de Veta §5.3): la acuarela de Carmen, a
@@ -96,7 +96,7 @@ import { DatosWebVeta } from './datos-web-veta';
   `,
 })
 export class ProgramaVeta {
-  private readonly datos = inject(DatosWebVeta);
+  private readonly datos = inject(DatosWeb);
   protected readonly pendiente = computed(() => this.datos.programa()?.modo === 'pendiente');
   protected readonly imagen = computed(() => {
     const p = this.datos.programa();

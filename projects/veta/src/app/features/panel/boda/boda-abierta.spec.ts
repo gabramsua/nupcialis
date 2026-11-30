@@ -180,4 +180,48 @@ describe('el detalle de una boda de Veta', () => {
     // La boda de muestra de Nupcialis está publicada.
     expect(textos).toEqual(['Volver a borrador', 'Archivar']);
   });
+
+  it('las pestañas van en el orden que pidió Gabriel', async () => {
+    const { raiz } = await abrir('datos');
+    const pestanas = [...raiz.querySelectorAll('.veta-boda__seccion')].map((a) =>
+      a.textContent?.trim(),
+    );
+    expect(pestanas).toEqual([
+      'Datos de la boda',
+      'Diseño',
+      'La web',
+      'Portada',
+      'Acuarelas',
+      'Programa',
+      'Cómo llegar',
+      'Autobuses',
+      'Formulario',
+      'Regalos',
+      'Preguntas frecuentes',
+    ]);
+  });
+
+  it('en «Datos» no está «Lugares»', async () => {
+    const titulos = [...(await abrir('datos')).raiz.querySelectorAll('h3')].map((h) =>
+      h.textContent?.trim(),
+    );
+    expect(titulos).not.toContain('Lugares');
+  });
+
+  it('en «Regalos» está la cuenta pero no la lista', async () => {
+    const regalos = (await abrir('regalos')).raiz.textContent ?? '';
+    expect(regalos).not.toContain('Vuestra lista');
+  });
+
+  it('«Vista previa» abre la web de la boda encima del panel, y se cierra', async () => {
+    const { raiz } = await abrir('datos');
+    const boton = [...raiz.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Vista previa'),
+    )!;
+    boton.click();
+    for (let i = 0; i < 6; i++) await esperar();
+    const dialogo = document.querySelector('veta-vista-previa [role="dialog"]');
+    expect(dialogo).not.toBeNull();
+    expect(dialogo?.querySelector('[inert]')).not.toBeNull();
+  });
 });

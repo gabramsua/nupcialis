@@ -9,6 +9,7 @@ import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones
 import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
 import { recordado } from './compartidos/recuerdo';
+import { DatosWeb } from './secciones/datos-web';
 import { DatosWebVeta } from './secciones/datos-web-veta';
 import { FuentesWeb } from './secciones/fuentes-web';
 import { sustitutosVeta } from './secciones/sustitutos-veta';
@@ -30,6 +31,7 @@ import { UBICACION } from './compartidos/ubicacion';
   // Nupcialis: las plantillas los encuentran aquí, en el inyector de arriba.
   providers: [
     DatosWebVeta,
+    { provide: DatosWeb, useExisting: DatosWebVeta },
     FuentesWeb,
     { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
   ],

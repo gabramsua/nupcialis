@@ -165,3 +165,16 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       nuevo de Nupcialis debajo de la cuenta atrás (vacío en Nupcialis).
 - [ ] El catálogo de lugares aún no tiene texto propio, así que al elegir uno no se
       copia nada como punto de partida (§4.4).
+
+## Iteración: vista previa y pestañas
+
+- [x] «Vista previa» en la cabecera de la boda: la plantilla con la paleta, las
+      fuentes, la portada, el programa y cómo llegar de Veta, en móvil u ordenador.
+      Usa `usarDatosPrevia` (sacado del editor de secciones de Nupcialis) y una
+      `DatosWeb` común a la web pública y a la previa.
+- [x] Pestañas reordenadas; la antigua «Acuarelas» pasa a «Portada» y la nueva
+      «Acuarelas» es la galería de la boda (subir y arrastrar).
+- [x] Avisos de bloqueo como acordeón cerrado.
+- [x] Sin «Lugares» en Datos ni lista de regalos (`VariantePanel.lugares` y
+      `listaDeRegalos`, que en Nupcialis siguen a `true`).
+- [ ] **Gabriel**: mirar la vista previa en el navegador con una boda de verdad.

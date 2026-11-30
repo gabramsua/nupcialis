@@ -37,7 +37,9 @@ import {
 import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
+import { AcuarelasBoda } from './acuarelas-boda';
 import { ComoLlegarBoda } from './como-llegar-boda';
+import { VistaPrevia } from './vista-previa';
 import { DisenoBoda } from './diseno-boda';
 import { PortadaBoda } from './portada-boda';
 import { ProgramaBoda } from './programa-boda';
@@ -48,23 +50,26 @@ import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { varianteVeta } from './variante-veta';
 
 /** Las secciones del detalle, en el orden del encargo (REQUISITOS de Veta §5). */
+/** En el orden de las pestañas (Gabriel, 2026-11-30). */
 export const SECCIONES_DETALLE = [
   'datos',
-  'acuarelas',
-  'web',
   'diseno',
-  'formulario',
-  'comoLlegar',
-  'regalos',
-  'autobuses',
+  'web',
+  'portada',
+  'acuarelas',
   'programa',
+  'comoLlegar',
+  'autobuses',
+  'formulario',
+  'regalos',
   'preguntas',
 ] as const;
 export type SeccionDetalle = (typeof SECCIONES_DETALLE)[number];
 
 const ICONOS: Record<SeccionDetalle, NpIconName> = {
   datos: 'heart',
-  acuarelas: 'images',
+  portada: 'images',
+  acuarelas: 'paint-brush',
   web: 'list-checks',
   diseno: 'palette',
   formulario: 'check-circle',
@@ -108,6 +113,8 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     ProgramaBoda,
     ComoLlegarBoda,
     DisenoBoda,
+    AcuarelasBoda,
+    VistaPrevia,
   ],
   providers: [
     {
@@ -154,8 +161,17 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <code>{{ boda.boda()?.slug }}</code>
             </p>
           </div>
-          <np-status-chip [status]="chipEstado()" [label]="t('estado.' + status())" />
+          <div class="veta-boda__derecha">
+            <np-status-chip [status]="chipEstado()" [label]="t('estado.' + status())" />
+            <button npButton variant="secondary" type="button" (click)="previa.set(true)">
+              <np-icon name="eye" />
+              {{ t('vistaPrevia') }}
+            </button>
+          </div>
         </header>
+        @if (previa()) {
+          <veta-vista-previa (cerrar)="previa.set(false)" />
+        }
 
         <div class="veta-boda__estado">
           @for (accion of acciones(); track accion) {
@@ -171,14 +187,22 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
           }
           @for (accion of acciones(); track accion) {
             @if (bloqueo(accion); as motivo) {
-              <np-alert status="attention" [heading]="t('bloqueo.' + motivo + '.titulo')">
+              <!--
+                Cerrado: Carmen ya sabe que falta mientras los novios no
+                activen. Que esté, pero sin ocupar la pantalla de cada boda.
+              -->
+              <details class="veta-boda__bloqueo">
+                <summary>
+                  <np-icon name="warning" weight="fill" />
+                  {{ t('bloqueo.' + motivo + '.titulo') }}
+                </summary>
                 <p>{{ t('bloqueo.' + motivo + '.texto') }}</p>
                 @if (seccion() !== 'formulario') {
                   <a [routerLink]="[]" [queryParams]="{ seccion: 'formulario' }">
                     {{ t('bloqueo.' + motivo + '.ir') }}
                   </a>
                 }
-              </np-alert>
+              </details>
             }
           }
         </div>
@@ -209,7 +233,6 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
             @case ('diseno') {
               <np-selector-plantilla />
               <veta-diseno-boda />
-              <np-alert status="info" [heading]="t('paletasPronto')" />
             }
             @case ('formulario') {
               <veta-activacion-qr
@@ -235,8 +258,11 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
             @case ('preguntas') {
               <np-panel-faqs />
             }
-            @case ('acuarelas') {
+            @case ('portada') {
               <veta-portada-boda />
+            }
+            @case ('acuarelas') {
+              <veta-acuarelas-boda />
             }
           }
         </div>
@@ -276,6 +302,34 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
       flex-wrap: wrap;
       gap: var(--np-space-2);
     }
+    .veta-boda__derecha {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--np-space-2);
+    }
+    .veta-boda__bloqueo {
+      flex-basis: 100%;
+      padding: var(--np-space-2) var(--np-space-3);
+      border: 1px solid var(--np-surface-border);
+      border-radius: var(--np-radius-md);
+      background: var(--np-surface-surface);
+      font-size: var(--np-text-sm);
+    }
+    .veta-boda__bloqueo summary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: var(--np-tap-target);
+      font-weight: var(--np-weight-medium);
+      cursor: pointer;
+    }
+    .veta-boda__bloqueo summary np-icon {
+      color: var(--np-pending-fg, var(--np-attention-fg, currentColor));
+    }
+    .veta-boda__bloqueo p {
+      margin: var(--np-space-1) 0 var(--np-space-2);
+    }
     .veta-boda__estado np-alert {
       flex-basis: 100%;
     }
@@ -311,6 +365,7 @@ export class BodaAbierta {
   private readonly ruta = inject(ActivatedRoute);
 
   protected readonly secciones = SECCIONES_DETALLE;
+  protected readonly previa = signal(false);
   protected readonly iconos = ICONOS;
   protected readonly cambiando = signal(false);
 
