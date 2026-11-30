@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, type Type } from '@angular/core';
 
+import type { OpcionesWeb } from '@nupcialis/features/public-site/secciones/opciones-web';
 import type { Sustitutos } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { ComoLlegarVeta } from './como-llegar-veta';
+import { ConfirmarEnLinea } from './confirmar-en-linea';
 import { DatosWeb } from './datos-web';
 import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
@@ -26,6 +28,8 @@ export class Esperando {}
 export function sustitutosVeta(): Sustitutos {
   const datos = inject(DatosWeb);
   return (tipo): Type<unknown> | null => {
+    // El formulario no depende de `public/veta`: sale ya, en la página.
+    if (tipo === 'rsvp') return ConfirmarEnLinea;
     if (!datos.cargado()) return tipo === 'portada' ? null : Esperando;
     if (tipo === 'portada') return datos.textos().portada ? PortadaTextoVeta : null;
     if (tipo === 'cronologia') {
@@ -35,3 +39,9 @@ export function sustitutosVeta(): Sustitutos {
     return datos.comoLlegar() ? ComoLlegarVeta : null;
   };
 }
+
+/**
+ * La web de Veta es **una sola página** (nada se abre en otra pantalla) y sus
+ * preguntas frecuentes van sin grupos: son pocas.
+ */
+export const OPCIONES_WEB_VETA: OpcionesWeb = { unaPagina: true, faqsAgrupadas: false };

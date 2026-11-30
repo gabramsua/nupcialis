@@ -20,11 +20,12 @@ import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { plantillaDe } from '@nupcialis/features/public-site/plantillas/catalogo';
 import { cargarPlantilla } from '@nupcialis/features/public-site/plantillas/cargador';
 import { Fuentes } from '@nupcialis/features/public-site/plantillas/fuentes';
+import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones-web';
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { DatosWeb } from '../../web/secciones/datos-web';
 import { FuentesWeb } from '../../web/secciones/fuentes-web';
-import { sustitutosVeta } from '../../web/secciones/sustitutos-veta';
+import { OPCIONES_WEB_VETA, sustitutosVeta } from '../../web/secciones/sustitutos-veta';
 import { DatosDeLaPrevia } from './datos-de-la-previa';
 
 type Dispositivo = 'movil' | 'ordenador';
@@ -47,6 +48,7 @@ type Dispositivo = 'movil' | 'ordenador';
     { provide: DatosWeb, useFactory: () => new DatosDeLaPrevia() },
     FuentesWeb,
     { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
+    { provide: OPCIONES_WEB, useValue: OPCIONES_WEB_VETA },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cerrar.emit()' },

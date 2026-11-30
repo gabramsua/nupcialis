@@ -82,7 +82,7 @@ function esperar(): Promise<void> {
   return new Promise((listo) => setTimeout(listo, 0));
 }
 
-async function abrir(seccion: SeccionDetalle) {
+async function abrir(seccion: SeccionDetalle, extra = '') {
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
@@ -135,7 +135,7 @@ async function abrir(seccion: SeccionDetalle) {
   const original = console.error;
   console.error = (...args: unknown[]) => errores.push(args);
   try {
-    await router.navigateByUrl(`/webs/bodas/muestra?seccion=${seccion}`);
+    await router.navigateByUrl(`/webs/bodas/muestra?seccion=${seccion}${extra}`);
     const fixture = TestBed.createComponent(BodaAbierta);
     for (let i = 0; i < 4; i++) {
       await esperar();
@@ -223,5 +223,11 @@ describe('el detalle de una boda de Veta', () => {
     const dialogo = document.querySelector('veta-vista-previa [role="dialog"]');
     expect(dialogo).not.toBeNull();
     expect(dialogo?.querySelector('[inert]')).not.toBeNull();
+  });
+
+  it('con `?previa` (desde el listado) abre ya la vista previa', async () => {
+    await abrir('datos', '&previa=1');
+    for (let i = 0; i < 6; i++) await esperar();
+    expect(document.querySelector('veta-vista-previa [role="dialog"]')).not.toBeNull();
   });
 });

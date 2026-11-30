@@ -7,21 +7,18 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { validarRespuestas, type Pregunta as PreguntaDominio } from '@funciones/dominio/formulario';
 import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import type { FalloPregunta, Pregunta, Respuestas } from '@nupcialis/core/rsvp/rsvp-gateway';
 import { visibles } from '@nupcialis/core/rsvp/visibilidad';
-import { NpEmptyState } from '@nupcialis/design-system/components/empty-state/empty-state';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import {
   NpCamposFormulario,
   aplicarCambio,
   type CambioDeRespuesta,
 } from '@nupcialis/features/public-site/rsvp/campos-formulario';
-import { usarTemaDeLaBoda } from '@nupcialis/features/public-site/tema';
 
 import {
   PUERTA_CONFIRMACION_PUBLICA,
@@ -35,7 +32,9 @@ import { HOJA } from '../compartidos/hoja';
 type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
 
 /**
- * El formulario de confirmación de una boda de Veta (REQUISITOS de Veta §7.1).
+ * El formulario de confirmación de una boda de Veta (REQUISITOS de Veta §7.1),
+ * **dentro de la web**, en su sección: la web es una sola página y no se sale
+ * de ella para contestar.
  *
  * Abierto: sin nombre ni código, cualquiera con la web puede contestar, y cada
  * envío es una respuesta nueva (no se puede cambiar después; no hay a quién
@@ -48,109 +47,64 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
  */
 @Component({
   selector: 'veta-confirmar',
-  imports: [RouterLink, TranslocoDirective, NpIcon, NpEmptyState, NpCamposFormulario],
+  imports: [TranslocoDirective, NpIcon, NpCamposFormulario],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[style]': 'colores()' },
   template: `
     <ng-container *transloco="let t">
-      @switch (tenant()?.tipo) {
-        @case ('ok') {
-          <main class="vh">
-            <a class="vf__volver" routerLink="/">
-              <np-icon name="arrow-left" />
-              {{ t('veta.confirmar.volver') }}
-            </a>
-            <p class="vh__antetitulo">{{ nombres() }}</p>
-            <h1>{{ t('publico.confirmar.titulo') }}</h1>
-
-            @switch (estado()) {
-              @case ('cargando') {
-                <p class="vh__ayuda">{{ t('publico.confirmar.cargando') }}</p>
-              }
-              @case ('cerrado') {
-                <div class="vh__aviso" role="status">
-                  <np-icon name="clock-countdown" weight="fill" />
-                  <p>{{ t('veta.confirmar.cerrado') }}</p>
-                </div>
-              }
-              @case ('error') {
+      @if (tenant()?.tipo === 'ok') {
+        @switch (estado()) {
+          @case ('cargando') {
+            <p class="vh__ayuda">{{ t('publico.confirmar.cargando') }}</p>
+          }
+          @case ('cerrado') {
+            <div class="vh__aviso" role="status">
+              <np-icon name="clock-countdown" weight="fill" />
+              <p>{{ t('veta.confirmar.cerrado') }}</p>
+            </div>
+          }
+          @case ('error') {
+            <div class="vh__aviso vh__aviso--mal" role="alert">
+              <np-icon name="warning" weight="fill" />
+              <p>{{ textoDelFallo(t) }}</p>
+            </div>
+            <button type="button" class="vh__boton" (click)="cargar()">
+              {{ t('publico.confirmar.reintentar') }}
+            </button>
+          }
+          @case ('enviado') {
+            <div class="vh__aviso vh__aviso--si" role="status">
+              <np-icon name="check-circle" weight="fill" />
+              <p>{{ t('veta.confirmar.enviado') }}</p>
+            </div>
+            <p class="vh__ayuda">{{ t('veta.confirmar.otraVez') }}</p>
+            <button type="button" class="vh__boton vh__boton--suave" (click)="otra()">
+              {{ t('veta.confirmar.otra') }}
+            </button>
+          }
+          @case ('listo') {
+            <p class="vf__privado">
+              <np-icon name="lock-simple" />
+              {{ t('veta.confirmar.privado') }}
+            </p>
+            <!-- submit y no ngSubmit: aquí no hay módulo de formularios (ver Confirmar). -->
+            <form (submit)="enviar($event)" novalidate>
+              <np-campos-formulario
+                [preguntas]="aLaVista()"
+                [respuestas]="respuestas()"
+                [fallos]="fallos()"
+                (poner)="aplicar($event)"
+              />
+              @if (fallo(); as f) {
                 <div class="vh__aviso vh__aviso--mal" role="alert">
                   <np-icon name="warning" weight="fill" />
                   <p>{{ textoDelFallo(t) }}</p>
                 </div>
-                <button type="button" class="vh__boton" (click)="cargar()">
-                  {{ t('publico.confirmar.reintentar') }}
-                </button>
               }
-              @case ('enviado') {
-                <div class="vh__aviso vh__aviso--si" role="status">
-                  <np-icon name="check-circle" weight="fill" />
-                  <p>{{ t('veta.confirmar.enviado') }}</p>
-                </div>
-                <p class="vh__ayuda">{{ t('veta.confirmar.otraVez') }}</p>
-                <div class="vh__acciones">
-                  <button type="button" class="vh__boton vh__boton--suave" (click)="otra()">
-                    {{ t('veta.confirmar.otra') }}
-                  </button>
-                  <a class="vh__boton" routerLink="/">{{ t('veta.confirmar.volver') }}</a>
-                </div>
-              }
-              @case ('listo') {
-                <p class="vf__privado">
-                  <np-icon name="lock-simple" />
-                  {{ t('veta.confirmar.privado') }}
-                </p>
-                <!-- submit y no ngSubmit: aquí no hay módulo de formularios (ver Confirmar). -->
-                <form (submit)="enviar($event)" novalidate>
-                  <np-campos-formulario
-                    [preguntas]="aLaVista()"
-                    [respuestas]="respuestas()"
-                    [fallos]="fallos()"
-                    (poner)="aplicar($event)"
-                  />
-                  @if (fallo(); as f) {
-                    <div class="vh__aviso vh__aviso--mal" role="alert">
-                      <np-icon name="warning" weight="fill" />
-                      <p>{{ textoDelFallo(t) }}</p>
-                    </div>
-                  }
-                  <button type="submit" class="vh__boton" [disabled]="enviando()">
-                    {{
-                      enviando() ? t('publico.confirmar.enviando') : t('publico.confirmar.enviar')
-                    }}
-                  </button>
-                </form>
-              }
-            }
-          </main>
-        }
-        @case ('no-publicada') {
-          <np-empty-state
-            icon="eye-slash"
-            [title]="t('publico.noPublicada.titulo')"
-            [description]="t('publico.noPublicada.descripcion')"
-          />
-        }
-        @case ('archivada') {
-          <np-empty-state
-            icon="clock-countdown"
-            [title]="t('publico.archivada.titulo')"
-            [description]="t('publico.archivada.descripcion')"
-          />
-        }
-        @case ('error') {
-          <np-empty-state
-            icon="warning"
-            [title]="t('publico.error.titulo')"
-            [description]="t('publico.error.descripcion')"
-          />
-        }
-        @default {
-          <np-empty-state
-            icon="magnifying-glass"
-            [title]="t('publico.noEncontrada.titulo')"
-            [description]="t('publico.noEncontrada.descripcion')"
-          />
+              <button type="submit" class="vh__boton" [disabled]="enviando()">
+                {{ enviando() ? t('publico.confirmar.enviando') : t('publico.confirmar.enviar') }}
+              </button>
+            </form>
+          }
         }
       }
     </ng-container>
@@ -158,19 +112,16 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
   styles: [
     HOJA,
     `
+      /* Una sección más de la página: ni pantalla entera ni fondo propio. */
+      :host {
+        min-block-size: 0;
+        background: none;
+        color: inherit;
+      }
       form {
         display: flex;
         flex-direction: column;
         gap: var(--np-space-5);
-      }
-      .vf__volver {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--np-space-1);
-        min-block-size: var(--np-tap-target);
-        margin-block-end: var(--np-space-3);
-        color: inherit;
-        font-size: var(--np-text-sm);
       }
       .vf__privado {
         display: flex;
@@ -185,10 +136,8 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
 export class ConfirmarVeta implements OnInit {
   private readonly puerta = inject(PUERTA_CONFIRMACION_PUBLICA);
 
-  /** Lo resuelve `tenantResolver`: si no está publicada, no hay formulario. */
+  /** El de la web: si no está publicada, no hay formulario. */
   readonly tenant = input<ResultadoTenant | null>(null);
-
-  protected readonly colores = usarTemaDeLaBoda(this.tenant);
 
   protected readonly estado = signal<Estado>('cargando');
   protected readonly formulario = signal<FormularioAbierto | null>(null);
@@ -200,13 +149,6 @@ export class ConfirmarVeta implements OnInit {
   private readonly slug = computed(() => {
     const t = this.tenant();
     return t?.tipo === 'ok' ? t.slug : '';
-  });
-
-  protected readonly nombres = computed(() => {
-    const t = this.tenant();
-    if (t?.tipo !== 'ok') return '';
-    const { partnerA, partnerB } = t.sitio.coupleNames;
-    return [partnerA, partnerB].filter(Boolean).join(' & ');
   });
 
   protected readonly aLaVista = computed(() =>

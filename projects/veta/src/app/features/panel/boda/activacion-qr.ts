@@ -71,8 +71,8 @@ import { fechaLarga } from '../bodas/lista-bodas';
       } @else {
         <p>{{ t('explicacion') }}</p>
 
-        <!-- Las instrucciones para Carmen, a la vista hasta que la boda está activada. -->
-        <details class="veta-qr__pasos" open>
+        <!-- Las instrucciones para Carmen, plegadas: cuando ya sabe, no las vuelve a leer. -->
+        <details class="veta-qr__pasos">
           <summary>{{ t('comoFunciona') }}</summary>
           <ol>
             @for (paso of pasos; track paso) {

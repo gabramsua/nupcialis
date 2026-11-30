@@ -96,7 +96,8 @@ export function preguntasVeta(): PreguntaFormulario[] {
 }
 
 export function faqsVeta(): Faq[] {
-  return FAQS_FABRICA.map((f) => ({ ...f }));
+  // Sin categoría: en Veta son pocas y no se agrupan.
+  return FAQS_FABRICA.map((f) => ({ ...f, category: '' }));
 }
 
 /**

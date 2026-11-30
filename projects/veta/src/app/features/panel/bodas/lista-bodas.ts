@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -9,6 +10,7 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import type { EstadoBoda } from '../../../dominio/avisos';
 import type { BodaDelListado } from '../../../dominio/bodas';
+import { webDeLaBoda } from '../../../dominio/enlaces';
 import { faltaActivar } from '../../../dominio/publicacion';
 
 const ESTADO_CHIP: Record<EstadoBoda, NpStatus> = {
@@ -91,6 +93,34 @@ export function fechaLarga(iso: string): string {
                     <np-icon name="arrow-right" />
                     {{ t('abrir') }}
                   </a>
+                  <!--
+                    Para revisar cómo se ve: la web de verdad si está publicada
+                    (en otra pestaña), y si no, la vista previa de la boda.
+                  -->
+                  @if (boda.status === 'active') {
+                    <a
+                      npButton
+                      size="sm"
+                      variant="secondary"
+                      [href]="web(boda.slug)"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <np-icon name="arrow-square-out" />
+                      {{ t('verWeb') }}
+                    </a>
+                  } @else {
+                    <a
+                      npButton
+                      size="sm"
+                      variant="secondary"
+                      [routerLink]="['/webs/bodas', boda.id]"
+                      [queryParams]="{ previa: 1 }"
+                    >
+                      <np-icon name="eye" />
+                      {{ t('vistaPrevia') }}
+                    </a>
+                  }
                   <button
                     npButton
                     size="sm"
@@ -191,6 +221,12 @@ export class ListaBodas {
   readonly bodas = input.required<readonly BodaDelListado[]>();
   readonly editar = output<string>();
   readonly borrar = output<BodaDelListado>();
+
+  private readonly ubicacion = inject(DOCUMENT).location;
+
+  protected web(slug: string): string {
+    return webDeLaBoda(this.ubicacion.protocol, this.ubicacion.host, slug);
+  }
 
   protected fecha(iso: string): string {
     return fechaLarga(iso);

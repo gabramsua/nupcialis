@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { estiloDeLaBoda } from '@nupcialis/features/public-site/tema';
+import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones-web';
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
@@ -12,7 +13,7 @@ import { recordado } from './compartidos/recuerdo';
 import { DatosWeb } from './secciones/datos-web';
 import { DatosWebVeta } from './secciones/datos-web-veta';
 import { FuentesWeb } from './secciones/fuentes-web';
-import { sustitutosVeta } from './secciones/sustitutos-veta';
+import { OPCIONES_WEB_VETA, sustitutosVeta } from './secciones/sustitutos-veta';
 import { slugDelHost } from './compartidos/slug';
 import { UBICACION } from './compartidos/ubicacion';
 
@@ -34,6 +35,7 @@ import { UBICACION } from './compartidos/ubicacion';
     { provide: DatosWeb, useExisting: DatosWebVeta },
     FuentesWeb,
     { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
+    { provide: OPCIONES_WEB, useValue: OPCIONES_WEB_VETA },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Los colores de la pareja, para que la puerta no desentone al pie de la web.

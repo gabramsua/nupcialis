@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { map } from 'rxjs';
 
@@ -170,7 +170,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
           </div>
         </header>
         @if (previa()) {
-          <veta-vista-previa (cerrar)="previa.set(false)" />
+          <veta-vista-previa (cerrar)="cerrarPrevia()" />
         }
 
         <div class="veta-boda__estado">
@@ -365,7 +365,9 @@ export class BodaAbierta {
   private readonly ruta = inject(ActivatedRoute);
 
   protected readonly secciones = SECCIONES_DETALLE;
-  protected readonly previa = signal(false);
+  private readonly router = inject(Router);
+  /** Abierta desde el listado de bodas con `?previa=1`, para revisar cómo se ve. */
+  protected readonly previa = signal(this.ruta.snapshot.queryParamMap.has('previa'));
   protected readonly iconos = ICONOS;
   protected readonly cambiando = signal(false);
 
@@ -373,6 +375,18 @@ export class BodaAbierta {
     this.ruta.queryParamMap.pipe(map((q) => comoSeccion(q.get('seccion')))),
     { initialValue: comoSeccion(this.ruta.snapshot.queryParamMap.get('seccion')) },
   );
+
+  /** Al cerrar se queda en la boda, por si hay algo que arreglar; sin `?previa`. */
+  protected cerrarPrevia(): void {
+    this.previa.set(false);
+    if (!this.ruta.snapshot.queryParamMap.has('previa')) return;
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { previa: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   protected readonly pareja = computed(
     () => this.boda.boda()?.pareja ?? { partnerA: '', partnerB: '' },

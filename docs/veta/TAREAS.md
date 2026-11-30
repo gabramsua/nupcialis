@@ -178,3 +178,14 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Sin «Lugares» en Datos ni lista de regalos (`VariantePanel.lugares` y
       `listaDeRegalos`, que en Nupcialis siguen a `true`).
 - [ ] **Gabriel**: mirar la vista previa en el navegador con una boda de verdad.
+
+## Iteración: una sola página
+
+- [x] La web, en una sola página: el formulario de confirmación dentro de su sección
+      (`'rsvp'` en `SUSTITUTOS_DE_SECCION`, cargado `on viewport`) y sin enlaces al
+      mapa aparte (`OPCIONES_WEB.unaPagina`). Fuera las rutas `/confirmar` y `/mapa`.
+- [x] Preguntas frecuentes sin grupos (`OPCIONES_WEB.faqsAgrupadas` y
+      `VariantePanel.categoriasFaq`); las de fábrica nacen sin categoría.
+- [x] «Cómo funciona» del QR, plegado.
+- [x] En el listado, «Ver la web» si está publicada y «Vista previa» si no.
+- [ ] **Gabriel**: revisar en el navegador el formulario dentro de la web publicada.

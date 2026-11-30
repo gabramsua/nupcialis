@@ -218,7 +218,9 @@
       "confirmar": "Borrar para siempre"
     },
     "sinActivar": "Confirmaciones sin activar",
-    "abrir": "Abrir la boda"
+    "abrir": "Abrir la boda",
+    "verWeb": "Ver la web",
+    "vistaPrevia": "Vista previa"
   },
   "acceso": {
     "titulo": "Webs de Veta",
@@ -482,7 +484,8 @@
       "ceremonia": "Cómo llegar a la ceremonia",
       "banquete": "Cómo llegar a la celebración"
     },
-    "programaPronto": "El programa de la boda estará aquí muy pronto"
+    "programaPronto": "El programa de la boda estará aquí muy pronto",
+    "formularioAqui": "Aquí irá el formulario de confirmación. En la vista previa no se puede contestar."
   },
   "fuentes": {
     "titulo": "Fuentes",

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { ComoLlegarVeta } from './como-llegar-veta';
+import { ConfirmarEnLinea } from './confirmar-en-linea';
 import { DatosWeb } from './datos-web';
 import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
@@ -63,5 +64,12 @@ describe('qué pinta Veta en lugar de Nupcialis', () => {
     expect(elegir('portada')).toBeNull();
     datos.textos.set({ portada: { html: '<p>Hola</p>', fuente: null } });
     expect(elegir('portada')).toBe(PortadaTextoVeta);
+  });
+
+  it('la confirmación es siempre el formulario, en la página, aunque no haya cargado', () => {
+    const { datos, elegir } = montar();
+    expect(elegir('rsvp')).toBe(ConfirmarEnLinea);
+    datos.cargado.set(true);
+    expect(elegir('rsvp')).toBe(ConfirmarEnLinea);
   });
 });

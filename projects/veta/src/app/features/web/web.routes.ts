@@ -25,8 +25,10 @@ import { slugDelHost } from './compartidos/slug';
  * - **El dominio raíz no es la HOME de Nupcialis.** Sin subdominio no hay boda,
  *   y sale la página de Veta. Por eso las rutas de la boda van detrás de un
  *   `canMatch` y no se dejan al `tenantResolver`, que pintaría la landing.
- * - **El formulario es el de Veta**: abierto y cifrado (`/confirmar`), con la
- *   activación (`/activar`) y las respuestas de los novios (`/respuestas`).
+ * - **Una sola página**: el formulario (abierto y cifrado) va dentro, en su
+ *   sección, y no hay mapa aparte. `/confirmar` y `/mapa`, de enlaces viejos,
+ *   llevan a la web. Aparte solo quedan las páginas de los novios: la
+ *   activación (`/activar`) y sus respuestas (`/respuestas`).
  * - Sin contador de visitas ni sesión de invitado: la web es abierta.
  *
  * Los `providers` se repiten en cada ruta por lo mismo que en Nupcialis (D-18):
@@ -67,6 +69,11 @@ export const webRoutes: Routes = [
         providers: [
           ...deLaWeb(),
           SesionInvitado,
+          // El formulario va dentro de la web, en su sección.
+          {
+            provide: PUERTA_CONFIRMACION_PUBLICA,
+            useFactory: crearPuertaConfirmacionPublicaFirebase,
+          },
           {
             provide: PUERTA_REGALOS_ABIERTOS,
             useFactory: () => crearPuertaRegalosAbiertosFirebase('vetaRegalosAbiertos'),
@@ -74,18 +81,6 @@ export const webRoutes: Routes = [
         ],
         resolve: { tenant: tenantResolver },
         loadComponent: () => import('./web-veta').then((m) => m.WebVeta),
-      },
-      {
-        path: 'confirmar',
-        providers: [
-          ...deLaWeb(),
-          {
-            provide: PUERTA_CONFIRMACION_PUBLICA,
-            useFactory: crearPuertaConfirmacionPublicaFirebase,
-          },
-        ],
-        resolve: { tenant: tenantResolver },
-        loadComponent: () => import('./confirmar/confirmar-veta').then((m) => m.ConfirmarVeta),
       },
       {
         // Funciona en borrador: activar es lo que deja publicar.
@@ -97,14 +92,6 @@ export const webRoutes: Routes = [
         path: 'respuestas',
         providers: deLosNovios(),
         loadComponent: () => import('./respuestas/respuestas-veta').then((m) => m.RespuestasVeta),
-      },
-      {
-        // «Cómo llegar» con el mapa, mientras no lleguen las plantillas de Carmen (V3.3).
-        path: 'mapa',
-        providers: [provideIconSprite('public'), provideFirestore(), provideAppCheck()],
-        resolve: { tenant: tenantResolver },
-        loadComponent: () =>
-          import('@nupcialis/features/public-site/mapa/mapa-publica').then((m) => m.NpMapaPublica),
       },
       { path: '**', redirectTo: '' },
     ],

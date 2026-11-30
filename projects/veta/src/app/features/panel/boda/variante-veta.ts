@@ -29,6 +29,7 @@ export function varianteVeta(bodaId: string): VariantePanel {
     acompanantes: false,
     // «Lugares» solo enlaza a «Cómo llegar», que ya es una pestaña.
     lugares: false,
+    categoriasFaq: false,
     // Regalos: la cuenta sí, la lista no (Gabriel, 2026-11-30).
     listaDeRegalos: false,
   };

@@ -264,4 +264,21 @@ describe('el listado', () => {
 
     expect(p.parejas()).toEqual(['Luis y Carmen']);
   });
+
+  it('cada boda lleva a revisarla: la web si está publicada, la vista previa si no', async () => {
+    const p = await montar([
+      boda({ id: 'b1', slug: 'pabloyana', novio: 'Pablo', novia: 'Ana', status: 'active' }),
+      boda({ id: 'b2', slug: 'luisycarmen', novio: 'Luis', novia: 'Carmen' }),
+    ]);
+    const [publicada, borrador] = [...p.raiz.querySelectorAll('.veta-bodas__tarjeta')];
+    const web = [...publicada!.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Ver la web'),
+    );
+    expect(web?.getAttribute('href')).toBe(`${location.protocol}//pabloyana.${location.host}`);
+    expect(web?.getAttribute('target')).toBe('_blank');
+    const previa = [...borrador!.querySelectorAll('a')].find((a) =>
+      a.textContent?.includes('Vista previa'),
+    );
+    expect(previa?.getAttribute('href')).toBe('/webs/bodas/b2?previa=1');
+  });
 });

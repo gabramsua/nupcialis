@@ -139,6 +139,9 @@ Al crear la boda el servidor:
   de lanzamiento, hacienda, iglesia, estado e info completa.
 - **Agrupar** por hacienda, iglesia o info completa.
 - CRUD: crear (popup), abrir el detalle, editar los datos del alta y borrar.
+- **Revisar cómo se ve**, para hacer seguimiento de defectos: «Ver la web» (en otra
+  pestaña) si está publicada, y «Vista previa» si no, que abre el detalle con la
+  vista previa encima.
 - **Borrar** pide escribir el slug para confirmar y borra datos, slug y ficheros
   propios de la boda (no las imágenes de la galería, que son de Carmen). Archivar
   (§4.3) es lo normal; borrar es para errores.
@@ -226,15 +229,19 @@ desconectado.
 
 ### 5.1 La web pública
 
-Muy parecida al plan básico de Nupcialis. Secciones, en el orden por defecto:
+Muy parecida al plan básico de Nupcialis, pero **en una sola página**: todo se ve
+bajando, y nada se abre en otra pantalla (ni el formulario ni un mapa aparte).
+Secciones, en el orden por defecto:
 
 1. **Portada**: acuarela o foto (la sube Veta), nombres y cuenta atrás. Puede llevar
    un texto con Jodit y fuente a elegir.
 2. **Programa** (§5.3).
 3. **Cómo llegar** (§5.4).
 4. **Autobuses**: el componente de Nupcialis, íntegro.
-5. **Confirmación**: el formulario de Nupcialis, **abierto y cifrado** (§7).
-6. **Preguntas frecuentes**: el componente de Nupcialis, íntegro.
+5. **Confirmación**: el formulario de Nupcialis, **abierto y cifrado** (§7), dentro de
+   la página. `/confirmar` y `/mapa` de enlaces viejos llevan a la web.
+6. **Preguntas frecuentes**: el componente de Nupcialis, **sin grupos**: son pocas, ni
+   el panel pide categoría ni la web las agrupa.
 7. **Regalos**: si su visibilidad lo indica.
 
 Se ordenan y se ocultan desde «La Web». **Las webs publicadas salen en Google**

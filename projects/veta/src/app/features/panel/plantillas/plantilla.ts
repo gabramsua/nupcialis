@@ -28,6 +28,7 @@ const VARIANTE_PLANTILLA: VariantePanel = {
   accesoInvitados: false,
   acompanantes: false,
   fechaLimite: false,
+  categoriasFaq: false,
 };
 
 /** El editor no mira la boda si no hay plazo; esto es lo poco que pide al construirse. */
