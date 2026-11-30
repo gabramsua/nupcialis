@@ -338,9 +338,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       rotate: -20deg;
     }
     .cottage__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--titulos);
-      font-size: clamp(1.8rem, 1.2rem + 3.4vw, 2.8rem);
+      font-size: clamp(1.8rem, 1.2rem + 3.4cqi, 2.8rem);
       font-style: italic;
       font-weight: 400;
       line-height: 1.15;

@@ -256,7 +256,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     }
     /* El hueco de la foto: un arco. Con foto, la foto; sin ella, la mancha. */
     .acuarela__arco {
-      inline-size: min(15rem, 70vw);
+      inline-size: min(15rem, 70cqi);
       aspect-ratio: 3 / 4;
       border-radius: 50% 50% 0.75rem 0.75rem / 38% 38% 0.75rem 0.75rem;
       background:
@@ -265,9 +265,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
         var(--mancha-rosa) 20% 30% / 120% 120%;
     }
     .acuarela__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--script);
-      font-size: clamp(3rem, 2rem + 7vw, 6rem);
+      font-size: clamp(3rem, 2rem + 7cqi, 6rem);
       font-weight: 400;
       line-height: 1.1;
       text-wrap: balance;

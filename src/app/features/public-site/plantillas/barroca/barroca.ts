@@ -275,9 +275,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       line-height: 1;
     }
     .barroca__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--titulos);
-      font-size: clamp(2rem, 1.2rem + 5vw, 4.25rem);
+      font-size: clamp(2rem, 1.2rem + 5cqi, 4.25rem);
       font-weight: 700;
       line-height: 1.15;
       text-wrap: balance;

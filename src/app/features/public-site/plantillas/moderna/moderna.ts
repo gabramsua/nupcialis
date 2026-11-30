@@ -241,9 +241,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       color: var(--acento);
     }
     .moderna__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--serifa);
-      font-size: clamp(2.75rem, 1.8rem + 6.5vw, 5.5rem);
+      font-size: clamp(2.75rem, 1.8rem + 6.5cqi, 5.5rem);
       font-weight: 400;
       line-height: 1.05;
       letter-spacing: -0.01em;
@@ -353,7 +355,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     }
     .moderna__nombres {
       font-weight: 800;
-      font-size: clamp(2.5rem, 1.4rem + 7vw, 6rem);
+      font-size: clamp(2.25rem, 1rem + 7.5cqi, 6rem);
       letter-spacing: -0.03em;
       text-transform: uppercase;
       line-height: 0.95;

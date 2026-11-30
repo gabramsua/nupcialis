@@ -290,9 +290,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       line-height: 1;
     }
     .sevillana__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--titulos);
-      font-size: clamp(2.6rem, 1.4rem + 7vw, 5.2rem);
+      font-size: clamp(2.6rem, 1.4rem + 7cqi, 5.2rem);
       font-weight: 700;
       line-height: 1;
       text-wrap: balance;
@@ -374,7 +376,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     .sevillana__titulo {
       margin: 0;
       font-family: var(--titulos);
-      font-size: clamp(2.2rem, 1.6rem + 3vw, 3.2rem);
+      font-size: clamp(2.2rem, 1.6rem + 3cqi, 3.2rem);
       font-weight: 700;
       line-height: 1.05;
       color: var(--acento);

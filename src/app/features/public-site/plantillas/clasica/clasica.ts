@@ -289,12 +289,14 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       --np-icon-size: 1em;
     }
     .clasica__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       display: flex;
       flex-direction: column;
       gap: var(--np-space-1);
       margin: 0;
       font-family: var(--serifa);
-      font-size: clamp(3rem, 2rem + 7vw, 6rem);
+      font-size: clamp(3rem, 2rem + 7cqi, 6rem);
       font-weight: 400;
       line-height: 0.95;
       text-wrap: balance;

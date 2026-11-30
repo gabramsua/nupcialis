@@ -241,9 +241,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       color: var(--acento);
     }
     .romantica__nombres {
+      /* Un nombre largo que no cabe se parte antes que salirse de la pantalla. */
+      overflow-wrap: break-word;
       margin: 0;
       font-family: var(--serifa);
-      font-size: clamp(2.75rem, 1.8rem + 6.5vw, 5.5rem);
+      font-size: clamp(2.75rem, 1.8rem + 6.5cqi, 5.5rem);
       font-weight: 400;
       line-height: 1.05;
       letter-spacing: -0.01em;
@@ -350,7 +352,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     }
     .romantica__nombres {
       letter-spacing: 0;
-      font-size: clamp(3.25rem, 2rem + 8vw, 6.5rem);
+      font-size: clamp(3.25rem, 2rem + 8cqi, 6.5rem);
     }
     .romantica__titulo {
       font-size: var(--np-text-3xl);

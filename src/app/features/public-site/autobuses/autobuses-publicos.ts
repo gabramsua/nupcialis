@@ -26,7 +26,7 @@ import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobu
         <p class="bus__nada">{{ t('publico.autobuses.pronto') }}</p>
       } @else if (enFila) {
         <!-- Una ficha por autobús: sentido y hora en una fila, salida y destino a los lados. -->
-        <ul class="bus">
+        <ul class="bus bus--fila">
           @for (grupo of grupos(); track grupo.sentido) {
             @for (ruta of grupo.rutas; track ruta.id) {
               <li class="bus__ruta">
@@ -168,7 +168,11 @@ import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobu
       font-size: var(--np-text-sm);
       opacity: 0.9;
     }
-    /* En fila (Veta): todo alineado en una línea, a la altura del texto. */
+    /* En fila (Veta): todo alineado en una línea, a la altura del texto, y la
+       ficha entera a la izquierda aunque la plantilla centre la sección. */
+    .bus--fila {
+      text-align: start;
+    }
     .bus__cabeza {
       display: flex;
       flex-wrap: wrap;
@@ -187,8 +191,11 @@ import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobu
     .bus__cabeza .bus__hora {
       font-size: inherit;
     }
+    /* Dos columnas: la salida a un lado y el destino al otro, aunque sean largos. */
     .bus__trayecto--lados {
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--np-space-4);
     }
     .bus__trayecto--lados span:last-child {
       align-items: flex-end;
