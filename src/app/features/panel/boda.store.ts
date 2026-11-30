@@ -74,6 +74,22 @@ export class BodaStore {
   }
 
   /**
+   * Vuelve a leer la boda **sin pasar por «cargando»**: lo que hay en pantalla
+   * se queda y se actualiza al llegar. Para refrescar tras un cambio hecho por
+   * otro camino; `cargar()` vaciaría la pantalla y la página volvería arriba.
+   */
+  async recargar(): Promise<void> {
+    const weddingId = this.bodaActiva();
+    if (!weddingId || this._estado() !== 'lista') return this.cargar();
+    try {
+      const boda = await this.fuente.leer(weddingId);
+      if (boda) this._boda.set(boda);
+    } catch {
+      // Se queda la copia que había: era un refresco, no la carga.
+    }
+  }
+
+  /**
    * Cambia la plantilla y actualiza la copia local sin recargar.
    *
    * El cambio se ve al instante en el selector; la web pública tarda lo que
