@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '../../../design-system/icons/icon';
+import { OPCIONES_WEB } from '../secciones/opciones-web';
 import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobuses';
 
 /**
@@ -23,6 +24,46 @@ import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobu
     <ng-container *transloco="let t">
       @if (rutas().length === 0) {
         <p class="bus__nada">{{ t('publico.autobuses.pronto') }}</p>
+      } @else if (enFila) {
+        <!-- Una ficha por autobús: sentido y hora en una fila, salida y destino a los lados. -->
+        <ul class="bus">
+          @for (grupo of grupos(); track grupo.sentido) {
+            @for (ruta of grupo.rutas; track ruta.id) {
+              <li class="bus__ruta">
+                <p class="bus__cabeza">
+                  <span class="bus__sentido">
+                    <np-icon name="bus" />
+                    {{ t('publico.autobuses.' + grupo.sentido) }}
+                  </span>
+                  <span class="bus__hora">
+                    <np-icon name="clock" />
+                    @if (ruta.hora) {
+                      <strong>{{ t('publico.autobuses.hora', { hora: ruta.hora }) }}</strong>
+                    } @else {
+                      <span>{{ t('publico.autobuses.sinHora') }}</span>
+                    }
+                  </span>
+                </p>
+                @if (ruta.nombre) {
+                  <p class="bus__nombre">{{ ruta.nombre }}</p>
+                }
+                <p class="bus__trayecto bus__trayecto--lados">
+                  <span>
+                    <small>{{ t('publico.autobuses.sale') }}</small>
+                    {{ ruta.salida }}
+                  </span>
+                  <span>
+                    <small>{{ t('publico.autobuses.va') }}</small>
+                    {{ ruta.destino }}
+                  </span>
+                </p>
+                @if (ruta.nota) {
+                  <p class="bus__nota bus__nota--aparte">{{ ruta.nota }}</p>
+                }
+              </li>
+            }
+          }
+        </ul>
       } @else {
         @for (grupo of grupos(); track grupo.sentido) {
           <section class="bus__grupo">
@@ -127,9 +168,41 @@ import { sanearAutobuses, type RutaAutobus, type SentidoAutobus } from './autobu
       font-size: var(--np-text-sm);
       opacity: 0.9;
     }
+    /* En fila (Veta): todo alineado en una línea, a la altura del texto. */
+    .bus__cabeza {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--np-space-1) var(--np-space-4);
+      font-size: 1.125rem;
+    }
+    .bus__sentido {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      font-weight: var(--np-weight-semibold);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .bus__cabeza .bus__hora {
+      font-size: inherit;
+    }
+    .bus__trayecto--lados {
+      justify-content: space-between;
+    }
+    .bus__trayecto--lados span:last-child {
+      align-items: flex-end;
+      text-align: end;
+    }
+    .bus__nota--aparte {
+      margin-block-start: var(--np-space-2);
+    }
   `,
 })
 export class NpAutobusesPublicos {
+  /** La forma de Veta (ver opciones-web.ts). */
+  protected readonly enFila = inject(OPCIONES_WEB).autobusesEnFila === true;
+
   readonly autobuses = input<readonly RutaAutobus[] | null>(null);
 
   /** Se vuelve a sanear aquí, como las demás listas públicas: lo que llega no se da por bueno. */

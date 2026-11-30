@@ -32,6 +32,19 @@ export interface VariantePanel {
   readonly listaDeRegalos?: boolean;
   /** La categoría (el grupo) de cada pregunta frecuente. Ausente es sí. */
   readonly categoriasFaq?: boolean;
+  /**
+   * «Mandar vuestra web» de «La web». Ausente: abierto, con el mensaje de la
+   * pareja a sus invitados y el enlace del sitio donde se mira el panel. Veta
+   * lo pliega, lo manda el estudio a los novios y el enlace es el de la boda.
+   */
+  readonly compartirWeb?: CompartirWeb;
+}
+
+export interface CompartirWeb {
+  readonly plegado: boolean;
+  /** Con `{novios}`, `{fecha}` y `{enlace}`, como `MENSAJE_GENERAL`. */
+  readonly plantilla: string;
+  enlace(slug: string): string;
 }
 
 export const VARIANTE_NUPCIALIS: VariantePanel = {

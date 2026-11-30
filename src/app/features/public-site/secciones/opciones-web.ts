@@ -13,6 +13,12 @@ export interface OpcionesWeb {
   readonly unaPagina: boolean;
   /** Las preguntas frecuentes, agrupadas por su categoría. */
   readonly faqsAgrupadas: boolean;
+  /**
+   * Cada autobús en una ficha con «Ida»/«Vuelta» y la hora en la misma fila, y
+   * la salida y el destino uno a cada lado. Ausente es no: dos bloques, «Ida» y
+   * «Vuelta», con sus rutas debajo.
+   */
+  readonly autobusesEnFila?: boolean;
 }
 
 export const OPCIONES_WEB_NUPCIALIS: OpcionesWeb = { unaPagina: false, faqsAgrupadas: true };

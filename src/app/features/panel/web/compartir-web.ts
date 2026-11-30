@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +14,7 @@ import { NpInput } from '../../../design-system/components/field/input';
 import { NpIcon } from '../../../design-system/icons/icon';
 import { fechaLarga } from '../../../shared/fecha';
 import { BodaStore } from '../boda.store';
+import { VARIANTE_PANEL } from '../variante';
 import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitados/invitacion';
 
 /**
@@ -27,12 +28,28 @@ import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitad
  */
 @Component({
   selector: 'np-compartir-web',
-  imports: [TranslocoDirective, NpButton, NpIcon, NpInput],
+  imports: [NgTemplateOutlet, TranslocoDirective, NpButton, NpIcon, NpInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
-      <section class="cw">
-        <h3>{{ t('panel.compartirWeb.titulo') }}</h3>
+      @if (plegado) {
+        <!-- Plegado: es un paso de una vez, cuando la web ya está publicada. -->
+        <details class="cw cw--plegado">
+          <summary>
+            <np-icon name="whatsapp-logo" />
+            <span>{{ t('panel.compartirWeb.titulo') }}</span>
+            <np-icon class="cw__flecha" name="caret-down" />
+          </summary>
+          <ng-container [ngTemplateOutlet]="contenido" />
+        </details>
+      } @else {
+        <section class="cw">
+          <h3>{{ t('panel.compartirWeb.titulo') }}</h3>
+          <ng-container [ngTemplateOutlet]="contenido" />
+        </section>
+      }
+
+      <ng-template #contenido>
         <p>{{ t('panel.compartirWeb.ayuda') }}</p>
 
         <label>
@@ -59,7 +76,12 @@ import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitad
                 : t('panel.compartirWeb.copiarMensaje')
             }}
           </button>
-          <button npButton variant="ghost" type="button" (click)="copiar(enlace, 'enlace')">
+          <button
+            npButton
+            variant="ghost"
+            type="button"
+            (click)="copiar(enlaceDeLaWeb(), 'enlace')"
+          >
             <np-icon name="link-simple" />
             {{
               copiado() === 'enlace'
@@ -68,7 +90,7 @@ import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitad
             }}
           </button>
         </div>
-      </section>
+      </ng-template>
     </ng-container>
   `,
   styles: `
@@ -84,6 +106,31 @@ import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitad
     .cw h3,
     .cw p {
       margin: 0;
+    }
+    .cw--plegado {
+      padding-block: var(--np-space-2);
+    }
+    .cw--plegado[open] {
+      padding-block-end: var(--np-space-4);
+    }
+    .cw--plegado summary {
+      display: flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: var(--np-tap-target);
+      font-weight: var(--np-weight-semibold);
+      cursor: pointer;
+      list-style: none;
+    }
+    .cw--plegado summary::-webkit-details-marker {
+      display: none;
+    }
+    .cw__flecha {
+      margin-inline-start: auto;
+      transition: transform 0.15s;
+    }
+    .cw--plegado[open] .cw__flecha {
+      transform: rotate(180deg);
     }
     .cw p {
       color: var(--np-surface-text-muted);
@@ -110,8 +157,14 @@ import { MENSAJE_GENERAL, enlaceWhatsApp, mensajeDeInvitacion } from '../invitad
 })
 export class NpCompartirWeb {
   private readonly boda = inject(BodaStore);
+  private readonly otra = inject(VARIANTE_PANEL).compartirWeb;
+  protected readonly plegado = this.otra?.plegado === true;
   /** Donde la pareja mira su panel es el enlace de su boda: de `location`, sin tablas de entornos. */
-  protected readonly enlace = inject(DOCUMENT).location.origin.replace(/\/+$/, '') + '/';
+  private readonly origen = inject(DOCUMENT).location.origin.replace(/\/+$/, '') + '/';
+  /** En otra app (Veta) el panel no vive en la boda: el enlace lo da la variante. */
+  protected readonly enlaceDeLaWeb = computed(() =>
+    this.otra ? this.otra.enlace(this.boda.boda()?.slug ?? '') : this.origen,
+  );
 
   protected readonly copiado = signal<'mensaje' | 'enlace' | null>(null);
 
@@ -120,11 +173,11 @@ export class NpCompartirWeb {
     const boda = this.boda.boda();
     const pareja = boda?.pareja;
 
-    return mensajeDeInvitacion(MENSAJE_GENERAL, {
+    return mensajeDeInvitacion(this.otra?.plantilla ?? MENSAJE_GENERAL, {
       nombre: '',
       novios: pareja ? [pareja.partnerA, pareja.partnerB].filter(Boolean).join(' y ') : '',
       fecha: boda?.weddingDate ? fechaLarga(boda.weddingDate, 'es') : '',
-      enlace: this.enlace,
+      enlace: this.enlaceDeLaWeb(),
     });
   });
 
