@@ -7,6 +7,7 @@ export type NpIconName =
   | 'archive'
   | 'arrow-left'
   | 'arrow-right'
+  | 'arrow-square-out'
   | 'arrows-clockwise'
   | 'baby'
   | 'balloon'
@@ -281,4 +282,5 @@ export const NP_ICON_LABELS: Record<NpIconName, string> = {
   'magic-wand': "Varita",
   'layout': "Maquetación",
   'arrow-right': "Flecha",
+  'arrow-square-out': "Abrir en otra pestaña",
 };

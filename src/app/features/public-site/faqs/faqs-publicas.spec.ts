@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { provideIconSprite } from '../../../design-system/icons/icon-sprite.providers';
+import { OPCIONES_WEB } from '../secciones/opciones-web';
 import { NpFaqsPublicas } from './faqs-publicas';
 import { FAQS_PARA_BUSCADOR, type FaqPublica } from './faqs';
 
@@ -33,7 +34,7 @@ function faq(id: string, parcial: Partial<FaqPublica> = {}): FaqPublica {
   };
 }
 
-async function montar(faqs: readonly FaqPublica[]) {
+async function montar(faqs: readonly FaqPublica[], agrupadas = true) {
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
@@ -41,7 +42,10 @@ async function montar(faqs: readonly FaqPublica[]) {
         translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
       }),
     ],
-    providers: [provideIconSprite('public')],
+    providers: [
+      provideIconSprite('public'),
+      { provide: OPCIONES_WEB, useValue: { unaPagina: false, faqsAgrupadas: agrupadas } },
+    ],
   });
 
   const fixture = TestBed.createComponent(NpFaqsPublicas);
@@ -113,5 +117,14 @@ describe('las preguntas frecuentes en la web', () => {
     p.fixture.detectChanges();
 
     expect(p.texto()).toContain('No encontramos ninguna pregunta');
+  });
+
+  it('sin grupos (Veta) salen todas juntas, sin el título de su categoría', async () => {
+    const p = await montar(
+      [faq('a', { category: 'Viaje' }), faq('b', { category: 'Comida' }), faq('c')],
+      false,
+    );
+    expect(p.raiz.querySelectorAll('h3')).toHaveLength(0);
+    expect(p.raiz.querySelectorAll('details')).toHaveLength(3);
   });
 });

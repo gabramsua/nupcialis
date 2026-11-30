@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '../../../design-system/icons/icon';
+import { OPCIONES_WEB } from '../secciones/opciones-web';
 import { FAQS_PARA_BUSCADOR, agrupadas, filtrarFaqs, type FaqPublica } from './faqs';
 
 /**
@@ -150,7 +151,14 @@ export class NpFaqsPublicas {
    */
   protected readonly conBuscador = computed(() => this.faqs().length > FAQS_PARA_BUSCADOR);
 
-  protected readonly grupos = computed(() => agrupadas(filtrarFaqs(this.faqs(), this.busqueda())));
+  /** Sin grupos (Veta, que tiene pocas): todas en uno, sin título, en su orden. */
+  private readonly agrupar = inject(OPCIONES_WEB).faqsAgrupadas;
+
+  protected readonly grupos = computed(() => {
+    const filtradas = filtrarFaqs(this.faqs(), this.busqueda());
+    if (this.agrupar) return agrupadas(filtradas);
+    return filtradas.length === 0 ? [] : [{ categoria: '', preguntas: filtradas }];
+  });
 
   protected buscar(evento: Event): void {
     this.busqueda.set((evento.target as HTMLInputElement).value);

@@ -30,6 +30,8 @@ export interface VariantePanel {
   readonly lugares?: boolean;
   /** La lista de regalos del panel de Regalos (la cuenta se queda). Ausente es sí. */
   readonly listaDeRegalos?: boolean;
+  /** La categoría (el grupo) de cada pregunta frecuente. Ausente es sí. */
+  readonly categoriasFaq?: boolean;
 }
 
 export const VARIANTE_NUPCIALIS: VariantePanel = {

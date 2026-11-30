@@ -12,7 +12,8 @@ import { InjectionToken, type Type } from '@angular/core';
  * boda**, leyendo sus señales: si una boda de Veta tiene el programa en modo
  * timeline, devuelve `null` y sale la cronología de Nupcialis.
  */
-export type SeccionSustituible = 'cronologia' | 'mapa' | 'portada';
+export type SeccionSustituible = 'cronologia' | 'mapa' | 'portada' | 'rsvp';
+// 'rsvp' es el cartel que lleva al formulario: Veta pone el formulario mismo.
 // 'portada' no sustituye nada: es lo que va **debajo** de la cuenta atrás en la
 // portada (`portada-extra.ts`). En Nupcialis, nada.
 

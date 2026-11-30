@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { provideIconSprite } from '../../../design-system/icons/icon-sprite.providers';
+import { OPCIONES_WEB } from '../secciones/opciones-web';
 import { NpMapaLlamada } from './mapa-llamada';
 import type { UbicacionPublica } from './ubicaciones';
 
@@ -28,7 +29,7 @@ const sitio = (parcial: Partial<UbicacionPublica>): UbicacionPublica => ({
   ...parcial,
 });
 
-function montar(ubicaciones: readonly UbicacionPublica[] | null) {
+function montar(ubicaciones: readonly UbicacionPublica[] | null, unaPagina = false) {
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
@@ -36,7 +37,11 @@ function montar(ubicaciones: readonly UbicacionPublica[] | null) {
         translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
       }),
     ],
-    providers: [provideIconSprite('public'), provideRouter([])],
+    providers: [
+      provideIconSprite('public'),
+      provideRouter([]),
+      { provide: OPCIONES_WEB, useValue: { unaPagina, faqsAgrupadas: true } },
+    ],
   });
   const fixture = TestBed.createComponent(NpMapaLlamada);
   fixture.componentRef.setInput('ubicaciones', ubicaciones);
@@ -50,6 +55,14 @@ describe('«Cómo llegar» en la web', () => {
     const p = montar([]);
     expect(p.raiz.querySelector('a[href="/mapa"]')).not.toBeNull();
     expect(p.texto()).toContain('Dónde es todo');
+  });
+
+  it('en una web de una sola página no lleva al mapa aparte', () => {
+    expect(montar([], true).raiz.querySelector('a[href="/mapa"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const conSitio = montar([sitio({ id: 'b', type: 'ceremonia', name: 'Iglesia' })], true);
+    expect(conSitio.raiz.querySelector('a[href="/mapa"]')).toBeNull();
+    expect(conSitio.texto()).toContain('Iglesia');
   });
 
   it('la dirección larga del buscador se enseña corta: sitio, calle y localidad', () => {

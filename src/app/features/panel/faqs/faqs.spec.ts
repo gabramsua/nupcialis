@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { provideIconSprite } from '../../../design-system/icons/icon-sprite.providers';
+import { VARIANTE_NUPCIALIS, VARIANTE_PANEL, type VariantePanel } from '../variante';
 import { SessionStore } from '../../../core/auth/session.store';
 import {
   PUERTA_FAQS,
@@ -74,7 +75,7 @@ function vaciarCola(): Promise<void> {
   return new Promise((listo) => setTimeout(listo, 0));
 }
 
-async function montar(faqs: readonly FaqDelPanel[]) {
+async function montar(faqs: readonly FaqDelPanel[], variante?: VariantePanel) {
   const p = puerta(faqs);
 
   TestBed.configureTestingModule({
@@ -89,6 +90,7 @@ async function montar(faqs: readonly FaqDelPanel[]) {
       { provide: PUERTA_FAQS, useValue: p.doble },
       { provide: SessionStore, useValue: { weddingId: () => 'w1' } },
       FaqsStore,
+      ...(variante ? [{ provide: VARIANTE_PANEL, useValue: variante }] : []),
     ],
   });
 
@@ -208,4 +210,22 @@ describe('la pantalla de preguntas frecuentes', () => {
     expect(p.texto()).toContain('No hay ninguna pregunta');
     expect(p.texto()).toContain('el parking');
   });
+
+  it('sin categorías (Veta): ni la etiqueta en la ficha ni el campo al editar', async () => {
+    const p = await montar([faq({ id: 'bus', category: 'Viaje' })], {
+      ...VARIANTE_NUPCIALIS,
+      categoriasFaq: false,
+    });
+    expect(p.raiz.querySelector('.fq__categoria')).toBeNull();
+    await p.pulsar(p.boton(p.fichas()[0]!, 'Editar'));
+    expect(p.raiz.querySelector('[formControlName="category"]')).toBeNull();
+
+    const con = await montarOtraVez([faq({ id: 'bus', category: 'Viaje' })]);
+    expect(con.raiz.querySelector('.fq__categoria')?.textContent).toContain('Viaje');
+  });
 });
+
+async function montarOtraVez(faqs: readonly FaqDelPanel[]) {
+  TestBed.resetTestingModule();
+  return montar(faqs);
+}

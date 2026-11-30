@@ -19,6 +19,7 @@ import {
 import { ICONOS_FAQ, MAX_PREGUNTA, type IconoFaq } from '../../public-site/faqs/faqs';
 import { NpEditorRico } from '../web/editor-rico';
 import { FaqsStore } from './faqs.store';
+import { VARIANTE_PANEL } from '../variante';
 import { NpInput } from '../../../design-system/components/field/input';
 
 /**
@@ -98,7 +99,7 @@ import { NpInput } from '../../../design-system/components/field/input';
                         {{ faq.question }}
                       </span>
                       <span class="fq__datos">
-                        @if (faq.category) {
+                        @if (faq.category && conCategorias) {
                           <span class="fq__categoria">{{ faq.category }}</span>
                         }
                         @if (estaAMedias(faq)) {
@@ -186,16 +187,18 @@ import { NpInput } from '../../../design-system/components/field/input';
                 <input npInput formControlName="question" [attr.maxlength]="maximoPregunta" />
               </label>
 
-              <label>
-                {{ t('panel.faqs.campo.categoria') }}
-                <input npInput formControlName="category" list="fq-categorias" maxlength="40" />
-                <datalist id="fq-categorias">
-                  @for (categoria of categorias(); track categoria) {
-                    <option [value]="categoria"></option>
-                  }
-                </datalist>
-                <small>{{ t('panel.faqs.campo.categoriaAyuda') }}</small>
-              </label>
+              @if (conCategorias) {
+                <label>
+                  {{ t('panel.faqs.campo.categoria') }}
+                  <input npInput formControlName="category" list="fq-categorias" maxlength="40" />
+                  <datalist id="fq-categorias">
+                    @for (categoria of categorias(); track categoria) {
+                      <option [value]="categoria"></option>
+                    }
+                  </datalist>
+                  <small>{{ t('panel.faqs.campo.categoriaAyuda') }}</small>
+                </label>
+              }
 
               <div class="fq__grupo" role="group" aria-labelledby="fq-icono">
                 <span id="fq-icono" class="fq__etiqueta">{{ t('panel.faqs.campo.icono') }}</span>
@@ -385,6 +388,8 @@ export class PanelFaqs {
   private readonly fb = inject(FormBuilder);
 
   private readonly i18n = inject(TranslocoService);
+  /** Veta no agrupa sus preguntas: no enseña la categoría (ver variante.ts). */
+  protected readonly conCategorias = inject(VARIANTE_PANEL).categoriasFaq !== false;
 
   protected readonly iconos = ICONOS_FAQ;
   /** Los iconos con su nombre, para el selector visual. */

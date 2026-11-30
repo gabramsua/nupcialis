@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { OPCIONES_WEB } from '../secciones/opciones-web';
 import { SUSTITUTOS_DE_SECCION } from '../secciones/sustitutos';
 
 import { NpIcon } from '../../../design-system/icons/icon';
@@ -47,14 +48,16 @@ interface Sitio {
     } @else {
       <ng-container *transloco="let t">
         @if (sitios().length === 0) {
-          <a class="mp-ll" routerLink="/mapa">
-            <np-icon name="map-pin" weight="fill" />
-            <span class="mp-ll__que">
-              <strong>{{ t('publico.mapaLlamada.titulo') }}</strong>
-              <small>{{ t('publico.mapaLlamada.ayuda') }}</small>
-            </span>
-            <np-icon class="mp-ll__flecha" name="caret-right" />
-          </a>
+          @if (!unaPagina) {
+            <a class="mp-ll" routerLink="/mapa">
+              <np-icon name="map-pin" weight="fill" />
+              <span class="mp-ll__que">
+                <strong>{{ t('publico.mapaLlamada.titulo') }}</strong>
+                <small>{{ t('publico.mapaLlamada.ayuda') }}</small>
+              </span>
+              <np-icon class="mp-ll__flecha" name="caret-right" />
+            </a>
+          }
         } @else {
           <ul class="mp-ll__lista">
             @for (sitio of sitios(); track sitio.id) {
@@ -85,10 +88,12 @@ interface Sitio {
               </li>
             }
           </ul>
-          <a class="mp-ll__mapa" routerLink="/mapa">
-            <np-icon name="map-pin" />
-            {{ t('publico.mapaLlamada.verMapa') }}
-          </a>
+          @if (!unaPagina) {
+            <a class="mp-ll__mapa" routerLink="/mapa">
+              <np-icon name="map-pin" />
+              {{ t('publico.mapaLlamada.verMapa') }}
+            </a>
+          }
         }
       </ng-container>
     }
@@ -219,6 +224,8 @@ export class NpMapaLlamada {
   private readonly sustitutos = inject(SUSTITUTOS_DE_SECCION, { optional: true });
   /** `null` en Nupcialis siempre. */
   protected readonly sustituto = computed(() => this.sustitutos?.('mapa') ?? null);
+  /** Una web de una sola página no lleva al mapa aparte (ver opciones-web.ts). */
+  protected readonly unaPagina = inject(OPCIONES_WEB).unaPagina;
 
   readonly ubicaciones = input<readonly UbicacionPublica[] | null>(null);
 

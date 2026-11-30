@@ -733,6 +733,11 @@
           "id": "arrow-right",
           "etiqueta": "Flecha",
           "surfaces": ["panel", "home"]
+        },
+        {
+          "id": "arrow-square-out",
+          "etiqueta": "Abrir en otra pestaña",
+          "surfaces": ["panel"]
         }
       ]
     }
