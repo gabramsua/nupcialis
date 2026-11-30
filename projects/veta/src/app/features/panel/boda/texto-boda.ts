@@ -4,6 +4,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 import { NpButton } from '@nupcialis/design-system/components/button/button';
 import { NpInput } from '@nupcialis/design-system/components/field/input';
+import { BODA_ACTIVA } from '@nupcialis/core/boda-activa/boda-activa';
 import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { NpEditorRico } from '@nupcialis/features/panel/web/editor-rico';
 import { plantillaDe } from '@nupcialis/features/public-site/plantillas/catalogo';
@@ -16,6 +17,7 @@ import {
 } from '../../../dominio/textos-boda';
 import { FuentesStore } from '../fuentes/fuentes.store';
 import { SelectorFuente } from '../fuentes/selector-fuente';
+import { BodasStore } from '../bodas/bodas.store';
 import { TextosBodaStore } from './textos-boda.store';
 
 /**
@@ -54,14 +56,17 @@ import { TextosBodaStore } from './textos-boda.store';
         </label>
       </div>
       @if (textos.cargados()) {
-        @defer (on viewport) {
-          <np-editor-rico
-            [valor]="actual().html"
-            [maximo]="maximo"
-            (cambia)="borrador.set($event)"
-          />
-        } @placeholder {
-          <p class="vt__ayuda">…</p>
+        <!-- Se rehace al traer el texto del catálogo: el editor no relee su valor. -->
+        @for (v of [version()]; track v) {
+          @defer (on viewport) {
+            <np-editor-rico
+              [valor]="actual().html"
+              [maximo]="maximo"
+              (cambia)="borrador.set($event)"
+            />
+          } @placeholder {
+            <p class="vt__ayuda">…</p>
+          }
         }
       }
       <div>
@@ -76,6 +81,40 @@ import { TextosBodaStore } from './textos-boda.store';
           {{ t('guardar') }}
         </button>
       </div>
+      <!--
+        El catálogo (§4.4): el texto de esta iglesia o hacienda para las bodas
+        que se creen después. Esta boda ya tiene el suyo y no cambia.
+      -->
+      @if (lugar(); as l) {
+        <div class="vt__catalogo">
+          @if (l.texto && vacio()) {
+            <button
+              npButton
+              size="sm"
+              variant="secondary"
+              type="button"
+              (click)="usarCatalogo(l.texto)"
+            >
+              {{ t('catalogo.usar', { nombre: l.nombre }) }}
+            </button>
+          }
+          <button
+            npButton
+            size="sm"
+            variant="ghost"
+            type="button"
+            [disabled]="!puedeGuardarEnCatalogo()"
+            (click)="guardarEnCatalogo(l.id)"
+          >
+            {{ t('catalogo.guardar', { nombre: l.nombre }) }}
+          </button>
+          @if (enCatalogo() === 'si') {
+            <span class="vt__ayuda" role="status">{{ t('catalogo.hecho') }}</span>
+          } @else if (enCatalogo() === 'fallo') {
+            <span class="vt__ayuda" role="alert">{{ t('fallo') }}</span>
+          }
+        </div>
+      }
     </div>
   `,
   styles: `
@@ -93,6 +132,12 @@ import { TextosBodaStore } from './textos-boda.store';
       .vt__fila {
         grid-template-columns: minmax(0, 1fr) 12rem;
       }
+    }
+    .vt__catalogo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--np-space-2);
     }
     .vt__tamano {
       display: grid;
@@ -132,10 +177,42 @@ export class TextoBoda {
   });
 
   protected readonly actual = computed(() => this.textos.textos()[this.cual()]);
+
+  private readonly bodas = inject(BodasStore, { optional: true });
+  private readonly bodaActiva = inject(BODA_ACTIVA);
+  protected readonly version = signal(0);
+  protected readonly enCatalogo = signal<'si' | 'fallo' | null>(null);
+
+  /** La iglesia o la hacienda del catálogo que tiene esta boda, si el texto es de una. */
+  protected readonly lugar = computed(() => {
+    const cual = this.cual();
+    if ((cual !== 'iglesia' && cual !== 'hacienda') || !this.bodas) return undefined;
+    const boda = this.bodas.guardada(this.bodaActiva() ?? '');
+    return this.bodas.lugar(cual === 'iglesia' ? boda?.iglesiaId : boda?.haciendaId);
+  });
+
+  /** Jodit deja «<p><br></p>» al vaciar: eso no es un texto. */
+  protected readonly vacio = computed(() => sinTexto(this.borrador() ?? this.actual().html));
+  protected readonly puedeGuardarEnCatalogo = computed(
+    () => !this.hayCambios() && !this.vacio() && this.actual().html !== (this.lugar()?.texto ?? ''),
+  );
   /** Sin fuente elegida, el texto va con la de texto de la plantilla. */
   protected readonly pilaPlantilla = computed(
     () => plantillaDe(this.boda.boda()?.templateId).tipografia.texto,
   );
+
+  protected async usarCatalogo(html: string): Promise<void> {
+    if (await this.textos.cambiar(this.cual(), { html })) {
+      this.borrador.set(null);
+      this.version.update((v) => v + 1);
+    }
+  }
+
+  protected async guardarEnCatalogo(id: string): Promise<void> {
+    if (!this.bodas) return;
+    const r = await this.bodas.guardarTextoDeLugar(id, this.actual().html);
+    this.enCatalogo.set(r.ok ? 'si' : 'fallo');
+  }
 
   protected ponerTamano(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value as TamanoTexto;
@@ -154,4 +231,11 @@ export class TextoBoda {
       this.tamano.set(null);
     }
   }
+}
+
+function sinTexto(html: string): boolean {
+  return !html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .trim();
 }

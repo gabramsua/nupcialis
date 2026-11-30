@@ -183,7 +183,10 @@ expresamente. Al elegir un lugar del catálogo, su texto se copia como punto de
 partida y se edita en la boda.
 
 Gestión del catálogo: desde el propio selector del alta y del detalle («añadir
-hacienda»), sin pantalla de menú propia (`V-03`, cerrada).
+hacienda»), sin pantalla de menú propia (`V-03`, cerrada). El texto del catálogo se
+escribe desde una boda: bajo el texto de la iglesia o de la hacienda, «Guardar este
+texto en <sitio> para las próximas bodas». Una boda vacía puede «empezar con el
+texto guardado». Guardarlo no cambia las bodas que ya lo copiaron.
 
 ### 4.5 El subdominio
 

@@ -82,7 +82,11 @@ function esperar(): Promise<void> {
   return new Promise((listo) => setTimeout(listo, 0));
 }
 
-async function abrir(seccion: SeccionDetalle, extra = '') {
+async function abrir(
+  seccion: SeccionDetalle,
+  extra = '',
+  puertaBodas = crearPuertaBodasEnMemoria(),
+) {
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
@@ -94,7 +98,7 @@ async function abrir(seccion: SeccionDetalle, extra = '') {
       provideRouter([{ path: 'webs/bodas/:id', component: BodaAbierta }]),
       provideIconSprite('panel'),
       provideDoblesDelPanel('basic'),
-      { provide: PUERTA_BODAS, useValue: crearPuertaBodasEnMemoria() },
+      { provide: PUERTA_BODAS, useValue: puertaBodas },
       BodasStore,
       // Los dobles de Nupcialis no traen «personas importantes»; el editor de
       // secciones lo pide para su vista previa. En la app de Veta lo provee la ruta.
@@ -136,6 +140,7 @@ async function abrir(seccion: SeccionDetalle, extra = '') {
   console.error = (...args: unknown[]) => errores.push(args);
   try {
     await router.navigateByUrl(`/webs/bodas/muestra?seccion=${seccion}${extra}`);
+    await TestBed.inject(BodasStore).cargar();
     const fixture = TestBed.createComponent(BodaAbierta);
     for (let i = 0; i < 4; i++) {
       await esperar();
@@ -259,5 +264,45 @@ describe('el detalle de una boda de Veta', () => {
     await esperar();
     TestBed.inject(ApplicationRef).tick();
     expect(guardar.disabled).toBe(false);
+  });
+
+  it('el texto de la hacienda parte del catálogo, y se puede guardar en él para otras bodas', async () => {
+    const puerta = crearPuertaBodasEnMemoria(
+      [
+        {
+          id: 'muestra',
+          slug: 'muestra',
+          novio: 'Juan',
+          novia: 'María',
+          fecha: '2027-06-12',
+          lanzamiento: null,
+          haciendaId: 'h1',
+          iglesiaId: null,
+          status: 'draft',
+          infoCompleta: false,
+          confirmacionVisible: true,
+          respuestasActivadas: false,
+        },
+      ],
+      [
+        {
+          id: 'h1',
+          tipo: 'hacienda',
+          nombre: 'Hacienda Los Olivos',
+          texto: '<p>Desde Sevilla, por la A-4.</p>',
+        },
+      ],
+    );
+    const { raiz } = await abrir('comoLlegar', '', puerta);
+    const botones = () =>
+      [...raiz.querySelectorAll<HTMLButtonElement>('veta-texto-boda button')].map((b) =>
+        b.textContent?.trim(),
+      );
+    expect(botones()).toContain('Empezar con el texto guardado de Hacienda Los Olivos');
+    expect(botones()).toContain(
+      'Guardar este texto en Hacienda Los Olivos para las próximas bodas',
+    );
+    // La iglesia no tiene sitio del catálogo (boda civil): ni un botón del catálogo.
+    expect(botones().filter((b) => b?.includes('Los Olivos'))).toHaveLength(2);
   });
 });

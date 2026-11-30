@@ -30,6 +30,7 @@ import type { EstadoBoda } from '../../dominio/avisos';
 import { modulosVeta, seccionesVeta, ubicacionesVeta } from '../../dominio/semillas';
 import { leerPlantilla } from './plantillas.firestore';
 import { confirmacionVisible } from '../../dominio/publicacion';
+import { MAX_TEXTO_BODA, textosVacios } from '../../dominio/textos-boda';
 
 /**
  * Las bodas de Veta en Firestore (`weddings/{id}` y `slugs/{slug}`).
@@ -71,11 +72,15 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
           // Todas las lecturas antes de escribir: Firestore no admite leer
           // dentro de una transacción después de una escritura.
           if ((await tx.get(slug(datos.slug))).exists()) throw new Ocupado();
-          const iglesia = await nombreDeLugar(db, tx, datos.iglesiaId);
-          const hacienda = await nombreDeLugar(db, tx, datos.haciendaId);
+          const iglesia = await leerLugar(db, tx, datos.iglesiaId);
+          const hacienda = await leerLugar(db, tx, datos.haciendaId);
+          const alta = camposDelAlta(datos) as { veta: Record<string, unknown> };
 
           tx.set(ref, {
-            ...camposDelAlta(datos),
+            ...alta,
+            // Los textos de la iglesia y la hacienda nacen con los del catálogo
+            // (§4.4): un punto de partida que luego se edita en la boda.
+            veta: { ...alta.veta, textos: textosIniciales(iglesia?.texto, hacienda?.texto) },
             ...documentoInicial(),
             slug: datos.slug,
             createdAt: serverTimestamp(),
@@ -98,7 +103,10 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
           for (const { id, datos } of faqs) {
             tx.set(id ? doc(ref, 'faqs', id) : doc(collection(ref, 'faqs')), datos);
           }
-          for (const { id, ...sitio } of ubicacionesVeta(iglesia, hacienda)) {
+          for (const { id, ...sitio } of ubicacionesVeta(
+            iglesia?.nombre ?? null,
+            hacienda?.nombre ?? null,
+          )) {
             tx.set(doc(ref, 'locations', id), {
               ...sitio,
               address: '',
@@ -171,6 +179,15 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
         return ref.id;
       });
     },
+
+    async guardarTextoDeLugar(id, texto) {
+      return intentar(async () => {
+        await updateDoc(doc(db, 'lugares', id), {
+          texto: texto.slice(0, MAX_TEXTO_BODA * 4),
+          updatedAt: serverTimestamp(),
+        });
+      });
+    },
   };
 }
 
@@ -205,14 +222,31 @@ function documentoInicial(): DocumentData {
   };
 }
 
-async function nombreDeLugar(
+async function leerLugar(
   db: Firestore,
   tx: Transaction,
   id: string | null,
-): Promise<string | null> {
+): Promise<{ nombre: string | null; texto: string } | null> {
   if (!id) return null;
-  const nombre = (await tx.get(doc(db, 'lugares', id))).get('nombre') as unknown;
-  return typeof nombre === 'string' && nombre !== '' ? nombre : null;
+  const snap = await tx.get(doc(db, 'lugares', id));
+  const nombre = snap.get('nombre') as unknown;
+  const texto = snap.get('texto') as unknown;
+  return {
+    nombre: typeof nombre === 'string' && nombre !== '' ? nombre : null,
+    texto: typeof texto === 'string' ? texto : '',
+  };
+}
+
+/** `veta.textos` de una boda nueva: vacíos, salvo los de la iglesia y la hacienda. */
+function textosIniciales(iglesia = '', hacienda = ''): DocumentData {
+  const vacios = textosVacios();
+  return JSON.parse(
+    JSON.stringify({
+      ...vacios,
+      iglesia: { ...vacios.iglesia, html: iglesia },
+      hacienda: { ...vacios.hacienda, html: hacienda },
+    }),
+  ) as DocumentData;
 }
 
 /** Lo del popup, en la forma del documento, para crearlo. */
@@ -311,7 +345,7 @@ function aLugar(id: string, d: DocumentData): Lugar | null {
   const tipo = d['tipo'];
   const nombre = texto(d['nombre']);
   if ((tipo !== 'hacienda' && tipo !== 'iglesia') || !nombre) return null;
-  return { id, tipo: tipo as TipoLugar, nombre };
+  return { id, tipo: tipo as TipoLugar, nombre, texto: texto(d['texto']) };
 }
 
 class Ocupado extends Error {}

@@ -587,6 +587,11 @@
       "normal": "Normal",
       "grande": "Grande",
       "muyGrande": "Muy grande"
+    },
+    "catalogo": {
+      "usar": "Empezar con el texto guardado de {{ nombre }}",
+      "guardar": "Guardar este texto en {{ nombre }} para las próximas bodas",
+      "hecho": "Guardado. Las bodas nuevas con este sitio empezarán con él."
     }
   },
   "usos": {

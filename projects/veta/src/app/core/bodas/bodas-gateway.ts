@@ -48,6 +48,11 @@ export interface Lugar {
   readonly id: string;
   readonly tipo: TipoLugar;
   readonly nombre: string;
+  /**
+   * El texto de este sitio para las bodas nuevas (§4.4), HTML de Jodit. Cada
+   * boda lo copia al nacer y luego lo edita a su aire. Vacío si no hay.
+   */
+  readonly texto?: string;
 }
 
 export type FalloBodas = 'slug-ocupado' | 'sin-permiso' | 'red' | 'error';
@@ -64,6 +69,8 @@ export interface PuertaBodas {
   cambiarEstado(id: string, estado: EstadoBoda): Promise<Resultado>;
   listarLugares(): Promise<Resultado<readonly Lugar[]>>;
   crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>>;
+  /** El texto del sitio para las próximas bodas. No toca las que ya lo copiaron. */
+  guardarTextoDeLugar(id: string, texto: string): Promise<Resultado>;
 }
 
 export const PUERTA_BODAS = new InjectionToken<PuertaBodas>('PUERTA_BODAS');
@@ -114,6 +121,10 @@ export function crearPuertaBodasEnMemoria(
       const id = `${tipo}-${siguiente++}`;
       lugares = [...lugares, { id, tipo, nombre }];
       return ok(id);
+    },
+    async guardarTextoDeLugar(id, texto) {
+      lugares = lugares.map((l) => (l.id === id ? { ...l, texto } : l));
+      return ok(undefined);
     },
   };
 }

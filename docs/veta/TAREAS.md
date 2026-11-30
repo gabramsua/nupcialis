@@ -145,8 +145,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 
 ## Surgido
 
-- [ ] La rama tenía un `.git/rebase-apply` vacío del 26 de noviembre (git decía «You are
-      currently rebasing»). No lo he tocado: es de Gabriel.
+- [x] La rama tenía un `.git/rebase-apply` vacío del 26 de noviembre: quitado con
+      `git rebase --quit` (2026-11-30, a petición de Gabriel).
 - [ ] `npm test` ahora es `ng test nupcialis`: con dos proyectos, `ng test` a secas
       corre solo el primero, pero mejor explícito.
 
@@ -163,8 +163,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Textos de la boda (portada, iglesia y hacienda) con Jodit y fuente a elegir;
       saneados en la proyección. La portada los enseña con `np-portada-extra`, un hueco
       nuevo de Nupcialis debajo de la cuenta atrás (vacío en Nupcialis).
-- [ ] El catálogo de lugares aún no tiene texto propio, así que al elegir uno no se
-      copia nada como punto de partida (§4.4).
+- [x] El catálogo de lugares tiene texto propio (§4.4): se copia al crear la boda y
+      se guarda desde la boda para las siguientes.
 
 ## Iteración: vista previa y pestañas
 
@@ -204,3 +204,18 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       Todos los desplegables de Veta con su flecha.
 - [ ] **Gabriel**: desplegar functions (la proyección lleva el texto nuevo de «Cómo
       llegar») y mirar los autobuses en un móvil.
+
+## Iteración: repaso de las ocho plantillas
+
+- [x] `/dev/web`: la web de Veta con todo relleno, sin Firebase, para las capturas.
+- [x] «Cómo llegar» a ancho cero en Acuarela (y Sevillana): la V/«>» se decide con
+      `ResizeObserver` sobre la sección, no con `@container`, y los envoltorios de
+      Nupcialis se estiran en Veta (`styles.scss`).
+- [x] Botones bajo las imágenes por encima de la imagen siguiente y más compactos.
+- [x] Nombres largos: las plantillas miden los títulos en `cqi` (en la web vale lo
+      mismo que `vw`; en la vista previa, el ancho del marco) y parten un nombre que
+      no cabe en vez de salirse. Moderna, algo más pequeña en móvil.
+- [x] Autobuses en fila: salida y destino en dos columnas, alineados a la izquierda
+      aunque la plantilla centre.
+- [x] Repasadas las 8 plantillas a 360, 390/430 y 1280 px y en el marco de la vista
+      previa: sin desbordes ni errores de consola.
