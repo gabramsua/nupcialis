@@ -47,6 +47,8 @@ export function varianteVeta(bodaId: string): VariantePanel {
     categoriasFaq: false,
     // Regalos: la cuenta sí, la lista no (Gabriel, 2026-11-30).
     listaDeRegalos: false,
+    // Dos Bizum, el de cada novio (Gabriel, 2026-11-30).
+    dosBizum: true,
     // Lo manda Carmen a los novios, una vez, con la web publicada: plegado.
     compartirWeb: {
       plegado: true,

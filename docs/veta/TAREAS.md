@@ -219,3 +219,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       aunque la plantilla centre.
 - [x] Repasadas las 8 plantillas a 360, 390/430 y 1280 px y en el marco de la vista
       previa: sin desbordes ni errores de consola.
+
+## Iteración: dos Bizum
+
+- [x] Regalos con un segundo Bizum y el nombre de quién es cada uno
+      (`VariantePanel.dosBizum`; `content.gifts.segundoBizum`, `bizumDe`,
+      `segundoBizumDe`). La web enseña «Bizum de Juan» y «Bizum de María».
+- [ ] **Gabriel**: desplegar functions para que `vetaRegalosAbiertos` sirva los
+      campos nuevos (el saneado de la aportación los incluye).

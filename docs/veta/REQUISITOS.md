@@ -205,19 +205,19 @@ abierto sobre la boda elegida. Lo que entra:
 Las pestañas de la boda, en este orden: **Datos, Diseño, Web, Portada, Acuarelas,
 Programa, Cómo llegar, Autobuses, Formulario, Regalos y Preguntas frecuentes**.
 
-| Pantalla de Nupcialis        | En Veta                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| Datos de la boda             | Sí, **sin** «Cómo entran los invitados», «Acompañantes» ni «Lugares» (tienen pestaña) |
-| Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada           |
-| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                  |
-| Portada                      | **Nuevo**: la acuarela o foto de portada y su texto                                   |
-| Acuarelas de la boda         | **Nuevo**: galería pequeña con las imágenes de esta boda (§6.5)                       |
-| Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                         |
-| Cómo llegar (mapa)           | Sí, y además las plantillas de imágenes de Veta (§5.4)                                |
-| Autobuses                    | Sí, íntegro                                                                           |
-| Formulario de confirmaciones | Sí, sobre las preguntas copiadas al crear la boda (§6.1). Sin preguntas por invitado  |
-| Regalos                      | Solo la cuenta y su visibilidad. **Sin lista de regalos**                             |
-| Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                        |
+| Pantalla de Nupcialis        | En Veta                                                                                               |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Datos de la boda             | Sí, **sin** «Cómo entran los invitados», «Acompañantes» ni «Lugares» (tienen pestaña)                 |
+| Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada                           |
+| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                                  |
+| Portada                      | **Nuevo**: la acuarela o foto de portada y su texto                                                   |
+| Acuarelas de la boda         | **Nuevo**: galería pequeña con las imágenes de esta boda (§6.5)                                       |
+| Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                                         |
+| Cómo llegar (mapa)           | Sí, y además las plantillas de imágenes de Veta (§5.4)                                                |
+| Autobuses                    | Sí, íntegro                                                                                           |
+| Formulario de confirmaciones | Sí, sobre las preguntas copiadas al crear la boda (§6.1). Sin preguntas por invitado                  |
+| Regalos                      | La cuenta, **dos Bizum** (el de cada novio, con su nombre) y la visibilidad. **Sin lista de regalos** |
+| Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                                        |
 
 **Mandar la web a los novios**: en «La web», plegado. Un mensaje de Carmen a los
 novios con el enlace de su boda, para cuando esté publicada; por WhatsApp o
