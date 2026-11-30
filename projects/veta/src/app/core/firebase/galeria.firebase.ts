@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import {
+  Timestamp,
   collection,
   deleteDoc,
   doc,
@@ -9,7 +10,10 @@ import {
   updateDoc,
   type DocumentData,
 } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import { ref, uploadBytesResumable } from 'firebase/storage';
+
+import { FIREBASE_FUNCTIONS } from '@nupcialis/core/firebase/functions.providers';
 
 import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
 import { FIREBASE_STORAGE } from '@nupcialis/core/firebase/storage.providers';
@@ -29,6 +33,7 @@ import {
 export function crearPuertaGaleriaFirebase(): PuertaGaleria {
   const db = inject(FIRESTORE);
   const storage = inject(FIREBASE_STORAGE);
+  const functions = inject(FIREBASE_FUNCTIONS);
   // Por defecto el SDK reintenta una subida fallida durante 10 minutos sin
   // decir nada: la barra se queda llena y parece colgada. Con un minuto, un
   // fallo de verdad (permisos, App Check, red) aparece pronto y con su motivo.
@@ -140,6 +145,12 @@ export function crearPuertaGaleriaFirebase(): PuertaGaleria {
         return ficha.id;
       }),
 
+    reprocesar: (id) =>
+      intentar(async () => {
+        await httpsCallable(functions, 'vetaReprocesarImagen', { timeout: 300_000 })({ id });
+        return null;
+      }),
+
     renombrar: (id, nombre) =>
       intentar(async () => {
         await updateDoc(doc(galeria, id), { nombre });
@@ -187,6 +198,7 @@ function aImagen(id: string, d: DocumentData): Imagen | null {
     tipo: tipo as TipoOriginal,
     variantes: leerVariantes(d['variantes']),
     fallida: d['fallida'] === true,
+    creadaEn: d['creadaEn'] instanceof Timestamp ? d['creadaEn'].toMillis() : null,
   };
 }
 

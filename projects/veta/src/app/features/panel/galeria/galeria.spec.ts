@@ -33,6 +33,7 @@ function imagen(id: string, carpetaId: string, extra: Partial<Imagen> = {}): Ima
     tipo: 'image/png',
     variantes: VARIANTES,
     fallida: false,
+    creadaEn: null,
     ...extra,
   };
 }
@@ -151,5 +152,16 @@ describe('la galería de Carmen', () => {
     expect(dialogo).toContain('Lo usan 7 bodas');
     expect(dialogo).toContain('7 archivadas');
     expect(dialogo).toContain('Todas están archivadas');
+  });
+
+  it('una imagen fallida, o que lleva demasiado preparándose, se puede reintentar', async () => {
+    puerta.imagenes = [
+      imagen('Vieja', 'iglesias', { variantes: {}, creadaEn: Date.now() - 10 * 60 * 1000 }),
+    ];
+    const { raiz, asentar, boton } = await montar();
+    expect(raiz.textContent).toContain('Está tardando demasiado');
+    boton('Reintentar')!.click();
+    await asentar();
+    expect(puerta.reprocesadas.length).toBe(1);
   });
 });

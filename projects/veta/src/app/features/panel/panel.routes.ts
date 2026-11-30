@@ -110,6 +110,8 @@ export const panelRoutes: Routes = [
           { provide: PUERTA_AJUSTES, useFactory: crearPuertaAjustesFirestore },
           // La galería la usan su pantalla y el detalle de cada boda.
           provideFirebaseStorage(),
+          // Para «Reintentar» de la galería (vetaReprocesarImagen).
+          provideFirebaseFunctions(),
           { provide: PUERTA_GALERIA, useFactory: crearPuertaGaleriaFirebase },
           { provide: PUERTA_FUENTES, useFactory: crearPuertaFuentesFirebase },
           // Aquí y no en la pantalla del listado: el badge de avisos del menú

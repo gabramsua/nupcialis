@@ -70,6 +70,18 @@ export interface Imagen {
   readonly variantes: Variantes;
   /** El servidor no ha podido sacar variantes (fichero roto, formato raro). */
   readonly fallida: boolean;
+  /** Cuándo se creó la ficha (ms), para saber si está tardando demasiado. */
+  readonly creadaEn: number | null;
+}
+
+/** Más de esto sin variantes ya no es «preparando»: algo ha fallado. */
+export const ESPERA_MAXIMA_MS = 2 * 60 * 1000;
+
+/** ¿Se le ofrece «Reintentar»? Si falló, o si lleva demasiado sin terminar. */
+export function atascada(imagen: Imagen, ahora: number): boolean {
+  if (imagen.fallida) return true;
+  if (lista(imagen) || imagen.creadaEn === null) return false;
+  return ahora - imagen.creadaEn > ESPERA_MAXIMA_MS;
 }
 
 export interface Carpeta {

@@ -469,7 +469,10 @@
     "quitar": "Quitar",
     "elegirTitulo": "Elegir: {{ que }}",
     "subirAqui": "Subir a la carpeta de esta boda",
-    "terminando": "Terminando…"
+    "terminando": "Terminando…",
+    "tarda": "Está tardando demasiado",
+    "reintentar": "Reintentar",
+    "reintentando": "Reintentando…"
   },
   "publico": {
     "programa": "Programa de la boda",

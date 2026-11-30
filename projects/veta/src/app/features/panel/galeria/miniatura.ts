@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
-import { lista, srcset, type Imagen } from '../../../dominio/galeria';
+import { GaleriaStore } from '../../../core/galeria/galeria.store';
+import { atascada, lista, srcset, type Imagen } from '../../../dominio/galeria';
 
 /**
  * Una imagen de la galería en pequeño. Mientras el servidor saca las variantes
@@ -16,10 +17,22 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t; prefix: 'veta.galeria'">
-      @if (imagen().fallida) {
+      @if (reintentando()) {
+        <span class="vm__estado">
+          <np-icon name="spinner-gap" class="vm__gira" />
+          {{ t('reintentando') }}
+        </span>
+      } @else if (atascada()) {
+        <!--
+          Falló, o lleva más de dos minutos sin terminar: se dice y se ofrece
+          volver a intentarlo, nunca «Preparando…» para siempre.
+        -->
         <span class="vm__estado vm__estado--mal">
           <np-icon name="warning" />
-          {{ t('fallida') }}
+          {{ imagen().fallida ? t('fallida') : t('tarda') }}
+          <button type="button" class="vm__reintentar" (click)="reintentar($event)">
+            {{ t('reintentar') }}
+          </button>
         </span>
       } @else if (preparada()) {
         <img
@@ -72,6 +85,16 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
     .vm__estado--mal {
       color: var(--np-declined-fg);
     }
+    .vm__reintentar {
+      min-block-size: 2rem;
+      padding-inline: var(--np-space-2);
+      border: 1px solid currentColor;
+      border-radius: var(--np-radius-md);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
     .vm__gira {
       animation: girar 1.2s linear infinite;
     }
@@ -81,6 +104,16 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
       }
     }
     @media (prefers-reduced-motion: reduce) {
+      .vm__reintentar {
+        min-block-size: 2rem;
+        padding-inline: var(--np-space-2);
+        border: 1px solid currentColor;
+        border-radius: var(--np-radius-md);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
       .vm__gira {
         animation: none;
       }
@@ -88,7 +121,17 @@ import { lista, srcset, type Imagen } from '../../../dominio/galeria';
   `,
 })
 export class Miniatura {
+  private readonly store = inject(GaleriaStore);
+
   readonly imagen = input.required<Imagen>();
+  protected readonly atascada = computed(() => atascada(this.imagen(), this.store.ahora()));
+  protected readonly reintentando = computed(() => this.store.reintentando().has(this.imagen().id));
+
+  protected reintentar(evento: Event): void {
+    // Dentro del selector, la miniatura va en un botón: que no la elija.
+    evento.stopPropagation();
+    void this.store.reprocesar(this.imagen().id);
+  }
   protected readonly preparada = computed(() => lista(this.imagen()));
   protected readonly set = computed(() => srcset(this.imagen().variantes));
 }

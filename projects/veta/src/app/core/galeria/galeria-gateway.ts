@@ -44,6 +44,8 @@ export interface PuertaGaleria {
   ): Promise<Resultado<string>>;
   renombrar(id: string, nombre: string): Promise<Resultado>;
   mover(id: string, carpetaId: string): Promise<Resultado>;
+  /** Vuelve a pedir al servidor las variantes de una imagen ya subida. */
+  reprocesar(id: string): Promise<Resultado>;
   /** Borra la ficha; el servidor borra el original y las variantes. */
   borrar(id: string): Promise<Resultado>;
   /** Las bodas que la usan, para avisar antes de borrar (§6.5). */
@@ -113,6 +115,7 @@ export class PuertaGaleriaEnMemoria implements PuertaGaleria {
       tipo: datos.tipo,
       variantes: {},
       fallida: false,
+      creadaEn: Date.now(),
     });
     void rutaOriginal(id, datos.tipo);
     this.avisar();
@@ -123,6 +126,15 @@ export class PuertaGaleriaEnMemoria implements PuertaGaleria {
   procesar(id: string, variantes: Variantes, ancho = 3000, alto = 2000): void {
     this.imagenes = this.imagenes.map((i) => (i.id === id ? { ...i, variantes, ancho, alto } : i));
     this.avisar();
+  }
+
+  readonly reprocesadas: string[] = [];
+
+  async reprocesar(id: string) {
+    this.reprocesadas.push(id);
+    this.imagenes = this.imagenes.map((i) => (i.id === id ? { ...i, fallida: false } : i));
+    this.avisar();
+    return ok(null);
   }
 
   async renombrar(id: string, nombre: string) {

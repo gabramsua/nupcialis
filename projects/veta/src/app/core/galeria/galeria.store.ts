@@ -33,6 +33,11 @@ export class GaleriaStore {
   readonly fallo = signal<FalloGaleria | null>(null);
   readonly subidas = signal<readonly Subida[]>([]);
 
+  /** La hora, cada medio minuto: para ver cuándo una imagen lleva demasiado preparándose. */
+  readonly ahora = signal(Date.now());
+  /** Las que se están reintentando ahora mismo. */
+  readonly reintentando = signal<ReadonlySet<string>>(new Set());
+
   /** Solo las que ya tienen sus variantes: las únicas que se pueden poner en una web. */
   readonly listas = computed(() => this.imagenes().filter((i) => lista(i)));
 
@@ -46,7 +51,19 @@ export class GaleriaStore {
       },
       (f) => this.fallo.set(f),
     );
-    inject(DestroyRef).onDestroy(dejar);
+    const reloj = setInterval(() => this.ahora.set(Date.now()), 30_000);
+    inject(DestroyRef).onDestroy(() => {
+      dejar();
+      clearInterval(reloj);
+    });
+  }
+
+  /** «Reintentar»: el servidor vuelve a sacar las variantes del original. */
+  async reprocesar(id: string): Promise<void> {
+    this.reintentando.update((s) => new Set([...s, id]));
+    const r = await this.puerta.reprocesar(id);
+    this.reintentando.update((s) => new Set([...s].filter((x) => x !== id)));
+    if (!r.ok) this.fallo.set(r.fallo);
   }
 
   imagen(id: string | null | undefined): Imagen | null {
