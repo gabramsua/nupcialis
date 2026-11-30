@@ -34,9 +34,12 @@ import {
  * caracteres de texto —sin imágenes ni iconos nuevos—, así que no pesa en la
  * web pública.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-sevillana',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpFaqsPublicas,
     NpCronologiaPublica,
@@ -100,6 +103,7 @@ import {
               }
             </div>
           }
+          <np-portada-extra />
         </div>
 
         <div class="sevillana__azulejos" aria-hidden="true"></div>

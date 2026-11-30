@@ -33,9 +33,12 @@ import {
  * es lo que tiene que dar un catálogo: no cinco variaciones del mismo gris, sino
  * opciones que una pareja reconozca como suyas o como ajenas de un vistazo.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-botanica',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpIcon,
     NpFaqsPublicas,
@@ -102,6 +105,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {

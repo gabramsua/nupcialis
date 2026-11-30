@@ -34,9 +34,12 @@ import {
  * manda la reserva de esta plantilla. Así una boda recién creada ya se ve bien
  * sin que nadie haya tocado un selector de color.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-clasica',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpIcon,
     NpFaqsPublicas,
@@ -110,6 +113,7 @@ import {
               }
             </div>
           }
+          <np-portada-extra />
         </div>
       </main>
 

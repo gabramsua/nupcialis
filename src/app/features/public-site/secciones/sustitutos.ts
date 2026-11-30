@@ -12,7 +12,9 @@ import { InjectionToken, type Type } from '@angular/core';
  * boda**, leyendo sus señales: si una boda de Veta tiene el programa en modo
  * timeline, devuelve `null` y sale la cronología de Nupcialis.
  */
-export type SeccionSustituible = 'cronologia' | 'mapa';
+export type SeccionSustituible = 'cronologia' | 'mapa' | 'portada';
+// 'portada' no sustituye nada: es lo que va **debajo** de la cuenta atrás en la
+// portada (`portada-extra.ts`). En Nupcialis, nada.
 
 export type Sustitutos = (tipo: SeccionSustituible) => Type<unknown> | null;
 

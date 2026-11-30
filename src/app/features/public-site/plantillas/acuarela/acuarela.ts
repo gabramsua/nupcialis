@@ -35,9 +35,12 @@ import {
  * degradados, para que el hueco no parezca un fallo. Nada de esto usa
  * imágenes ajenas: son degradados de CSS.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-acuarela',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpFaqsPublicas,
     NpCronologiaPublica,
@@ -103,6 +106,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {

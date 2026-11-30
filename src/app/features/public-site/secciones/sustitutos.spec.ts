@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { provideIconSprite } from '../../../design-system/icons/icon-sprite.providers';
 import { NpCronologiaPublica } from '../cronologia/cronologia-publica';
 import { NpMapaLlamada } from '../mapa/mapa-llamada';
+import { NpPortadaExtra } from './portada-extra';
 import { SUSTITUTOS_DE_SECCION, type Sustitutos } from './sustitutos';
 
 @Component({ selector: 'np-de-otro', template: '<p class="de-otro">de otro producto</p>' })
@@ -49,5 +50,13 @@ describe('secciones sustituibles', () => {
     expect(montar(NpMapaLlamada, solo('cronologia')).querySelector('.de-otro')).toBeNull();
     TestBed.resetTestingModule();
     expect(montar(NpMapaLlamada, solo('mapa')).querySelector('.de-otro')).not.toBeNull();
+  });
+
+  it('la portada solo pinta algo si otro producto lo pone', () => {
+    expect(montar(NpPortadaExtra, null).querySelector('.de-otro')).toBeNull();
+    TestBed.resetTestingModule();
+    expect(
+      montar(NpPortadaExtra, (t) => (t === 'portada' ? DeOtro : null)).querySelector('.de-otro'),
+    ).not.toBeNull();
   });
 });

@@ -35,9 +35,12 @@ import {
  * ornamento es CSS y caracteres de texto —sin imágenes ni iconos nuevos—, así
  * que no pesa en la web pública.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-cottage',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpFaqsPublicas,
     NpCronologiaPublica,
@@ -113,6 +116,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {

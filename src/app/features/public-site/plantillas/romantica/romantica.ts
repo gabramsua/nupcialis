@@ -33,9 +33,12 @@ import {
  * rosado muy claro, letra manuscrita para los nombres y un serif de lectura
  * cómoda para el resto.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-romantica',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpIcon,
     NpFaqsPublicas,
@@ -102,6 +105,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {

@@ -33,9 +33,12 @@ import {
  * mayúsculas y un único color de acento. Para parejas que quieren una web que
  * parezca un cartel.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-moderna',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpIcon,
     NpFaqsPublicas,
@@ -102,6 +105,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {

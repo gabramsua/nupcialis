@@ -33,9 +33,12 @@ import {
  * quieren que se note el trabajo manual. Todo el ornamento es CSS y caracteres
  * de texto —sin imágenes ni iconos nuevos—, así que no pesa en la web pública.
  */
+import { NpPortadaExtra } from '../../secciones/portada-extra';
+
 @Component({
   selector: 'np-plantilla-barroca',
   imports: [
+    NpPortadaExtra,
     TranslocoDirective,
     NpFaqsPublicas,
     NpCronologiaPublica,
@@ -101,6 +104,7 @@ import {
             }
           </div>
         }
+        <np-portada-extra />
       </main>
 
       @for (seccion of secciones(); track seccion.id) {
