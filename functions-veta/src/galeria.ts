@@ -29,10 +29,10 @@ import {
   urlPublica,
 } from '../../projects/veta/src/app/dominio/galeria';
 import { reproyectarBodasConImagen } from './proyeccion-veta';
-import { REGION } from './region';
+import { REGION, REGION_BUCKET } from './region';
 
 export const vetaVariantesImagen = onObjectFinalized(
-  { region: REGION, memory: '2GiB', timeoutSeconds: 300, cpu: 2 },
+  { region: REGION_BUCKET, memory: '2GiB', timeoutSeconds: 300, cpu: 2 },
   async (evento) => {
     const ruta = evento.data.name;
     const id = idDeRutaOriginal(ruta);
