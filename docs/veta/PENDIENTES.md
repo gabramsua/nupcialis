@@ -7,7 +7,7 @@ se marca aquí como cerrada.
 | Id   | Asunto                                      | Estado                        |
 | ---- | ------------------------------------------- | ----------------------------- |
 | V-01 | Mención a Nupcialis en las webs             | Apagada, en standby           |
-| V-02 | Dominio definitivo                          | **Esperando a Carmen**        |
+| V-02 | Dominio                                     | Cerrada: ecveta.com           |
 | V-03 | Gestión del catálogo de haciendas/iglesias  | Cerrada: desde el popup       |
 | V-04 | Indexación en buscadores                    | Cerrada: sí salen en Google   |
 | V-05 | Número de colores y papel de cada uno       | **Esperando a Carmen**        |
@@ -17,13 +17,14 @@ se marca aquí como cerrada.
 | V-09 | Umbrales de los avisos por defecto          | Cerrada: 60/30/30, editables  |
 | V-10 | Cuándo salta el aviso de acuarelas          | **Gabriel lo piensa**         |
 | V-11 | Fuentes por plantilla o elegidas            | Cerrada: Carmen las elige     |
-| V-12 | Reiniciar si los novios pierden el enlace   | Supuesto, a validar           |
-| V-13 | `vercel.json` de Nupcialis                  | Cambiado, a validar           |
+| V-12 | Reiniciar si los novios pierden el enlace   | Cerrada: nunca se borran      |
+| V-13 | `vercel.json` de Nupcialis                  | Cerrada: rama por proyecto    |
 | V-14 | Publicar sin confirmaciones                 | Cerrada: se puede publicar    |
 | V-15 | Volver a las respuestas sin el enlace       | Cerrada: el móvil lo recuerda |
-| V-16 | Botones de Google Maps en las composiciones | Supuesto, a validar           |
-| V-17 | Programa en imagen sin imagen elegida       | Supuesto, a validar           |
-| V-18 | Dónde salen los textos de iglesia/hacienda  | Supuesto, a validar           |
+| V-16 | Botones de Google Maps en las composiciones | Cerrada: bajo cada imagen     |
+| V-17 | Programa en imagen sin imagen elegida       | Cerrada: esqueleto            |
+| V-18 | Dónde salen los textos de iglesia/hacienda  | Cerrada: en «Cómo llegar»     |
+| V-19 | Llave de emergencia de las respuestas       | **Abierta**: decide Gabriel   |
 
 ---
 
@@ -33,11 +34,12 @@ Marca blanca total por ahora (respuesta 4). Quedará un interruptor de configura
 apagado, para poner un «hecho con Nupcialis» en el pie si algún día se acuerda. No se
 construye hasta que haga falta.
 
-### V-02 · Dominio — **esperando a Carmen**
+### V-02 · Dominio — **cerrada**
 
-Carmen está decidiéndolo (respuesta 34). Mientras, `environment.prod.ts` lleva
-`dominio-veta-pendiente.com`. Hace falta antes de V4.5 y para la redirección de
-`vetaec.com/webs`.
+`ecveta.com` (Gabriel, 2026-11-30): el panel en `ecveta.com/webs`, las bodas en
+`<slug>.ecveta.com`, y `ecveta.com` sigue enseñando la web de Carmen
+(`veta-estudio-creativo.web.app`) a través de Vercel. Aún sin comprar. Los pasos, en
+`PARA-GABRIEL.md` §4. `environment.prod.ts` ya lleva `ecveta.com`.
 
 ### V-03 · Haciendas e iglesias — **cerrada**
 
@@ -107,22 +109,25 @@ La plantilla pone su pareja de fuentes por defecto y Carmen puede cambiar la de
 títulos y la de texto en «Diseño», y la de los textos con Jodit (portada, hacienda,
 iglesia). Cada fuente se ve escrita en su propia letra al elegirla.
 
-### V-12 · Si los novios pierden el enlace — **a validar**
+### V-12 · Las respuestas no se pierden nunca — **cerrada**
 
-Con el cifrado, nadie puede recuperar las respuestas sin el enlace: es el precio de que
-nadie más pueda leerlas. Supuesto: Carmen puede **reiniciar** las claves de una boda
-(nuevo enlace de activación); las respuestas anteriores quedan **ilegibles para
-siempre** y el panel lo dice antes con todas las letras. Conviene decírselo a los
-novios al darles el enlace: «guardadlo bien».
+Gabriel (2026-11-30): «en ningún caso podemos perder las respuestas; no es
+negociable». Por eso **nada borra sobres**: reiniciar la activación archiva las llaves
+de antes (`privado/llaves-<generación>`) y deja los sobres donde están, marcados con
+su generación. Un enlace viejo sigue abriendo sus respuestas para siempre, y se puede
+cambiar igual que el nuevo. Lo único que sigue siendo verdad es lo que pide el
+cifrado: si los novios pierden **todas** las copias de su enlace, nadie puede abrirlas
+(ni Carmen ni Gabriel), aunque sigan guardadas.
 
-### V-13 · El «Ignored Build Step» de Nupcialis — **cambiado, a validar**
+**Abierto** (ver V-19): si eso tampoco puede pasar, hace falta una llave de
+emergencia, y eso cambia quién puede leer.
 
-Para que un cambio solo de Veta no despliegue Nupcialis, el `ignoreCommand` de la raíz
-pasa de «solo `main`» a «solo `main` **y** si cambia algo fuera de `projects/veta` y
-`docs/veta`». Compara con el último despliegue (`VERCEL_GIT_PREVIOUS_SHA`); si git no
-puede comparar, construye, que es el fallo seguro. Si prefieres no tocar el despliegue
-de Nupcialis ahora, se revierte esa línea y Nupcialis seguirá construyendo en cada push
-a `main`.
+### V-13 · Vercel: Nupcialis y Veta no se pisan — **cerrada**
+
+Lo que importa (Gabriel): un cambio en Nupcialis no afecta a Veta ni al revés. Cada
+proyecto de Vercel tiene su rama de producción: Nupcialis `main`, Veta `veta/webs`.
+Además, Nupcialis no construye si solo cambia `projects/veta` o `docs/veta`, y Veta no
+construye en otras ramas. Qué tocar en Vercel: `PARA-GABRIEL.md` §2.
 
 ### V-14 · Publicar sin confirmaciones — **cerrada**
 
@@ -139,22 +144,32 @@ lleva a sus respuestas. Riesgo asumido: quien tenga su móvil desbloqueado puede
 igual que su WhatsApp. Si el enlace recordado deja de valer (lo cambió el otro), se
 olvida solo.
 
-### V-16 · Botones de Google Maps en las composiciones — **supuesto, a validar**
+### V-16 · Botones de Google Maps en las composiciones — **cerrada**
 
-El encargo pone los botones a Google Maps solo bajo la opción A (una imagen). En las
-composiciones 1–4 no hay botones: las imágenes, el texto y el autobús. **Pregunta para
-Carmen**: ¿los quiere también en las composiciones? Es quitar una condición.
+Debajo de cada imagen (Gabriel): bajo la primera, la ceremonia; bajo la segunda, la
+celebración (en una civil, la primera es la celebración). Se agruparán si no queda
+bien.
 
-### V-17 · Programa en imagen sin imagen — **supuesto, a validar**
+### V-17 · Programa en imagen sin imagen — **cerrada**
 
-Si Carmen deja el programa en «imagen» pero aún no ha elegido ninguna (o se está
-procesando), la web enseña la cronología de Nupcialis (vacía: «el programa llegará
-pronto») en vez de un hueco. Lo mismo con «Cómo llegar» incompleto: sale el mapa.
+Un esqueleto con la forma de una acuarela (Gabriel), nunca el timeline. La proyección
+lo marca como `pendiente`.
 
-### V-18 · Dónde salen los textos de la iglesia y la hacienda — **supuesto, a validar**
+### V-18 · Dónde salen los textos de la iglesia y la hacienda — **cerrada**
 
-El encargo pide un texto propio de la hacienda y otro de la iglesia, con Jodit y fuente,
-pero no dice dónde se ven. Los he puesto en «Cómo llegar», debajo de las imágenes y los
-botones: primero la iglesia y luego la hacienda, y después el texto general. Solo salen
-cuando «Cómo llegar» de Carmen está completo (si no, se ve el mapa de Nupcialis).
-**Pregunta para Carmen**: ¿ahí, o en otro sitio?
+En «Cómo llegar», de momento (Gabriel). Moverlos es fácil.
+
+### V-19 · ¿Llave de emergencia para las respuestas? — **abierta, decide Gabriel**
+
+Con V-12 ya no se borra nada. Queda un caso: que los novios pierdan **todas** las
+copias de su enlace (los dos móviles, el WhatsApp, el QR descargado). Entonces las
+respuestas siguen guardadas pero nadie puede abrirlas. Dos caminos, y no hay un
+tercero que dé las dos cosas:
+
+1. **Como ahora**: solo los novios pueden leerlas, nunca nadie más. Para que perderlas
+   sea casi imposible ya hay varias copias (el móvil lo recuerda, el QR para la
+   pareja, «Enviar»). Se podría añadir un PDF con el enlace al activar.
+2. **Llave de emergencia**: al activar, la llave se guarda también cifrada para una
+   llave de recuperación que custodias tú, fuera de internet (un fichero en un USB).
+   Si los novios lo pierden todo, tú puedes recuperarla. A cambio, **tú podrías leer
+   las respuestas**, lo que hoy no es posible y contradice «ni Carmen ni yo».

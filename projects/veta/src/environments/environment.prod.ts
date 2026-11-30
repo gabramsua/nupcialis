@@ -16,7 +16,7 @@ export const environment: AppEnvironment = {
   name: 'prod',
   production: true,
   // El dominio definitivo está por decidir (V-02).
-  rootDomain: 'dominio-veta.com',
+  rootDomain: 'ecveta.com',
   firebase: {
     apiKey: 'AIzaSyBQiEIUT99P2M8i1Ldf-xj-ODgyqTZ30_0',
     authDomain: 'veta-webs.firebaseapp.com',

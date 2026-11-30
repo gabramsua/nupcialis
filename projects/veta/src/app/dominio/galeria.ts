@@ -120,20 +120,5 @@ export function nombreDeFichero(nombre: string): string {
   return (sin || nombre).slice(0, 120);
 }
 
-/** Para avisar al borrar una imagen usada: separadas archivadas y en uso (§6.5). */
-export interface UsoDeImagen {
-  readonly weddingId: string;
-  readonly nombres: string;
-  readonly fecha: string | null;
-  readonly status: 'draft' | 'active' | 'archived';
-}
-
-export function repartirUsos(usos: readonly UsoDeImagen[]): {
-  enUso: readonly UsoDeImagen[];
-  archivadas: readonly UsoDeImagen[];
-} {
-  return {
-    enUso: usos.filter((u) => u.status !== 'archived'),
-    archivadas: usos.filter((u) => u.status === 'archived'),
-  };
-}
+/** Las bodas que usan una imagen: ver `usos.ts`. */
+export type { UsoEnBoda as UsoDeImagen } from './usos';

@@ -7,7 +7,6 @@ import {
   lista,
   nombreDeCarpeta,
   nombreDeFichero,
-  repartirUsos,
   rutaOriginal,
   rutaVariante,
   srcset,
@@ -59,15 +58,5 @@ describe('la galería', () => {
     expect(nombreDeCarpeta('  Iglesias   de Sevilla ')).toBe('Iglesias de Sevilla');
     expect(nombreDeCarpeta('   ')).toBeNull();
     expect(nombreDeFichero('San Telmo.PNG')).toBe('San Telmo');
-  });
-
-  it('reparte los usos entre archivadas y en uso', () => {
-    const r = repartirUsos([
-      { weddingId: 'a', nombres: 'A', fecha: null, status: 'active' },
-      { weddingId: 'b', nombres: 'B', fecha: null, status: 'archived' },
-      { weddingId: 'c', nombres: 'C', fecha: null, status: 'draft' },
-    ]);
-    expect(r.enUso.map((u) => u.weddingId)).toEqual(['a', 'c']);
-    expect(r.archivadas.map((u) => u.weddingId)).toEqual(['b']);
   });
 });

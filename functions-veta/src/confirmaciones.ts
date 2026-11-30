@@ -59,7 +59,10 @@ const OPCIONES = { region: REGION, enforceAppCheck: EXIGIR_APP_CHECK } as const;
 
 interface EntradaActivacion {
   readonly weddingId?: unknown;
-  /** Borra las claves y los sobres de antes. Las respuestas viejas se pierden. */
+  /**
+   * Nuevo código aunque ya esté activada (V-12). **No borra nada**: las llaves de
+   * antes se archivan y sus respuestas siguen abriéndose con el enlace de antes.
+   */
   readonly reiniciar?: unknown;
 }
 
@@ -76,12 +79,23 @@ export const vetaCrearActivacion = onCall<EntradaActivacion>(OPCIONES, async (pe
     if (peticion.data?.reiniciar !== true) {
       throw new HttpsError('failed-precondition', 'ya-activada');
     }
-    // Reiniciar (V-12): sin la clave vieja nadie puede abrir los sobres viejos,
-    // así que se borran con ella. El panel lo ha avisado antes.
-    await db().recursiveDelete(boda.collection('sobres'));
-    await respuestas.delete();
-    await boda.update({ 'veta.respuestasActivadasEn': FieldValue.delete() });
+    // Reiniciar (V-12) **nunca pierde respuestas**: las llaves de ahora se
+    // archivan en `privado/llaves-<generación>` y los sobres se quedan donde
+    // están, marcados con su generación. Si los novios encuentran el enlace
+    // viejo, sigue abriendo las suyas.
+    await db().runTransaction(async (tx) => {
+      const actuales = await tx.get(respuestas);
+      if (!actuales.exists) return;
+      const gen = generacionDe(actuales.data());
+      tx.set(boda.collection('privado').doc(`llaves-${gen}`), {
+        ...actuales.data(),
+        archivadaEn: FieldValue.serverTimestamp(),
+      });
+      tx.delete(respuestas);
+      tx.update(boda, { 'veta.respuestasActivadasEn': FieldValue.delete() });
+    });
   }
+  const siguiente = (await ultimaGeneracion(boda)) + 1;
 
   const codigo = randomBytes(32).toString('base64url');
   const caducaEn = Timestamp.fromMillis(Date.now() + VIGENCIA_ACTIVACION_MS);
@@ -92,6 +106,7 @@ export const vetaCrearActivacion = onCall<EntradaActivacion>(OPCIONES, async (pe
       codigoHash: sha256(codigo),
       caducaEn,
       usadoEn: null,
+      generacion: siguiente,
       creadoEn: FieldValue.serverTimestamp(),
     });
 
@@ -134,7 +149,7 @@ export const vetaActivarRespuestas = onCall<EntradaActivar>(OPCIONES, async (pet
     }
 
     const ahora = Timestamp.now();
-    tx.set(respuestas, { ...llaves, activadoEn: ahora });
+    tx.set(respuestas, { ...llaves, activadoEn: ahora, generacion: generacionDe(datos) });
     tx.update(activacion, { usadoEn: ahora });
     tx.update(boda, { 'veta.respuestasActivadasEn': ahora });
     return ahora;
@@ -152,12 +167,15 @@ interface EntradaEnlace {
 export const vetaLeerRespuestas = onCall<EntradaEnlace>(OPCIONES, async (peticion) => {
   const boda = await bodaDelSlug(peticion.data?.slug, { tambienBorrador: true });
   await limitar(peticion, boda, 'leer', LIMITES.leer);
-  const llaves = await llavesSiElIdVale(boda, peticion.data?.id);
+  const { datos: llaves } = await llavesSiElIdVale(boda, peticion.data?.id);
+  const generacion = generacionDe(llaves);
 
-  const [sobres, preguntas] = await Promise.all([
+  const [todos, preguntas] = await Promise.all([
     boda.collection('sobres').orderBy('creadoEn').get(),
     leerPreguntas(boda.id),
   ]);
+  // Solo los de su generación: con otra llave no se abrirían.
+  const sobres = todos.docs.filter((d) => generacionDe(d.data()) === generacion);
 
   return {
     // La pública no es secreta, y hace falta para regenerar el enlace.
@@ -173,7 +191,7 @@ export const vetaLeerRespuestas = onCall<EntradaEnlace>(OPCIONES, async (peticio
       options: p.options,
       order: p.order,
     })),
-    sobres: sobres.docs.map((d) => ({
+    sobres: sobres.map((d) => ({
       id: d.id,
       creadoEn: fechaIso(d.get('creadoEn')),
       sobre: leerSobre(d.data()),
@@ -188,7 +206,7 @@ interface EntradaRegenerar extends EntradaEnlace {
 export const vetaRegenerarEnlace = onCall<EntradaRegenerar>(OPCIONES, async (peticion) => {
   const boda = await bodaDelSlug(peticion.data?.slug, { tambienBorrador: true });
   await limitar(peticion, boda, 'leer', LIMITES.leer);
-  await llavesSiElIdVale(boda, peticion.data?.id);
+  const { ref } = await llavesSiElIdVale(boda, peticion.data?.id);
 
   const nuevo = peticion.data?.nuevo as Record<string, unknown> | undefined;
   const clavePrivadaEnvuelta = leerEnvoltorio(nuevo?.['clavePrivadaEnvuelta']);
@@ -197,7 +215,8 @@ export const vetaRegenerarEnlace = onCall<EntradaRegenerar>(OPCIONES, async (pet
 
   // La clave pública no se toca: los invitados siguen sellando igual y las
   // respuestas viejas siguen abriéndose con la misma privada.
-  await boda.collection('privado').doc('respuestas').update({ clavePrivadaEnvuelta, idHash });
+  // También vale con un enlace de una generación archivada: se cambia esa.
+  await ref.update({ clavePrivadaEnvuelta, idHash });
   return { ok: true };
 });
 
@@ -242,14 +261,19 @@ export const vetaEnviarRespuesta = onCall<EntradaEnviar>(OPCIONES, async (petici
   if (!sobre) throw new HttpsError('invalid-argument', 'La respuesta no tiene la forma esperada.');
 
   // Sin activar no hay clave con la que se haya podido sellar: no se admite.
-  if (!(await boda.collection('privado').doc('respuestas').get()).exists) throw noVale();
+  const actuales = await boda.collection('privado').doc('respuestas').get();
+  if (!actuales.exists) throw noVale();
 
   const cuantos = await boda.collection('sobres').count().get();
   if (cuantos.data().count >= MAX_SOBRES) {
     throw new HttpsError('resource-exhausted', 'Esta boda no admite más respuestas.');
   }
 
-  await boda.collection('sobres').add({ ...sobre, creadoEn: FieldValue.serverTimestamp() });
+  await boda.collection('sobres').add({
+    ...sobre,
+    generacion: generacionDe(actuales.data()),
+    creadoEn: FieldValue.serverTimestamp(),
+  });
   return { ok: true };
 });
 
@@ -287,15 +311,43 @@ async function bodaDelSlug(
   return boda;
 }
 
+/**
+ * Las llaves a las que abre este enlace: las de ahora o las de una generación
+ * archivada al reiniciar (V-12). Un enlace viejo nunca deja de abrir lo suyo.
+ */
 async function llavesSiElIdVale(
   boda: DocumentReference,
   valor: unknown,
-): Promise<Record<string, unknown>> {
+): Promise<{ ref: DocumentReference; datos: Record<string, unknown> }> {
   const id = leerToken(valor);
   if (!id) throw noVale();
-  const llaves = (await boda.collection('privado').doc('respuestas').get()).data();
-  if (!llaves || llaves['idHash'] !== sha256(id)) throw noVale();
-  return llaves;
+  const hash = sha256(id);
+  const actual = boda.collection('privado').doc('respuestas');
+  const datos = (await actual.get()).data();
+  if (datos && datos['idHash'] === hash) return { ref: actual, datos };
+
+  const archivadas = await boda.collection('privado').where('idHash', '==', hash).limit(1).get();
+  const vieja = archivadas.docs[0];
+  if (!vieja) throw noVale();
+  return { ref: vieja.ref, datos: vieja.data() };
+}
+
+/** La generación de unas llaves, una activación o un sobre. Sin campo, la 1: la de antes de V-12. */
+function generacionDe(datos: Record<string, unknown> | undefined): number {
+  const g = datos?.['generacion'];
+  return typeof g === 'number' && Number.isInteger(g) && g > 0 ? g : 1;
+}
+
+/** La mayor generación que ha existido: la actual, o la última archivada. */
+async function ultimaGeneracion(boda: DocumentReference): Promise<number> {
+  const privado = await boda.collection('privado').get();
+  let mayor = 0;
+  for (const d of privado.docs) {
+    if (d.id === 'respuestas' || d.id.startsWith('llaves-')) {
+      mayor = Math.max(mayor, generacionDe(d.data()));
+    }
+  }
+  return mayor;
 }
 
 /** Una ventana por boda, por función y por IP (con la IP en hash, como Nupcialis). */

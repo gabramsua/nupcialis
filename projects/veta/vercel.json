@@ -2,14 +2,44 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "cd ../.. && HUSKY=0 npm ci",
-  "ignoreCommand": "git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ../../src ../../public ../../package.json ../../package-lock.json ../../angular.json ../../tsconfig.json",
-  "buildCommand": "cd ../.. && npx ng build veta && rm -rf projects/veta/salida-vercel && cp -r dist/veta/browser projects/veta/salida-vercel",
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"veta/webs\" ] || git diff --quiet \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD -- . ../../src ../../public ../../package.json ../../package-lock.json ../../angular.json ../../tsconfig.json",
+  "buildCommand": "cd ../.. && npx ng build veta && rm -rf projects/veta/salida-vercel && cp -r dist/veta/browser projects/veta/salida-vercel && mv projects/veta/salida-vercel/index.html projects/veta/salida-vercel/veta.html",
   "outputDirectory": "salida-vercel",
   "cleanUrls": false,
   "rewrites": [
     {
+      "source": "/webs",
+      "has": [
+        {
+          "type": "host",
+          "value": "ecveta.com"
+        }
+      ],
+      "destination": "/veta.html"
+    },
+    {
+      "source": "/webs/:ruta*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ecveta.com"
+        }
+      ],
+      "destination": "/veta.html"
+    },
+    {
+      "source": "/:ruta*",
+      "has": [
+        {
+          "type": "host",
+          "value": "ecveta.com"
+        }
+      ],
+      "destination": "https://veta-estudio-creativo.web.app/:ruta*"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/veta.html"
     }
   ],
   "headers": [
@@ -43,7 +73,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/veta.html",
       "headers": [
         {
           "key": "Cache-Control",

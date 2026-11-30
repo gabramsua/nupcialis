@@ -9,13 +9,9 @@ import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
-import {
-  nombreDeCarpeta,
-  repartirUsos,
-  type Imagen,
-  type UsoDeImagen,
-} from '../../../dominio/galeria';
+import { nombreDeCarpeta, type Imagen, type UsoDeImagen } from '../../../dominio/galeria';
 import { fechaLarga } from '../bodas/lista-bodas';
+import { UsosEnBodas } from '../compartidos/usos-en-bodas';
 import { Miniatura } from './miniatura';
 import { Subidas } from './subidas';
 
@@ -42,6 +38,7 @@ export const SIN_CARPETA = '';
     NpIcon,
     Miniatura,
     Subidas,
+    UsosEnBodas,
   ],
   providers: [GaleriaStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -236,32 +233,8 @@ export const SIN_CARPETA = '';
           [heading]="t('borrarTitulo', { nombre: img.nombre })"
           (closed)="borrando.set(null)"
         >
-          @if (usos() === null) {
-            <p>{{ t('mirandoUsos') }}</p>
-          } @else if (usos()!.length === 0) {
-            <p>{{ t('sinUsos') }}</p>
-          } @else {
-            @let reparto = repartir(usos()!);
-            @if (reparto.enUso.length > 0) {
-              <np-alert status="attention" [heading]="t('enUso', { n: reparto.enUso.length })">
-                <ul>
-                  @for (u of reparto.enUso; track u.weddingId) {
-                    <li>
-                      {{ u.nombres }} · {{ u.fecha ? fecha(u.fecha) : '' }} ·
-                      {{ t('estado.' + u.status) }}
-                    </li>
-                  }
-                </ul>
-              </np-alert>
-            }
-            @if (reparto.archivadas.length > 0) {
-              <p>{{ t('archivadas', { n: reparto.archivadas.length }) }}</p>
-              <ul>
-                @for (u of reparto.archivadas; track u.weddingId) {
-                  <li>{{ u.nombres }} · {{ u.fecha ? fecha(u.fecha) : '' }}</li>
-                }
-              </ul>
-            }
+          <veta-usos-en-bodas [usos]="usos()" />
+          @if (usos()?.length) {
             <p>{{ t('borrarUsada') }}</p>
           }
           <div np-modal-actions>
@@ -514,10 +487,6 @@ export class PantallaGaleria {
   protected async borrar(img: Imagen): Promise<void> {
     await this.store.puerta.borrar(img.id);
     this.borrando.set(null);
-  }
-
-  protected repartir(usos: readonly UsoDeImagen[]) {
-    return repartirUsos(usos);
   }
 
   protected fecha(iso: string): string {

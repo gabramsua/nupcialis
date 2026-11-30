@@ -37,18 +37,24 @@ En este orden, desde la raíz del repositorio y en la rama `veta/webs`:
    `.gitignore` ya ignora `veta-webs*.json` y `*-firebase-adminsdk-*.json` por si
    acaso).
 
-5. **Darte acceso** (hace falta `npm run functions:install` una vez, porque el script
-   usa el `firebase-admin` de `functions/`):
+5. **Darte acceso**. Con la clave en Descargas (el nombre empieza por `veta-webs`),
+   desde la raíz del repo, en Git Bash, PowerShell o cmd, da igual:
 
-   ```powershell
-   $env:GOOGLE_APPLICATION_CREDENTIALS = "C:\ruta\fuera\del\repo\veta-webs.json"
-   node tools/veta/dar-acceso.mjs tu-correo@gmail.com superadmin
+   ```bash
+   npm run veta:acceso -- tu-correo@gmail.com superadmin
    ```
 
-   Sal y vuelve a entrar en el panel: ya estás dentro.
+   El script busca solo la clave más reciente de Descargas y comprueba que es de
+   `veta-webs`. Si está en otro sitio: `--clave="C:/ruta/a/la/clave.json"` (con
+   barras normales). Antes de nada tienes que haber entrado una vez en el panel con
+   esa cuenta. Sal y vuelve a entrar: ya estás dentro. Para comprobarlo:
+   `npm run veta:acceso -- tu-correo@gmail.com ver`.
+
+   Lo que fallaba antes: el `$env:...=` del paso anterior es de PowerShell, y en Git
+   Bash no hace nada.
 
 6. **Carmen**: importa su cuenta (§3) y después
-   `node tools/veta/dar-acceso.mjs <correo-de-carmen> estudio`.
+   `npm run veta:acceso -- <correo-de-carmen> estudio`.
 
 ## 1c. Desplegar las funciones de Veta
 
@@ -90,15 +96,36 @@ Para probar la web en local entra por subdominio, como en Nupcialis:
 pero `/activar` ya funciona: genera el QR en el panel, ábrelo en el móvil o copia el
 enlace cambiando el dominio por `<slug>.localhost:4300`.
 
-## 2. Proyecto de Vercel de Veta
+## 2. Vercel: Veta y Nupcialis, sin pisarse (V-13)
+
+La regla: **un cambio en Nupcialis no despliega Veta, y uno en Veta no despliega
+Nupcialis.** Se consigue con una rama de producción para cada una:
+
+| Proyecto de Vercel | Rama de producción | Se despliega cuando…                                        |
+| ------------------ | ------------------ | ----------------------------------------------------------- |
+| Nupcialis          | `main`             | hay un push a `main` que toca algo fuera de `projects/veta` |
+| Veta               | `veta/webs`        | hay un push a `veta/webs` que toca Veta o el código común   |
+
+Lo de Nupcialis no llega a Veta hasta que tú hagas `git merge main` en `veta/webs`, y
+lo de Veta no llega a Nupcialis salvo que lo fusiones en `main` (no hace falta).
+
+**En el proyecto de Nupcialis de Vercel** (lo único que tienes que mirar):
+
+1. _Settings → Git → Production Branch_: `main`. (Ya debería estarlo.)
+2. _Settings → Build and Deployment → Ignored Build Step_: déjalo en **Automatic**. Lo
+   manda el `ignoreCommand` del `vercel.json` de la raíz; si ahí hay un script escrito
+   a mano, bórralo.
+
+Nada más. Mientras Veta no esté fusionada en `main`, Nupcialis ni la ve.
+
+**El proyecto de Veta**, al crearlo:
 
 1. **Add New → Project** sobre el mismo repositorio de GitHub.
-2. **Root Directory**: `projects/veta`. Deja marcado «Include source files outside of
-   the Root Directory» (viene así por defecto): Veta compila con el código de `src/`.
+2. **Root Directory**: `projects/veta`, con «Include source files outside of the Root
+   Directory» marcado (viene así): Veta compila con el código de `src/`.
 3. Framework: _Other_. Los comandos los pone `projects/veta/vercel.json`.
-4. Rama de producción: `main`.
-5. Dominio: cuando Carmen lo decida (V-02), `dominio.com` y `*.dominio.com` (el
-   comodín necesita que los DNS del dominio estén en Vercel).
+4. _Settings → Git → Production Branch_: **`veta/webs`**.
+5. Los pushes a otras ramas no construyen Veta (lo hace su `ignoreCommand`).
 
 ## 3. La cuenta de Carmen sin contraseña nueva
 
@@ -116,20 +143,50 @@ Si Carmen entra hoy en algo de Veta con Firebase Auth (el proyecto de la web
 5. Después, con la función que pondrá los claims (V0.8), Carmen recibe `estudio` y tú
    `superadmin`.
 
-## 4. Redirección desde la web de Veta
+## 4. El dominio: ecveta.com (V-02)
 
-Cuando haya dominio, en el `firebase.json` de la web de Veta (carpeta `APPS/Veta`),
-dentro de `hosting`:
+Así queda cuando esté hecho:
 
-```json
-"redirects": [
-  { "source": "/webs", "destination": "https://<dominio>/webs", "type": 301 },
-  { "source": "/webs/**", "destination": "https://<dominio>/webs", "type": 301 }
-]
-```
+| Dirección           | Qué sale                                                      |
+| ------------------- | ------------------------------------------------------------- |
+| `ecveta.com`        | La web de Carmen de siempre (`veta-estudio-creativo.web.app`) |
+| `ecveta.com/webs`   | El panel de la herramienta                                    |
+| `<slug>.ecveta.com` | La web de cada boda                                           |
+| `www.ecveta.com`    | Redirige a `ecveta.com`                                       |
 
-Firebase Hosting no puede servir la herramienta en `vetaec.com/webs` (no hace de proxy
-hacia Vercel), pero sí redirigir.
+**Cómo**: el dominio entero va a Vercel (proyecto de Veta), que sirve `/webs` y los
+subdominios, y **hace de proxy** hacia Firebase Hosting para todo lo demás de
+`ecveta.com`. Firebase Hosting no puede hacer de proxy hacia Vercel, pero Vercel sí
+hacia Firebase; por eso es en este sentido. La web de Carmen no se toca: sigue en su
+proyecto de Firebase y se sigue publicando igual. Las reglas están en
+`projects/veta/vercel.json` (`rewrites` con `has: host`), y por eso el `index.html` de
+la herramienta se publica como `veta.html`: si no, `ecveta.com/` sería la herramienta.
+
+Pasos, cuando lo compres:
+
+1. **Comprar `ecveta.com`** y, en el registrador, poner los **servidores DNS de
+   Vercel** (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). El subdominio comodín solo
+   funciona así.
+2. **Vercel → proyecto de Veta → Settings → Domains**: añade `ecveta.com`,
+   `*.ecveta.com` y `www.ecveta.com` (este último como redirección a `ecveta.com`).
+3. **Firebase (veta-webs) → Authentication → Settings → Authorized domains**: añade
+   `ecveta.com` (el panel entra con Google desde ahí). Los subdominios no hacen falta:
+   ahí no entra nadie.
+4. **App Check**: en la clave de reCAPTCHA de veta-webs (consola de Google Cloud →
+   reCAPTCHA), añade el dominio `ecveta.com` (cubre los subdominios).
+5. **CORS del bucket** (sin esto, las fuentes subidas no cargan en las webs: el
+   navegador las pide con CORS, las imágenes no):
+
+   ```bash
+   gcloud storage buckets update gs://veta-webs.firebasestorage.app --cors-file=projects/veta/firebase/cors.json
+   ```
+
+6. Prueba: `ecveta.com` enseña la web de Carmen, `ecveta.com/webs` el panel, y
+   `<slug>.ecveta.com` una boda publicada.
+
+Si la web de Carmen tuviera ficheros en `/i18n/`, `/icons/` o `/vendor/`, chocarían
+con los de la herramienta (ganan los de la herramienta). Hoy no los tiene; si un día
+los tiene, se cambian de sitio los nuestros.
 
 ## 5. Decisiones que te esperan
 
@@ -138,7 +195,6 @@ Están en `PENDIENTES.md`. Las que bloquean:
 - **V-07**: quién genera el enlace de los novios. Recomiendo que lo activen ellos.
 - **V-05** y **V-09**: preguntar a Carmen cuántos colores y qué papel tiene cada uno, y
   si le valen 60/30/30 días para los avisos.
-- **V-02**: el dominio.
 
 ## 6. Contrato
 

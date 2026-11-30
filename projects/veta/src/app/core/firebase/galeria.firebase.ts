@@ -1,16 +1,12 @@
 import { inject } from '@angular/core';
 import {
-  Timestamp,
   collection,
   deleteDoc,
   doc,
-  getDocs,
   onSnapshot,
-  query,
   serverTimestamp,
   setDoc,
   updateDoc,
-  where,
   type DocumentData,
 } from 'firebase/firestore';
 import { ref, uploadBytesResumable } from 'firebase/storage';
@@ -19,6 +15,7 @@ import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
 import { FIREBASE_STORAGE } from '@nupcialis/core/firebase/storage.providers';
 
 import type { FalloGaleria, PuertaGaleria, Resultado } from '../galeria/galeria-gateway';
+import { usosEnBodas } from './usos.firestore';
 import {
   TIPOS_ORIGINAL,
   leerVariantes,
@@ -26,7 +23,6 @@ import {
   type Carpeta,
   type Imagen,
   type TipoOriginal,
-  type UsoDeImagen,
 } from '../../dominio/galeria';
 
 /** La galería en Firestore y Storage del proyecto veta-webs. */
@@ -156,10 +152,7 @@ export function crearPuertaGaleriaFirebase(): PuertaGaleria {
 
     usos: (id) =>
       intentar(async () => {
-        const snap = await getDocs(
-          query(collection(db, 'weddings'), where('veta.imagenesUsadas', 'array-contains', id)),
-        );
-        return snap.docs.map((d) => aUso(d.id, d.data()));
+        return usosEnBodas(db, 'veta.imagenesUsadas', id);
       }),
   };
 }
@@ -186,21 +179,6 @@ function aImagen(id: string, d: DocumentData): Imagen | null {
     tipo: tipo as TipoOriginal,
     variantes: leerVariantes(d['variantes']),
     fallida: d['fallida'] === true,
-  };
-}
-
-function aUso(weddingId: string, d: DocumentData): UsoDeImagen {
-  const pareja = (d['couple'] ?? {}) as Record<string, unknown>;
-  const nombres = [pareja['partnerA'], pareja['partnerB']]
-    .filter((n): n is string => typeof n === 'string' && n !== '')
-    .join(' & ');
-  const fecha = d['weddingDate'] instanceof Timestamp ? d['weddingDate'].toDate() : null;
-  const status = d['status'];
-  return {
-    weddingId,
-    nombres: nombres || weddingId,
-    fecha: fecha ? fecha.toISOString().slice(0, 10) : null,
-    status: status === 'active' || status === 'archived' ? status : 'draft',
   };
 }
 

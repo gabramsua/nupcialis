@@ -158,8 +158,15 @@ export interface ImagenPublica {
   readonly alto: number | null;
 }
 
+/**
+ * `pendiente`: Carmen eligió «imagen» pero aún no hay ninguna lista (sin
+ * elegir, o procesándose). La web enseña un esqueleto del tamaño de una
+ * acuarela, no el timeline (V-17).
+ */
 export type ProgramaPublico =
-  { readonly modo: 'imagen'; readonly imagen: ImagenPublica } | { readonly modo: 'timeline' };
+  | { readonly modo: 'imagen'; readonly imagen: ImagenPublica }
+  | { readonly modo: 'pendiente' }
+  | { readonly modo: 'timeline' };
 
 export interface ComoLlegarPublico {
   readonly modo: ModoComoLlegar;
@@ -200,20 +207,22 @@ function imagenPublica(img: ImagenParaProyectar | undefined): ImagenPublica | nu
 
 /**
  * La proyección: ids a `srcset`, y solo lo que está completo. Un programa en
- * imagen sin imagen (o con la imagen aún procesándose) no se publica a medias:
- * sale la cronología, como en Nupcialis.
+ * imagen sin imagen lista sale como `pendiente` (esqueleto); un «Cómo llegar» a
+ * medias no sale, y la web enseña el mapa de Nupcialis.
  */
 export function proyectarWebVeta(
   web: WebVeta,
   imagenes: ReadonlyMap<string, ImagenParaProyectar>,
   sanear: (html: string) => string,
 ): WebVetaPublica {
-  let programa: ProgramaPublico | null = null;
+  let programa: ProgramaPublico;
   if (web.programa.modo === 'timeline') {
     programa = { modo: 'timeline' };
-  } else if (web.programa.imagenId) {
-    const imagen = imagenPublica(imagenes.get(web.programa.imagenId));
-    if (imagen) programa = { modo: 'imagen', imagen };
+  } else {
+    const imagen = web.programa.imagenId
+      ? imagenPublica(imagenes.get(web.programa.imagenId))
+      : null;
+    programa = imagen ? { modo: 'imagen', imagen } : { modo: 'pendiente' };
   }
 
   const c = web.comoLlegar;
@@ -264,6 +273,7 @@ export function leerWebVetaPublica(valor: unknown): WebVetaPublica {
   const p = objeto(v['programa']);
   let programa: ProgramaPublico | null = null;
   if (p['modo'] === 'timeline') programa = { modo: 'timeline' };
+  else if (p['modo'] === 'pendiente') programa = { modo: 'pendiente' };
   else if (p['modo'] === 'imagen') {
     const imagen = leerImagenPublica(p['imagen']);
     if (imagen) programa = { modo: 'imagen', imagen };

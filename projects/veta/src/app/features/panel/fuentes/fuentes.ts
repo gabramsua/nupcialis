@@ -14,6 +14,8 @@ import {
   type EstiloFuente,
   type Fuente,
 } from '../../../dominio/fuentes';
+import type { UsoEnBoda } from '../../../dominio/usos';
+import { UsosEnBodas } from '../compartidos/usos-en-bodas';
 import { FuentesStore, type Pendiente } from './fuentes.store';
 import { MuestrasDeFuente } from './muestras';
 
@@ -27,7 +29,7 @@ import { MuestrasDeFuente } from './muestras';
  */
 @Component({
   selector: 'veta-fuentes',
-  imports: [TranslocoDirective, NpAlert, NpButton, NpInput, NpModal, NpIcon],
+  imports: [TranslocoDirective, NpAlert, NpButton, NpInput, NpModal, NpIcon, UsosEnBodas],
   providers: [FuentesStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -224,12 +226,9 @@ import { MuestrasDeFuente } from './muestras';
           [heading]="t('borrarTitulo', { nombre: f.nombre })"
           (closed)="borrando.set(null)"
         >
-          @if (usos() === null) {
-            <p>{{ t('mirando') }}</p>
-          } @else if (usos() === 0) {
-            <p>{{ t('sinUsos') }}</p>
-          } @else {
-            <np-alert status="attention" [heading]="t('conUsos', { n: usos() })" />
+          <veta-usos-en-bodas [usos]="usos()" />
+          @if (usos()?.length) {
+            <p>{{ t('conUsos') }}</p>
           }
           <div np-modal-actions>
             <button npButton variant="ghost" type="button" (click)="borrando.set(null)">
@@ -376,7 +375,7 @@ export class PantallaFuentes {
   protected readonly nombre = signal('');
   protected readonly subiendo = signal(false);
   protected readonly borrando = signal<Fuente | null>(null);
-  protected readonly usos = signal<number | null>(null);
+  protected readonly usos = signal<readonly UsoEnBoda[] | null>(null);
 
   constructor() {
     for (const f of PRECARGADAS) this.muestras.cargar(f);

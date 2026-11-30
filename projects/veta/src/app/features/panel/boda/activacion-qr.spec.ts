@@ -76,7 +76,7 @@ describe('el QR de activación', () => {
     );
   });
 
-  it('activada, lo dice y reiniciar pide confirmación antes de borrar', async () => {
+  it('activada, lo dice y reiniciar pide confirmación y avisa de que no se borra nada', async () => {
     const crear = vi.fn(async () => ({
       ok: true as const,
       codigo: 'C'.repeat(43),
@@ -87,7 +87,7 @@ describe('el QR de activación', () => {
 
     await qr.pulsar('Los novios han perdido su enlace');
     expect(crear).not.toHaveBeenCalled();
-    expect(qr.raiz.textContent).toContain('Se perderán todas las respuestas recibidas');
+    expect(qr.raiz.textContent).toContain('No se borra nada');
 
     await qr.pulsar('Reiniciar y generar un QR nuevo');
     expect(crear).toHaveBeenCalledWith('b1', true);

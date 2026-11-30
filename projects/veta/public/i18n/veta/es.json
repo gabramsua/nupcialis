@@ -87,7 +87,7 @@
         "timeline": "El timeline de la herramienta"
       },
       "imagen": "Imagen del programa",
-      "sinImagen": "Mientras no elijas una imagen, la web enseñará el timeline (si tiene momentos) o nada."
+      "sinImagen": "Mientras no haya imagen (sin elegir, o preparándose), la web enseña un hueco con la forma del programa: nunca el timeline."
     },
     "comoLlegar": {
       "titulo": "Cómo llegar",
@@ -294,8 +294,8 @@
     "activada": "Confirmaciones activadas",
     "activadaTexto": "Los novios ya tienen su enlace privado. Ni tú ni nadie más puede leer las respuestas.",
     "reiniciar": "Los novios han perdido su enlace",
-    "reiniciarTitulo": "Se perderán todas las respuestas recibidas",
-    "reiniciarTexto": "Sin el enlace de los novios nadie puede abrir las respuestas que ya hay, ni nosotros. Si reinicias, se borran y los novios tendrán que activar de nuevo con un QR nuevo.",
+    "reiniciarTitulo": "Los novios tendrán que activar de nuevo",
+    "reiniciarTexto": "Se genera un QR nuevo y, al escanearlo, unas llaves nuevas. No se borra nada: las respuestas que ya hay se quedan guardadas y se siguen abriendo con el enlace de antes, si los novios lo encuentran. Las nuevas se abren con el enlace nuevo.",
     "reiniciarConfirmar": "Reiniciar y generar un QR nuevo",
     "cancelar": "Cancelar",
     "fallo": {
@@ -315,7 +315,7 @@
     "ojo": {
       "unSoloUso": "El QR vale una sola vez y caduca a los 30 días. Si caduca, genera otro.",
       "quienPrimero": "Quien lo escanee primero se queda con el enlace. Si lo escanea alguien que no son los novios, genera otro antes de publicar.",
-      "perderlo": "Si los novios pierden su enlace, nadie puede recuperar las respuestas, tampoco nosotros. Díselo al dárselo."
+      "perderlo": "Las respuestas no se borran nunca, pero solo se abren con el enlace de los novios: sin él no puede leerlas nadie, tampoco nosotros. Díselo al dárselo: que lo guarden en más de un sitio."
     }
   },
   "autocompletar": {
@@ -349,7 +349,7 @@
     "texto": "Al pulsar el botón, este móvil crea la llave con la que se abren las respuestas de vuestros invitados.",
     "soloVosotros": "Solo vosotros podréis leerlas. Ni el estudio ni nadie más puede hacerlo.",
     "unEnlace": "Os daremos un enlace privado y un QR para que lo tenga también tu pareja.",
-    "perderlo": "Ese enlace es la única llave: si lo perdéis, nadie puede recuperar las respuestas.",
+    "perderlo": "Las respuestas solo se abren con ese enlace. Guardadlo en más de un sitio: nadie más puede abrirlas.",
     "boton": "Activar",
     "activando": "Activando…",
     "fallo": {
@@ -445,11 +445,7 @@
     "moverA": "Mover a…",
     "borrar": "Borrar {{ nombre }}",
     "borrarTitulo": "Borrar «{{ nombre }}»",
-    "mirandoUsos": "Mirando si alguna boda la usa…",
-    "sinUsos": "Ninguna boda la usa. Se borrará con todas sus versiones.",
-    "enUso": "La usan {{ n }} bodas que no están archivadas",
-    "archivadas": "Y {{ n }} bodas archivadas:",
-    "borrarUsada": "Si la borras, esas webs se quedarán sin esta imagen. ¿Seguro?",
+    "borrarUsada": "¿Seguro que quieres borrarla?",
     "borrarSi": "Borrar",
     "descartar": "Quitar de la lista",
     "estado": {
@@ -479,7 +475,8 @@
     "llegarA": {
       "ceremonia": "Cómo llegar a la ceremonia",
       "banquete": "Cómo llegar a la celebración"
-    }
+    },
+    "programaPronto": "El programa de la boda estará aquí muy pronto"
   },
   "fuentes": {
     "titulo": "Fuentes",
@@ -517,9 +514,7 @@
     "cancelar": "Cancelar",
     "subirSi": "Subir",
     "borrarTitulo": "Borrar «{{ nombre }}»",
-    "mirando": "Mirando si alguna boda la usa…",
-    "sinUsos": "Ninguna boda la usa.",
-    "conUsos": "La usan {{ n }} bodas: volverán a la fuente de su plantilla.",
+    "conUsos": "Esas bodas volverán a la fuente de su plantilla. ¿Seguro?",
     "borrarSi": "Borrar",
     "falloFichero": {
       "tipo": "No es TTF, OTF, WOFF ni WOFF2.",
@@ -574,6 +569,29 @@
     "hacienda": {
       "titulo": "Texto de la hacienda",
       "ayuda": "Opcional. Sale en «Cómo llegar», debajo del de la iglesia."
+    }
+  },
+  "usos": {
+    "mirando": "Mirando qué bodas lo usan…",
+    "ninguna": "No lo usa ninguna boda.",
+    "una": "Lo usa 1 boda",
+    "varias": "Lo usan {{ n }} bodas",
+    "cuenta": {
+      "active": "{{ n }} publicadas",
+      "draft": "{{ n }} en borrador",
+      "archived": "{{ n }} archivadas"
+    },
+    "afecta": "Las webs publicadas o en preparación se quedarán sin él.",
+    "soloArchivadas": "Todas están archivadas: ninguna web que se vea hoy cambia.",
+    "grupo": {
+      "active": "Publicadas",
+      "draft": "En borrador",
+      "archived": "Archivadas"
+    },
+    "cuentaUna": {
+      "active": "1 publicada",
+      "draft": "1 en borrador",
+      "archived": "1 archivada"
     }
   }
 }

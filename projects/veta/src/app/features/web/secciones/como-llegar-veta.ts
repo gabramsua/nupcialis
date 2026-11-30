@@ -16,7 +16,8 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
  * - **Imagen**: la acuarela y debajo un botón a Google Maps por sitio
  *   (ceremonia y celebración, o solo la celebración si es civil).
  * - **Composición 1–4**: las imágenes colocadas con CSS grid. La 3 y la 4 son
- *   una V que en el móvil se convierte en «>».
+ *   una V que en el móvil se convierte en «>». Bajo la primera imagen, el botón
+ *   de la ceremonia; bajo la segunda, el de la celebración (V-16).
  *
  * Luego el texto (ya saneado en servidor; Angular lo vuelve a sanear) y, si
  * Carmen lo ha marcado, el autobús, que lleva a la sección de autobuses.
@@ -33,23 +34,50 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
           [class]="'cl cl--' + (c.modo === 'imagen' ? 'imagen' : 'p' + c.plantilla)"
           [class.cl--con-fondo]="!!c.imagenes.fondo"
         >
-          @for (h of huecos(); track h) {
+          @for (h of huecos(); track h; let i = $index) {
             @if (c.imagenes[h]; as img) {
-              <img
-                [class]="'cl__' + h"
-                [src]="img.src"
-                [srcset]="img.srcset"
-                [sizes]="
-                  h === 'unica' || h === 'fondo'
-                    ? '(min-width: 52rem) 48rem, 100vw'
-                    : '(min-width: 52rem) 24rem, 60vw'
-                "
-                [attr.width]="img.ancho"
-                [attr.height]="img.alto"
-                [alt]="h === 'fondo' ? '' : t('comoLlegar')"
-                loading="lazy"
-                decoding="async"
-              />
+              @if (h === 'fondo' || h === 'unica') {
+                <img
+                  [class]="'cl__' + h"
+                  [src]="img.src"
+                  [srcset]="img.srcset"
+                  sizes="(min-width: 52rem) 48rem, 100vw"
+                  [attr.width]="img.ancho"
+                  [attr.height]="img.alto"
+                  [alt]="h === 'fondo' ? '' : t('comoLlegar')"
+                  loading="lazy"
+                  decoding="async"
+                />
+              } @else {
+                <!--
+                  En las composiciones, cada botón debajo de su imagen (V-16):
+                  la primera, la ceremonia; la segunda, la celebración. En una
+                  boda civil, la primera es la celebración.
+                -->
+                <figure [class]="'cl__' + h">
+                  <img
+                    [src]="img.src"
+                    [srcset]="img.srcset"
+                    sizes="(min-width: 52rem) 24rem, 60vw"
+                    [attr.width]="img.ancho"
+                    [attr.height]="img.alto"
+                    [alt]="t('comoLlegar')"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  @if (botonDeHueco(h); as b) {
+                    <figcaption>
+                      <a class="cl__boton" [href]="b.enlace" target="_blank" rel="noopener">
+                        <np-icon name="navigation-arrow" weight="fill" />
+                        <span>
+                          {{ t('llegarA.' + b.tipo) }}
+                          <small>{{ b.nombre }}</small>
+                        </span>
+                      </a>
+                    </figcaption>
+                  }
+                </figure>
+              }
             }
           }
         </div>
@@ -121,6 +149,15 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
     .cl__c {
       position: relative;
       z-index: 1;
+      margin: 0;
+    }
+    figure figcaption {
+      display: flex;
+      justify-content: center;
+      margin-block-start: 0.6rem;
+    }
+    figure .cl__boton {
+      background: var(--np-marca-background, #fff);
     }
     /* 1 y 2: dos en diagonal, la segunda montada sobre la primera. */
     .cl--p1,
@@ -240,6 +277,12 @@ export class ComoLlegarVeta {
       return u ? [{ id: u.id, tipo, nombre: u.name, enlace: enlaceParaLlegar(u) }] : [];
     });
   });
+
+  /** El botón que va debajo de cada imagen de una composición, en orden. */
+  protected botonDeHueco(h: Hueco) {
+    const i = (['a', 'b', 'c'] as const).indexOf(h as 'a' | 'b' | 'c');
+    return i >= 0 ? (this.botones()[i] ?? null) : null;
+  }
 
   /** Los textos de la iglesia y la hacienda (§4.4), en ese orden: primero se va a la ceremonia. */
   protected readonly lugares = computed(() => {

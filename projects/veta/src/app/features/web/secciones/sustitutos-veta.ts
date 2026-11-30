@@ -28,7 +28,10 @@ export function sustitutosVeta(): Sustitutos {
   return (tipo): Type<unknown> | null => {
     if (!datos.cargado()) return tipo === 'portada' ? null : Esperando;
     if (tipo === 'portada') return datos.textos().portada ? PortadaTextoVeta : null;
-    if (tipo === 'cronologia') return datos.programa()?.modo === 'imagen' ? ProgramaVeta : null;
+    if (tipo === 'cronologia') {
+      const modo = datos.programa()?.modo;
+      return modo === 'imagen' || modo === 'pendiente' ? ProgramaVeta : null;
+    }
     return datos.comoLlegar() ? ComoLlegarVeta : null;
   };
 }

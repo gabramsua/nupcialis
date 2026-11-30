@@ -101,7 +101,7 @@ describe('lo propio de Veta en la web', () => {
       comoLlegar: { modo: 'plantilla', plantilla: 3, imagenes: { a: 'a', b: 'b' } },
     });
     expect(proyectarWebVeta(coja, imagenes, sanear)).toEqual({
-      programa: null,
+      programa: { modo: 'pendiente' },
       comoLlegar: null,
       fuentes: { titulos: null, texto: null },
       textos: { portada: null, hacienda: null, iglesia: null },

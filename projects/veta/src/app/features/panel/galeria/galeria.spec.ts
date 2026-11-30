@@ -102,7 +102,7 @@ describe('la galería de Carmen', () => {
     expect(puerta.carpetas.map((c) => c.id)).toEqual(['iglesias']);
   });
 
-  it('borrar una imagen que usan bodas avisa con sus datos, separando las archivadas', async () => {
+  it('borrar una imagen que usan bodas dice cuántas y en qué estado, con sus datos', async () => {
     puerta.usosPorImagen.set('San Telmo', [
       { weddingId: 'a', nombres: 'Juan & María', fecha: '2027-04-17', status: 'active' },
       { weddingId: 'b', nombres: 'Luis & Carmen', fecha: '2025-06-01', status: 'archived' },
@@ -111,10 +111,11 @@ describe('la galería de Carmen', () => {
     raiz.querySelector<HTMLButtonElement>('[aria-label="Borrar San Telmo"]')!.click();
     await asentar();
     const dialogo = document.body.textContent ?? '';
-    expect(dialogo).toContain('La usan 1 bodas que no están archivadas');
+    expect(dialogo).toContain('Lo usan 2 bodas');
+    expect(dialogo).toContain('1 publicada');
+    expect(dialogo).toContain('1 archivada');
+    expect(dialogo).toContain('se quedarán sin él');
     expect(dialogo).toContain('Juan & María');
-    expect(dialogo).toContain('publicada');
-    expect(dialogo).toContain('1 bodas archivadas');
     expect(dialogo).toContain('Luis & Carmen');
   });
 
@@ -131,5 +132,24 @@ describe('la galería de Carmen', () => {
     await store.subir([new File(['png'], 'Hacienda.png', { type: 'image/png' })], 'iglesias');
     await asentar();
     expect(puerta.imagenes.at(-1)).toMatchObject({ nombre: 'Hacienda', carpetaId: 'iglesias' });
+  });
+
+  it('si todas las bodas que la usan están archivadas, lo dice así', async () => {
+    puerta.usosPorImagen.set(
+      'San Telmo',
+      Array.from({ length: 7 }, (_, i) => ({
+        weddingId: `b${i}`,
+        nombres: `Boda ${i}`,
+        fecha: '2025-06-01',
+        status: 'archived' as const,
+      })),
+    );
+    const { raiz, asentar } = await montar();
+    raiz.querySelector<HTMLButtonElement>('[aria-label="Borrar San Telmo"]')!.click();
+    await asentar();
+    const dialogo = document.body.textContent ?? '';
+    expect(dialogo).toContain('Lo usan 7 bodas');
+    expect(dialogo).toContain('7 archivadas');
+    expect(dialogo).toContain('Todas están archivadas');
   });
 });

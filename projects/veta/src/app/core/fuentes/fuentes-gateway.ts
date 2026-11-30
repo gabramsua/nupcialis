@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 import type { EstiloFuente, ExtensionFuente, Fuente } from '../../dominio/fuentes';
+import type { UsoEnBoda } from '../../dominio/usos';
 
 /**
  * Puerto de las fuentes subidas (`fuentes/{id}` y Storage). Las precargadas no
@@ -38,8 +39,8 @@ export interface PuertaFuentes {
   ): Promise<ResultadoFuentes>;
   quitarFichero(id: string, archivoId: string): Promise<ResultadoFuentes>;
   borrar(id: string): Promise<ResultadoFuentes>;
-  /** Cuántas bodas la usan, para avisar antes de borrarla. */
-  usos(id: string): Promise<ResultadoFuentes<number>>;
+  /** Las bodas que la usan y su estado, para avisar antes de borrarla. */
+  usos(id: string): Promise<ResultadoFuentes<readonly UsoEnBoda[]>>;
 }
 
 export const PUERTA_FUENTES = new InjectionToken<PuertaFuentes>('PUERTA_FUENTES');
@@ -47,7 +48,7 @@ export const PUERTA_FUENTES = new InjectionToken<PuertaFuentes>('PUERTA_FUENTES'
 /** En memoria, para pruebas. `convertir` hace lo que haría el servidor. */
 export class PuertaFuentesEnMemoria implements PuertaFuentes {
   fuentes: Fuente[] = [];
-  usosPorFuente = new Map<string, number>();
+  usosPorFuente = new Map<string, UsoEnBoda[]>();
   private oyentes = new Set<(f: readonly Fuente[]) => void>();
   private n = 1;
 
@@ -142,7 +143,7 @@ export class PuertaFuentesEnMemoria implements PuertaFuentes {
   }
 
   async usos(id: string) {
-    return { ok: true as const, valor: this.usosPorFuente.get(id) ?? 0 };
+    return { ok: true as const, valor: this.usosPorFuente.get(id) ?? [] };
   }
 
   private avisar(): void {

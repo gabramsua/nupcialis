@@ -44,9 +44,9 @@ de Veta dice «Nupcialis».
 | Repositorio          | **El de Nupcialis**, como segunda aplicación del workspace de Angular (`projects/veta`)                          |
 | Código compartido    | Design system, módulos del panel del plan básico y componentes públicos: **los mismos ficheros**, no una copia   |
 | Datos                | **Proyecto de Firebase propio** (Firestore, Auth, Storage, Functions, App Check). Nada se comparte con Nupcialis |
-| Hosting              | **Proyecto de Vercel propio**, rama `main`, con su «Ignored Build Step»                                          |
-| Dominio              | `<slug>.<dominio>` para cada web y `<dominio>/webs` para el panel. Dominio por decidir (`V-02`)                  |
-| Web de Veta          | Sigue en su Firebase Hosting. `vetaec.com/webs` **redirige** a `<dominio>/webs` (Firebase no hace de proxy)      |
+| Hosting              | **Proyecto de Vercel propio**, rama `veta/webs`; Nupcialis sigue en `main`. Ninguno despliega al otro (`V-13`)   |
+| Dominio              | `<slug>.ecveta.com` para cada web y `ecveta.com/webs` para el panel (`V-02`)                                     |
+| Web de Veta          | Sigue en su Firebase Hosting; `ecveta.com` la enseña con un proxy de Vercel (`PARA-GABRIEL.md` §4)               |
 | Modelo de datos      | **El de Nupcialis** para todo lo que se reutiliza (`weddings/{id}`, `faqs`, `formQuestions`, proyección pública) |
 | Mejoras de Nupcialis | Las de los módulos reutilizados llegan solas. Los módulos nuevos llegan **desconectados**                        |
 | i18n                 | Transloco con ámbito `veta`. Español; todas las cadenas en fichero desde el primer commit                        |
@@ -485,9 +485,11 @@ en el código se cubre con el contrato de encargado del tratamiento (§9).
 **Carmen no ve nada de las respuestas**, ni siquiera cuántas hay (`V-08`, decidido:
 no hace falta). Solo si la boda está activada y cuándo.
 
-**Si los novios pierden el enlace**, las respuestas no se pueden recuperar. Carmen
-puede **reiniciar** la activación (nuevo QR): las respuestas anteriores quedan
-ilegibles para siempre, y el panel lo dice antes con todas las letras (`V-12`).
+**Las respuestas no se borran nunca** (`V-12`, no negociable). Carmen puede
+**reiniciar** la activación (nuevo QR) si los novios pierden el enlace: las llaves de
+antes se archivan y sus respuestas se siguen abriendo con el enlace de antes, que
+también se puede cambiar. Si los novios pierden **todas** las copias, las respuestas
+siguen guardadas pero nadie puede abrirlas; si eso tampoco puede pasar, ver `V-19`.
 
 ```
 weddings/{id}/privado/respuestas        // solo Admin SDK

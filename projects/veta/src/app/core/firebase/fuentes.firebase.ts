@@ -4,13 +4,10 @@ import {
   deleteDoc,
   deleteField,
   doc,
-  getCountFromServer,
   onSnapshot,
-  query,
   serverTimestamp,
   setDoc,
   updateDoc,
-  where,
 } from 'firebase/firestore';
 import { deleteObject, ref, uploadBytes } from 'firebase/storage';
 
@@ -19,6 +16,7 @@ import { FIREBASE_STORAGE } from '@nupcialis/core/firebase/storage.providers';
 
 import type { FalloFuentes, PuertaFuentes, ResultadoFuentes } from '../fuentes/fuentes-gateway';
 import { leerFuenteGuardada, rutaOriginalFuente } from '../../dominio/fuentes';
+import { usosEnBodas } from './usos.firestore';
 
 /** `fuentes/{id}` en Firestore y sus ficheros en Storage. */
 export function crearPuertaFuentesFirebase(): PuertaFuentes {
@@ -113,10 +111,7 @@ export function crearPuertaFuentesFirebase(): PuertaFuentes {
 
     usos: (id) =>
       intentar(async () => {
-        const snap = await getCountFromServer(
-          query(collection(db, 'weddings'), where('veta.fuentesUsadas', 'array-contains', id)),
-        );
-        return snap.data().count;
+        return usosEnBodas(db, 'veta.fuentesUsadas', id);
       }),
   };
 }

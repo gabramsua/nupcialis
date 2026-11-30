@@ -53,6 +53,9 @@ describe('qué pinta Veta en lugar de Nupcialis', () => {
     expect(elegir('cronologia')).toBeNull();
     datos.programa.set({ modo: 'imagen', imagen: { src: 'https://x', srcset: '' } });
     expect(elegir('cronologia')).toBe(ProgramaVeta);
+    // En imagen sin imagen todavía: el esqueleto de Veta, no el timeline (V-17).
+    datos.programa.set({ modo: 'pendiente' });
+    expect(elegir('cronologia')).toBe(ProgramaVeta);
 
     datos.comoLlegar.set({ modo: 'imagen', imagenes: {}, texto: '', autobus: { mostrar: false } });
     expect(elegir('mapa')).toBe(ComoLlegarVeta);

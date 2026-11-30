@@ -36,7 +36,8 @@
     "tokens": "node tools/tokens.mjs",
     "tokens:check": "node tools/tokens.mjs --check",
     "typecheck:rules": "tsc -p tsconfig.rules.json",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "veta:acceso": "node tools/veta/dar-acceso.mjs"
   },
   "dependencies": {
     "@angular/cdk": "^22.3.0",

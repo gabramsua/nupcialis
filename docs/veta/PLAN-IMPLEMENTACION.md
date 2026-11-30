@@ -112,14 +112,14 @@ enlace, y en la consola de Firebase solo hay texto cifrado.
 
 ## V4 · Avisos, plantillas y prueba completa
 
-| #    | Bloque                                                                |
-| ---- | --------------------------------------------------------------------- |
-| V4.1 | Avisos: pantalla, umbrales editables y badge en el menú               |
-| V4.2 | Plantilla del formulario de confirmación (preguntas precargadas)      |
-| V4.3 | Plantilla de preguntas frecuentes                                     |
-| V4.4 | Redirección `vetaec.com/webs` en el `firebase.json` de la web de Veta |
-| V4.5 | Dominio definitivo en Vercel y en Auth                                |
-| V4.6 | **Prueba completa** de Gabriel con una boda de principio a fin        |
+| #    | Bloque                                                                   |
+| ---- | ------------------------------------------------------------------------ |
+| V4.1 | Avisos: pantalla, umbrales editables y badge en el menú                  |
+| V4.2 | Plantilla del formulario de confirmación (preguntas precargadas)         |
+| V4.3 | Plantilla de preguntas frecuentes                                        |
+| V4.4 | `ecveta.com`: proxy de Vercel a la web de Carmen y `/webs` para el panel |
+| V4.5 | Dominio definitivo en Vercel y en Auth                                   |
+| V4.6 | **Prueba completa** de Gabriel con una boda de principio a fin           |
 
 Las plantillas (V4.2 y V4.3) se pueden adelantar a V1 si da tiempo: sin ellas, cada
 boda nace con las preguntas de fábrica de Nupcialis y Carmen las ajusta a mano.
