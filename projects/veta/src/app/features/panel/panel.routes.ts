@@ -19,6 +19,8 @@ import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.pr
 
 import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
 import { PUERTA_GALERIA } from '../../core/galeria/galeria-gateway';
+import { PUERTA_FUENTES } from '../../core/fuentes/fuentes-gateway';
+import { crearPuertaFuentesFirebase } from '../../core/firebase/fuentes.firebase';
 import { PUERTA_WEB_BODA } from '../../core/bodas/web-boda-gateway';
 import { crearPuertaWebBodaFirestore } from '../../core/firebase/web-boda.firestore';
 import { crearPuertaGaleriaFirebase } from '../../core/firebase/galeria.firebase';
@@ -85,6 +87,7 @@ export const panelRoutes: Routes = [
           // La galería la usan su pantalla y el detalle de cada boda.
           provideFirebaseStorage(),
           { provide: PUERTA_GALERIA, useFactory: crearPuertaGaleriaFirebase },
+          { provide: PUERTA_FUENTES, useFactory: crearPuertaFuentesFirebase },
           // Aquí y no en la pantalla del listado: el badge de avisos del menú
           // las necesita en cualquier pantalla.
           BodasStore,
@@ -127,7 +130,10 @@ export const panelRoutes: Routes = [
             path: 'paletas',
             loadComponent: () => import('./paletas/paletas').then((m) => m.PantallaPaletas),
           },
-          enCamino('fuentes', 'fuentes', 'V2'),
+          {
+            path: 'fuentes',
+            loadComponent: () => import('./fuentes/fuentes').then((m) => m.PantallaFuentes),
+          },
           enCamino('formulario', 'formulario', 'V4'),
           enCamino('preguntas', 'preguntas', 'V4'),
           {

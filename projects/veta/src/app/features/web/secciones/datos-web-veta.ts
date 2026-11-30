@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 
 import { crearLectorWebVeta } from '../../../core/firebase/web-veta-publica.firestore';
+import type { FuentePublica } from '../../../dominio/fuentes';
 import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-veta';
 
 /**
@@ -20,6 +21,10 @@ export class DatosWebVeta {
   readonly tenant = signal<ResultadoTenant | null>(null);
   readonly programa = signal<ProgramaPublico | null>(null);
   readonly comoLlegar = signal<ComoLlegarPublico | null>(null);
+  readonly fuentes = signal<{ titulos: FuentePublica | null; texto: FuentePublica | null }>({
+    titulos: null,
+    texto: null,
+  });
   private pedido = '';
 
   async cargar(tenant: ResultadoTenant): Promise<void> {
@@ -34,6 +39,7 @@ export class DatosWebVeta {
       const datos = await this.leer(tenant.weddingId);
       this.programa.set(datos.programa);
       this.comoLlegar.set(datos.comoLlegar);
+      this.fuentes.set(datos.fuentes);
     } catch {
       // Se queda en lo de Nupcialis.
     }

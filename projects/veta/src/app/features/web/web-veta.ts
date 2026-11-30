@@ -10,6 +10,7 @@ import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
 import { recordado } from './compartidos/recuerdo';
 import { DatosWebVeta } from './secciones/datos-web-veta';
+import { FuentesWeb } from './secciones/fuentes-web';
 import { sustitutosVeta } from './secciones/sustitutos-veta';
 import { slugDelHost } from './compartidos/slug';
 import { UBICACION } from './compartidos/ubicacion';
@@ -27,7 +28,11 @@ import { UBICACION } from './compartidos/ubicacion';
   imports: [PublicShell, RouterLink, TranslocoDirective, NpIcon],
   // El programa en imagen y «Cómo llegar» de Carmen, en lugar de los de
   // Nupcialis: las plantillas los encuentran aquí, en el inyector de arriba.
-  providers: [DatosWebVeta, { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta }],
+  providers: [
+    DatosWebVeta,
+    FuentesWeb,
+    { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Los colores de la pareja, para que la puerta no desentone al pie de la web.
   host: { '[style]': 'estilo()' },
@@ -72,8 +77,16 @@ import { UBICACION } from './compartidos/ubicacion';
 })
 export class WebVeta {
   readonly tenant = input.required<ResultadoTenant>();
-  protected readonly estilo = computed(() => estiloDeLaBoda(this.tenant()));
   private readonly datos = inject(DatosWebVeta);
+  private readonly fuentesWeb = inject(FuentesWeb);
+  /**
+   * Colores de la boda y, si Carmen las eligió, sus fuentes: las variables se
+   * heredan hasta la plantilla, que las usa en lugar de las suyas.
+   */
+  protected readonly estilo = computed(() => ({
+    ...estiloDeLaBoda(this.tenant()),
+    ...this.fuentesWeb.aplicar(this.datos.fuentes()),
+  }));
 
   private readonly slug = slugDelHost(inject(UBICACION).hostname) ?? '';
   protected readonly esDeLosNovios = this.slug !== '' && recordado(this.slug) !== null;

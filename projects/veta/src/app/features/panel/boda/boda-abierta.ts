@@ -38,6 +38,7 @@ import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
 import { ComoLlegarBoda } from './como-llegar-boda';
+import { DisenoBoda } from './diseno-boda';
 import { PortadaBoda } from './portada-boda';
 import { ProgramaBoda } from './programa-boda';
 import { WebBodaStore } from './web-boda.store';
@@ -104,6 +105,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     PortadaBoda,
     ProgramaBoda,
     ComoLlegarBoda,
+    DisenoBoda,
   ],
   providers: [
     {
@@ -202,6 +204,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
             }
             @case ('diseno') {
               <np-selector-plantilla />
+              <veta-diseno-boda />
               <np-alert status="info" [heading]="t('paletasPronto')" />
             }
             @case ('formulario') {

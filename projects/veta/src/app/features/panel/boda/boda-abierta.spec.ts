@@ -22,6 +22,8 @@ import { PUERTA_ACTIVACION } from '../../../core/confirmaciones/activacion-gatew
 import { PUERTA_AJUSTES, crearPuertaAjustesEnMemoria } from '../../../core/ajustes/ajustes-gateway';
 import { PUERTA_WEB_BODA, PuertaWebBodaEnMemoria } from '../../../core/bodas/web-boda-gateway';
 import { PUERTA_GALERIA, PuertaGaleriaEnMemoria } from '../../../core/galeria/galeria-gateway';
+import { PUERTA_FUENTES, PuertaFuentesEnMemoria } from '../../../core/fuentes/fuentes-gateway';
+import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../../core/paletas/paletas-gateway';
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { BodasStore } from '../bodas/bodas.store';
 import { WebBodaStore } from './web-boda.store';
@@ -107,6 +109,8 @@ async function abrir(seccion: SeccionDetalle) {
       { provide: PUERTA_GALERIA, useValue: new PuertaGaleriaEnMemoria() },
       { provide: PUERTA_WEB_BODA, useValue: new PuertaWebBodaEnMemoria() },
       { provide: PUERTA_AJUSTES, useValue: crearPuertaAjustesEnMemoria() },
+      { provide: PUERTA_PALETAS, useValue: crearPuertaPaletasEnMemoria([]) },
+      { provide: PUERTA_FUENTES, useValue: new PuertaFuentesEnMemoria() },
     ],
   });
   // Los stores de los dobles en lugar de los del componente (que hablan con

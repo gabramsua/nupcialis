@@ -9,6 +9,13 @@
 
 import { sanearHtml } from '../../functions/src/dominio/html';
 import { db } from '../../functions/src/firebase';
+import {
+  fuentePublica,
+  leerFuenteGuardada,
+  leerFuentesDeBoda,
+  precargada,
+  type Fuente,
+} from '../../projects/veta/src/app/dominio/fuentes';
 import { leerVariantes } from '../../projects/veta/src/app/dominio/galeria';
 import {
   MAX_TEXTO_COMO_LLEGAR,
@@ -47,7 +54,12 @@ export async function proyectarVeta(weddingId: string): Promise<void> {
   const publica = proyectarWebVeta(web, imagenes, (html) =>
     sanearHtml(html, MAX_TEXTO_COMO_LLEGAR),
   );
-  await destino.set(JSON.parse(JSON.stringify(publica)) as Record<string, unknown>);
+  const elegidas = leerFuentesDeBoda(boda.get('veta.fuentes'));
+  const fuentes = {
+    titulos: fuentePublica(await cargarFuente(elegidas.titulos)),
+    texto: fuentePublica(await cargarFuente(elegidas.texto)),
+  };
+  await destino.set(JSON.parse(JSON.stringify({ ...publica, fuentes })) as Record<string, unknown>);
 }
 
 /** Cuando una imagen termina de procesarse, las bodas que la usan se vuelven a proyectar. */
@@ -55,6 +67,23 @@ export async function reproyectarBodasConImagen(imagenId: string): Promise<void>
   const bodas = await db()
     .collection('weddings')
     .where('veta.imagenesUsadas', 'array-contains', imagenId)
+    .get();
+  await Promise.all(bodas.docs.map((b) => proyectarVeta(b.id)));
+}
+
+async function cargarFuente(id: string | null): Promise<Fuente | null> {
+  if (!id) return null;
+  const pre = precargada(id);
+  if (pre) return pre;
+  const snap = await db().collection('fuentes').doc(id).get();
+  return snap.exists ? leerFuenteGuardada(id, snap.data() ?? {}) : null;
+}
+
+/** Cuando una fuente subida termina de convertirse, las bodas que la usan se vuelven a proyectar. */
+export async function reproyectarBodasConFuente(fuenteId: string): Promise<void> {
+  const bodas = await db()
+    .collection('weddings')
+    .where('veta.fuentesUsadas', 'array-contains', fuenteId)
     .get();
   await Promise.all(bodas.docs.map((b) => proyectarVeta(b.id)));
 }

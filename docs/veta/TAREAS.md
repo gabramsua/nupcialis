@@ -79,7 +79,7 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 ## Después (V1)
 
 - [ ] `provisionWedding` de Veta.
-- [ ] Diseño: las paletas de Carmen en la boda (V2.4) y las fuentes (V2.5).
+- [x] Diseño: las paletas de Carmen en la boda (V2.4) y las fuentes (V2.5).
 - [ ] La web pública lee `public/site`, que escribe una función (proyección y
       saneado): sin ella la web de Veta no tiene qué enseñar. Paquete de funciones
       de Veta (V0.7), necesario ya en V3.
@@ -130,7 +130,14 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       va con V2.5): hueco de imagen que elige de la galería o sube a la carpeta de la boda.
 - [x] Proyección `public/veta` (programa e imágenes de «Cómo llegar» como `srcset`,
       texto saneado) y reproyección cuando una imagen termina de procesarse.
-- [ ] Paletas de Carmen en la boda (V2.4) y fuentes (V2.5).
+- [x] Paletas de Carmen en la boda (V2.4): en «Diseño», la boda guarda su copia (los
+      seis papeles en `theme.palette` y el origen en `veta.paleta`), con aviso de
+      contraste.
+- [x] Fuentes (V2.5): pantalla con las subidas (cualquier formato → WOFF2 en servidor,
+      `vetaConvertirFuente` con `wawoff2`) y las precargadas de las plantillas;
+      `veta-selector-fuente` con cada nombre en su fuente; títulos y texto por boda,
+      que la web aplica con `--np-fuente-titulos` / `--np-fuente-texto`.
+- [ ] Fuente elegida en los textos con Jodit (portada, hacienda, iglesia): falta.
 - [ ] Probar una subida real contra `veta-webs` (Gabriel): ver que las variantes llegan.
 - [ ] Probar en el navegador contra `veta-webs` con las funciones desplegadas (Gabriel).
 

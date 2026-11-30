@@ -491,5 +491,72 @@
       "ceremonia": "Cómo llegar a la ceremonia",
       "banquete": "Cómo llegar a la celebración"
     }
+  },
+  "fuentes": {
+    "titulo": "Fuentes",
+    "intro": "Las de las plantillas ya están. Sube las tuyas en cualquier formato (TTF, OTF, WOFF o WOFF2): se preparan solas para la web.",
+    "subir": "Subir una fuente",
+    "subidas": "Tus fuentes",
+    "precargadas": "Las de las plantillas",
+    "ningunaSubida": "Todavía no has subido ninguna.",
+    "frase": "Ana & Pablo · 18 de abril de 2027",
+    "peso": "Grosor",
+    "estilo": "Estilo",
+    "normal": "Normal",
+    "cursiva": "Cursiva",
+    "pesos": {
+      "100": "Finísima",
+      "200": "Muy fina",
+      "300": "Fina",
+      "400": "Normal",
+      "500": "Media",
+      "600": "Seminegrita",
+      "700": "Negrita",
+      "800": "Muy negrita",
+      "900": "Negra"
+    },
+    "convirtiendo": "Preparando…",
+    "lista": "Lista",
+    "fallido": "No se ha podido preparar",
+    "quitarFichero": "Quitar este fichero",
+    "anadir": "Añadir grosores",
+    "borrar": "Borrar",
+    "nueva": "Subir una fuente",
+    "anadirA": "Añadir a {{ nombre }}",
+    "nombre": "Nombre de la fuente",
+    "licencias": "Las licencias de las fuentes que subas son cosa tuya: comprueba que puedes usarlas en webs.",
+    "cancelar": "Cancelar",
+    "subirSi": "Subir",
+    "borrarTitulo": "Borrar «{{ nombre }}»",
+    "mirando": "Mirando si alguna boda la usa…",
+    "sinUsos": "Ninguna boda la usa.",
+    "conUsos": "La usan {{ n }} bodas: volverán a la fuente de su plantilla.",
+    "borrarSi": "Borrar",
+    "falloFichero": {
+      "tipo": "No es TTF, OTF, WOFF ni WOFF2.",
+      "grande": "Pesa más de 10 MB.",
+      "vacio": "El fichero está vacío."
+    },
+    "fallo": {
+      "sin-permiso": "No tienes permiso para esto.",
+      "red": "Sin conexión. Prueba otra vez.",
+      "error": "Algo ha fallado. Prueba otra vez."
+    },
+    "dePlantilla": "{{ nombre }}",
+    "plantilla": "la de la plantilla",
+    "subida": "tuya"
+  },
+  "diseno": {
+    "falloGuardar": "No se ha podido guardar. Prueba otra vez.",
+    "paleta": "Paleta",
+    "paletaAyuda": "Una de las tuyas. La boda se queda con una copia: si luego cambias o borras la paleta, esta web no cambia.",
+    "dePlantilla": "Los colores de la plantilla",
+    "contraste": "El texto y el fondo de esta paleta casi no contrastan: a algunos invitados les costará leer.",
+    "copia": "Copia de «{{ nombre }}», que ya no está entre tus paletas.",
+    "irPaletas": "Gestionar paletas",
+    "fuentes": "Fuentes",
+    "titulos": "Títulos",
+    "texto": "Texto",
+    "irFuentes": "Gestionar fuentes"
   }
 }

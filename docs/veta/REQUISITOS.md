@@ -330,12 +330,24 @@ paletas/{paletaId}
   (`np-selector-fuente`) que carga cada fuente al dibujar la lista.
 
 ```
-fuentes/{fuenteId}
+fuentes/{fuenteId}                       // solo las subidas; familia CSS: 'veta-<id>'
   nombre: string
-  familia: string          // nombre CSS único: 'veta-<id>'
-  origen: 'precargada' | 'subida'
-  ficheros: [{ peso: number, estilo: 'normal' | 'italic', ruta: string }]  // WOFF2 en Storage
+  ficheros: { <archivoId>: { peso, estilo: 'normal' | 'italic', url | null, fallido } }
+                                         // url: WOFF2 en fuentes/web/<id>/<archivo>.woff2
+weddings/{id}.veta
+  paleta: { id, nombre, colores } | null // la copia; los seis papeles van en theme.palette
+  fuentes: { titulos, texto }            // id de fuente o null (la de la plantilla)
+  fuentesUsadas: string[]                // para avisar al borrar una fuente
 ```
+
+Las precargadas no están en Firestore: salen del catálogo de plantillas de Nupcialis.
+El original se sube a `fuentes/originales/<id>__<archivo>.<ext>` y el servidor lo
+convierte. Cada fichero es un peso y un estilo, que se adivinan por el nombre y Carmen
+corrige si hace falta.
+
+Las plantillas de Nupcialis declaran sus fuentes como `var(--np-fuente-titulos, <la
+suya>)` y `var(--np-fuente-texto, <la suya>)`; la web de Veta pone esas dos variables
+cuando la boda tiene otras elegidas. Nupcialis no las pone nunca.
 
 ### 6.5 Galería
 

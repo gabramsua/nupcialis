@@ -13,6 +13,7 @@
  * Carmen sube cada acuarela una vez y la reutiliza.
  */
 
+import { leerFuentePublica, type FuentePublica } from './fuentes';
 import { srcset, varianteParaAncho, type Variantes } from './galeria';
 
 export type ModoPrograma = 'imagen' | 'timeline';
@@ -174,6 +175,11 @@ export interface ComoLlegarPublico {
 export interface WebVetaPublica {
   readonly programa: ProgramaPublico | null;
   readonly comoLlegar: ComoLlegarPublico | null;
+  /** Las elegidas en «Diseño»; `null` es la de la plantilla. Las pone la proyección. */
+  readonly fuentes: {
+    readonly titulos: FuentePublica | null;
+    readonly texto: FuentePublica | null;
+  };
 }
 
 export interface ImagenParaProyectar {
@@ -220,6 +226,7 @@ export function proyectarWebVeta(
 
   return {
     programa,
+    fuentes: { titulos: null, texto: null },
     comoLlegar: completa
       ? {
           modo: c.modo,
@@ -277,5 +284,10 @@ export function leerWebVetaPublica(valor: unknown): WebVetaPublica {
       autobus: leida.autobus,
     };
   }
-  return { programa, comoLlegar };
+  const f = objeto(v['fuentes']);
+  return {
+    programa,
+    comoLlegar,
+    fuentes: { titulos: leerFuentePublica(f['titulos']), texto: leerFuentePublica(f['texto']) },
+  };
 }

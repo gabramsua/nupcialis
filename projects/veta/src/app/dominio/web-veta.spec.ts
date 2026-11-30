@@ -100,7 +100,11 @@ describe('lo propio de Veta en la web', () => {
       programa: { modo: 'imagen', imagenId: 'proc' },
       comoLlegar: { modo: 'plantilla', plantilla: 3, imagenes: { a: 'a', b: 'b' } },
     });
-    expect(proyectarWebVeta(coja, imagenes, sanear)).toEqual({ programa: null, comoLlegar: null });
+    expect(proyectarWebVeta(coja, imagenes, sanear)).toEqual({
+      programa: null,
+      comoLlegar: null,
+      fuentes: { titulos: null, texto: null },
+    });
   });
 
   it('la web lee la proyección y tira lo que no sea https', () => {

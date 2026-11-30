@@ -1,5 +1,6 @@
 import { InjectionToken } from '@angular/core';
 
+import type { FuentesDeBoda } from '../../dominio/fuentes';
 import { leerWebVeta, type WebVeta } from '../../dominio/web-veta';
 
 /**
@@ -11,7 +12,22 @@ export interface PortadaParaGuardar {
   readonly url: string | null;
 }
 
+/** La paleta del estudio de la que salió la de la boda: la boda guarda su copia (§6.3). */
+export interface OrigenPaleta {
+  readonly id: string;
+  readonly nombre: string;
+  readonly colores: readonly string[];
+}
+
+export interface DisenoDeBoda {
+  readonly paleta: OrigenPaleta | null;
+  readonly fuentes: FuentesDeBoda;
+}
+
 export interface PuertaWebBoda {
+  leerDiseno(weddingId: string): Promise<DisenoDeBoda | null>;
+  /** `veta.paleta` (la copia) y `veta.fuentes`, con `veta.fuentesUsadas` para buscarla. */
+  guardarDiseno(weddingId: string, diseno: DisenoDeBoda): Promise<boolean>;
   leer(weddingId: string): Promise<WebVeta | null>;
   /** Guarda todo de una vez, con la lista de imágenes usadas para la galería. */
   guardar(weddingId: string, web: WebVeta, portada: PortadaParaGuardar): Promise<boolean>;
@@ -21,6 +37,16 @@ export const PUERTA_WEB_BODA = new InjectionToken<PuertaWebBoda>('PUERTA_WEB_BOD
 
 export class PuertaWebBodaEnMemoria implements PuertaWebBoda {
   readonly guardadas = new Map<string, { web: WebVeta; portada: PortadaParaGuardar }>();
+  readonly disenos = new Map<string, DisenoDeBoda>();
+
+  async leerDiseno(weddingId: string) {
+    return this.disenos.get(weddingId) ?? { paleta: null, fuentes: { titulos: null, texto: null } };
+  }
+
+  async guardarDiseno(weddingId: string, diseno: DisenoDeBoda) {
+    this.disenos.set(weddingId, diseno);
+    return true;
+  }
 
   async leer(weddingId: string) {
     return this.guardadas.get(weddingId)?.web ?? leerWebVeta(undefined);

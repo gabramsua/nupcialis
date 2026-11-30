@@ -67,6 +67,12 @@ Artifact Registry, Eventarc) y tarda unos minutos; si pregunta, acepta. Van a
 Las funciones exigen App Check: en local hace falta el token de depuración que ya
 registraste.
 
+**Despliegue del 2026-11-30 (fuentes)**: otra dependencia nueva, `wawoff2`
+(`npm run functions-veta:install`), y dos funciones más: `vetaConvertirFuente` (en
+`europe-central2`, la región del bucket, como la de las imágenes) y
+`vetaLimpiarFuenteBorrada`. Si el primer despliegue de una función de Storage dice que
+los permisos de Eventarc «aún se están propagando», espera un par de minutos y repite.
+
 **Despliegue del 2026-11-30 (galería e imágenes)**: reglas de Firestore **y de
 Storage** (`npm run deploy:veta:rules`) y funciones (`npm run deploy:veta:functions`).
 Antes, `npm run functions-veta:install`: hay una dependencia nueva, `sharp`, que saca
