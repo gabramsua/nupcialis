@@ -21,7 +21,7 @@ import { TextosBodaStore } from './textos-boda.store';
 /**
  * Un texto propio de la boda —portada, «Cómo llegar», hacienda o iglesia— con
  * Jodit, su fuente y su tamaño (REQUISITOS de Veta §4.4, §5.1). El texto se
- * guarda con su botón; la fuente y el tamaño, al elegirlos.
+ * guardan con su botón el texto y el tamaño; la fuente, al elegirla.
  */
 @Component({
   selector: 'veta-texto-boda',
@@ -46,7 +46,7 @@ import { TextosBodaStore } from './textos-boda.store';
           {{ t('tamano.etiqueta') }}
           <select npInput (change)="ponerTamano($event)">
             @for (tam of tamanos; track tam) {
-              <option [value]="tam" [selected]="actual().tamano === tam">
+              <option [value]="tam" [selected]="tamanoElegido() === tam">
                 {{ t('tamano.' + tam) }}
               </option>
             }
@@ -69,7 +69,7 @@ import { TextosBodaStore } from './textos-boda.store';
           npButton
           size="sm"
           type="button"
-          [disabled]="borrador() === null || borrador() === actual().html"
+          [disabled]="!hayCambios()"
           [loading]="textos.guardando()"
           (click)="guardar()"
         >
@@ -119,6 +119,17 @@ export class TextoBoda {
   protected readonly maximo = MAX_TEXTO_BODA;
   protected readonly tamanos = TAMANOS;
   protected readonly borrador = signal<string | null>(null);
+  /** El tamaño elegido y aún sin guardar; `null` si no se ha tocado. Va con el botón, como el texto. */
+  protected readonly tamano = signal<TamanoTexto | null>(null);
+  protected readonly tamanoElegido = computed(() => this.tamano() ?? this.actual().tamano);
+  protected readonly hayCambios = computed(() => {
+    const html = this.borrador();
+    const tamano = this.tamano();
+    return (
+      (html !== null && html !== this.actual().html) ||
+      (tamano !== null && tamano !== this.actual().tamano)
+    );
+  });
 
   protected readonly actual = computed(() => this.textos.textos()[this.cual()]);
   /** Sin fuente elegida, el texto va con la de texto de la plantilla. */
@@ -128,12 +139,19 @@ export class TextoBoda {
 
   protected ponerTamano(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value as TamanoTexto;
-    if (TAMANOS.includes(valor)) void this.textos.cambiar(this.cual(), { tamano: valor });
+    if (TAMANOS.includes(valor)) this.tamano.set(valor);
   }
 
   protected async guardar(): Promise<void> {
+    if (!this.hayCambios()) return;
+    const cambio: Partial<{ html: string; tamano: TamanoTexto }> = {};
     const html = this.borrador();
-    if (html === null) return;
-    if (await this.textos.cambiar(this.cual(), { html })) this.borrador.set(null);
+    const tamano = this.tamano();
+    if (html !== null) cambio.html = html;
+    if (tamano !== null) cambio.tamano = tamano;
+    if (await this.textos.cambiar(this.cual(), cambio)) {
+      this.borrador.set(null);
+      this.tamano.set(null);
+    }
   }
 }

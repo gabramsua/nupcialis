@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -244,5 +244,20 @@ describe('el detalle de una boda de Veta', () => {
       'Grande',
       'Muy grande',
     ]);
+  });
+
+  it('cambiar el tamaño de un texto habilita su botón de guardar', async () => {
+    const { raiz } = await abrir('portada');
+    const texto = raiz.querySelector('veta-texto-boda')!;
+    const guardar = [...texto.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Guardar el texto'),
+    )!;
+    expect(guardar.disabled).toBe(true);
+    const tamano = texto.querySelector<HTMLSelectElement>('select')!;
+    tamano.value = 'grande';
+    tamano.dispatchEvent(new Event('change'));
+    await esperar();
+    TestBed.inject(ApplicationRef).tick();
+    expect(guardar.disabled).toBe(false);
   });
 });
