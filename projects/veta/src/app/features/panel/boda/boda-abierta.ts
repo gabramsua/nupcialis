@@ -41,7 +41,9 @@ import { ComoLlegarBoda } from './como-llegar-boda';
 import { DisenoBoda } from './diseno-boda';
 import { PortadaBoda } from './portada-boda';
 import { ProgramaBoda } from './programa-boda';
+import { TextosBodaStore } from './textos-boda.store';
 import { WebBodaStore } from './web-boda.store';
+import { FuentesStore } from '../fuentes/fuentes.store';
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { varianteVeta } from './variante-veta';
 
@@ -126,6 +128,8 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     RegalosStore,
     GaleriaStore,
     WebBodaStore,
+    TextosBodaStore,
+    FuentesStore,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

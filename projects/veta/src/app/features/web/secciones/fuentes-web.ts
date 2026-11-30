@@ -12,11 +12,14 @@ export class FuentesWeb {
   private readonly documento = inject(DOCUMENT);
   private puestas = '';
 
-  aplicar(fuentes: {
-    titulos: FuentePublica | null;
-    texto: FuentePublica | null;
-  }): Record<string, string> {
-    const elegidas = [fuentes.titulos, fuentes.texto].filter((f): f is FuentePublica => !!f);
+  /** `otras`: las de los textos de la boda, que solo hace falta cargar. */
+  aplicar(
+    fuentes: { titulos: FuentePublica | null; texto: FuentePublica | null },
+    otras: readonly (FuentePublica | null)[] = [],
+  ): Record<string, string> {
+    const elegidas = [fuentes.titulos, fuentes.texto, ...otras].filter(
+      (f): f is FuentePublica => !!f,
+    );
     const clave = JSON.stringify(elegidas);
     if (clave !== this.puestas) {
       this.puestas = clave;

@@ -15,6 +15,7 @@
 
 import { leerFuentePublica, type FuentePublica } from './fuentes';
 import { srcset, varianteParaAncho, type Variantes } from './galeria';
+import { leerTextosPublicos, type TextosPublicos } from './textos-boda';
 
 export type ModoPrograma = 'imagen' | 'timeline';
 export type ModoComoLlegar = 'imagen' | 'plantilla';
@@ -180,6 +181,8 @@ export interface WebVetaPublica {
     readonly titulos: FuentePublica | null;
     readonly texto: FuentePublica | null;
   };
+  /** Portada, hacienda e iglesia. Los pone la proyección. */
+  readonly textos: TextosPublicos;
 }
 
 export interface ImagenParaProyectar {
@@ -227,6 +230,7 @@ export function proyectarWebVeta(
   return {
     programa,
     fuentes: { titulos: null, texto: null },
+    textos: { portada: null, hacienda: null, iglesia: null },
     comoLlegar: completa
       ? {
           modo: c.modo,
@@ -289,5 +293,6 @@ export function leerWebVetaPublica(valor: unknown): WebVetaPublica {
     programa,
     comoLlegar,
     fuentes: { titulos: leerFuentePublica(f['titulos']), texto: leerFuentePublica(f['texto']) },
+    textos: leerTextosPublicos(v['textos']),
   };
 }

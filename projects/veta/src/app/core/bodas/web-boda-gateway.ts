@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 import type { FuentesDeBoda } from '../../dominio/fuentes';
+import { textosVacios, type TextosBoda } from '../../dominio/textos-boda';
 import { leerWebVeta, type WebVeta } from '../../dominio/web-veta';
 
 /**
@@ -28,6 +29,9 @@ export interface PuertaWebBoda {
   leerDiseno(weddingId: string): Promise<DisenoDeBoda | null>;
   /** `veta.paleta` (la copia) y `veta.fuentes`, con `veta.fuentesUsadas` para buscarla. */
   guardarDiseno(weddingId: string, diseno: DisenoDeBoda): Promise<boolean>;
+  leerTextos(weddingId: string): Promise<TextosBoda | null>;
+  /** `veta.textos`, y `veta.fuentesUsadas` con las de los textos y las del diseño. */
+  guardarTextos(weddingId: string, textos: TextosBoda): Promise<boolean>;
   leer(weddingId: string): Promise<WebVeta | null>;
   /** Guarda todo de una vez, con la lista de imágenes usadas para la galería. */
   guardar(weddingId: string, web: WebVeta, portada: PortadaParaGuardar): Promise<boolean>;
@@ -38,6 +42,16 @@ export const PUERTA_WEB_BODA = new InjectionToken<PuertaWebBoda>('PUERTA_WEB_BOD
 export class PuertaWebBodaEnMemoria implements PuertaWebBoda {
   readonly guardadas = new Map<string, { web: WebVeta; portada: PortadaParaGuardar }>();
   readonly disenos = new Map<string, DisenoDeBoda>();
+  readonly textos = new Map<string, TextosBoda>();
+
+  async leerTextos(weddingId: string) {
+    return this.textos.get(weddingId) ?? textosVacios();
+  }
+
+  async guardarTextos(weddingId: string, textos: TextosBoda) {
+    this.textos.set(weddingId, textos);
+    return true;
+  }
 
   async leerDiseno(weddingId: string) {
     return this.disenos.get(weddingId) ?? { paleta: null, fuentes: { titulos: null, texto: null } };

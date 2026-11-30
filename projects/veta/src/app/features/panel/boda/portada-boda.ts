@@ -5,12 +5,13 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 
 import { CampoImagen } from '../galeria/campo-imagen';
+import { TextoBoda } from './texto-boda';
 import { WebBodaStore } from './web-boda.store';
 
 /** «Acuarelas»: la portada de la boda y el camino a su carpeta de la galería. */
 @Component({
   selector: 'veta-portada-boda',
-  imports: [TranslocoDirective, RouterLink, NpAlert, CampoImagen],
+  imports: [TranslocoDirective, RouterLink, NpAlert, CampoImagen, TextoBoda],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">
@@ -26,6 +27,7 @@ import { WebBodaStore } from './web-boda.store';
         [nombreBoda]="web.nombreBoda()"
         (cambio)="web.cambiar((w) => ({ ...w, portadaId: $event }))"
       />
+      <veta-texto-boda cual="portada" />
       <p class="vb__ayuda">
         {{ t('portada.galeria') }}
         <a routerLink="/webs/galeria">{{ t('portada.irGaleria') }}</a>

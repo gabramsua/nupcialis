@@ -4,6 +4,7 @@ import type { Sustitutos } from '@nupcialis/features/public-site/secciones/susti
 
 import { ComoLlegarVeta } from './como-llegar-veta';
 import { DatosWebVeta } from './datos-web-veta';
+import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
 
 /**
@@ -25,7 +26,8 @@ export class Esperando {}
 export function sustitutosVeta(): Sustitutos {
   const datos = inject(DatosWebVeta);
   return (tipo): Type<unknown> | null => {
-    if (!datos.cargado()) return Esperando;
+    if (!datos.cargado()) return tipo === 'portada' ? null : Esperando;
+    if (tipo === 'portada') return datos.textos().portada ? PortadaTextoVeta : null;
     if (tipo === 'cronologia') return datos.programa()?.modo === 'imagen' ? ProgramaVeta : null;
     return datos.comoLlegar() ? ComoLlegarVeta : null;
   };

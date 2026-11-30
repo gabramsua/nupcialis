@@ -1,6 +1,6 @@
 /**
- * `weddings/{id}/public/veta`: lo propio de Veta en la web (programa en imagen
- * y «Cómo llegar»), con las imágenes de la galería ya como `srcset` y el texto
+ * `weddings/{id}/public/veta`: lo propio de Veta en la web (programa en imagen,
+ * «Cómo llegar», fuentes y textos), con las imágenes de la galería ya como `srcset` y el texto
  * saneado con el mismo código que Nupcialis (regla de oro 5).
  *
  * Va aparte de `public/site` para no tocar la proyección de Nupcialis: la web
@@ -10,7 +10,14 @@
 import { sanearHtml } from '../../functions/src/dominio/html';
 import { db } from '../../functions/src/firebase';
 import {
+  TEXTOS,
+  MAX_TEXTO_BODA,
+  leerTextosBoda,
+  proyectarTextos,
+} from '../../projects/veta/src/app/dominio/textos-boda';
+import {
   fuentePublica,
+  type FuentePublica,
   leerFuenteGuardada,
   leerFuentesDeBoda,
   precargada,
@@ -55,11 +62,28 @@ export async function proyectarVeta(weddingId: string): Promise<void> {
     sanearHtml(html, MAX_TEXTO_COMO_LLEGAR),
   );
   const elegidas = leerFuentesDeBoda(boda.get('veta.fuentes'));
-  const fuentes = {
-    titulos: fuentePublica(await cargarFuente(elegidas.titulos)),
-    texto: fuentePublica(await cargarFuente(elegidas.texto)),
-  };
-  await destino.set(JSON.parse(JSON.stringify({ ...publica, fuentes })) as Record<string, unknown>);
+  const textosGuardados = leerTextosBoda(boda.get('veta.textos'));
+  const idsFuentes = new Set(
+    [elegidas.titulos, elegidas.texto, ...TEXTOS.map((c) => textosGuardados[c].fuenteId)].filter(
+      (x): x is string => !!x,
+    ),
+  );
+  const cargadas = new Map<string, FuentePublica | null>();
+  await Promise.all(
+    [...idsFuentes].map(async (id) => cargadas.set(id, fuentePublica(await cargarFuente(id)))),
+  );
+  const fuente = (id: string | null) => (id ? (cargadas.get(id) ?? null) : null);
+
+  const fuentes = { titulos: fuente(elegidas.titulos), texto: fuente(elegidas.texto) };
+  // Los textos de la portada, la iglesia y la hacienda: saneados aquí (regla 5).
+  const textos = proyectarTextos(
+    textosGuardados,
+    (html) => sanearHtml(html, MAX_TEXTO_BODA),
+    fuente,
+  );
+  await destino.set(
+    JSON.parse(JSON.stringify({ ...publica, fuentes, textos })) as Record<string, unknown>,
+  );
 }
 
 /** Cuando una imagen termina de procesarse, las bodas que la usan se vuelven a proyectar. */

@@ -36,9 +36,9 @@ falle, apúntalo con la pantalla y lo que esperabas.
 - [ ] **Diseño**: plantilla, una paleta tuya (sale marcada) y las fuentes de títulos y
       texto con el selector (cada nombre en su fuente).
 - [ ] **Acuarelas**: elige la portada de la galería; sube otra desde aquí (va a la
-      carpeta de la boda).
-- [ ] **Programa** en imagen; **Cómo llegar** con la composición 3 y su texto; marca el
-      autobús.
+      carpeta de la boda). Escribe el texto de la portada con otra fuente.
+- [ ] **Programa** en imagen; **Cómo llegar** con la composición 3 y su texto, los textos
+      de la iglesia y la hacienda; marca el autobús.
 - [ ] Intenta **publicar**: tiene que bloquear y avisar de que faltan las confirmaciones.
 
 ## 3. Los novios
@@ -51,8 +51,8 @@ falle, apúntalo con la pantalla y lo que esperabas.
 
 ## 4. La web y los invitados
 
-- [ ] `<slug>.localhost:4300`: portada con la acuarela, colores de la paleta y tus
-      fuentes; programa en imagen; «Cómo llegar» con la V (en el móvil, «>»); enlace
+- [ ] `<slug>.localhost:4300`: portada con la acuarela, su texto debajo de la cuenta
+      atrás, colores de la paleta y tus fuentes; programa en imagen; «Cómo llegar» con la V (en el móvil, «>»); enlace
       al autobús.
 - [ ] Confirma dos veces (una que viene, otra que no). Tras enviar: «¡Hecho!».
 - [ ] Desde el móvil de los novios, abajo sale «Ver las confirmaciones»; desde otro

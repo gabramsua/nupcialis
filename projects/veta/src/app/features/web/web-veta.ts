@@ -85,7 +85,10 @@ export class WebVeta {
    */
   protected readonly estilo = computed(() => ({
     ...estiloDeLaBoda(this.tenant()),
-    ...this.fuentesWeb.aplicar(this.datos.fuentes()),
+    ...this.fuentesWeb.aplicar(
+      this.datos.fuentes(),
+      Object.values(this.datos.textos()).map((t) => t?.fuente ?? null),
+    ),
   }));
 
   private readonly slug = slugDelHost(inject(UBICACION).hostname) ?? '';

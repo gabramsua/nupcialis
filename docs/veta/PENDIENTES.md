@@ -23,6 +23,7 @@ se marca aquí como cerrada.
 | V-15 | Volver a las respuestas sin el enlace       | Cerrada: el móvil lo recuerda |
 | V-16 | Botones de Google Maps en las composiciones | Supuesto, a validar           |
 | V-17 | Programa en imagen sin imagen elegida       | Supuesto, a validar           |
+| V-18 | Dónde salen los textos de iglesia/hacienda  | Supuesto, a validar           |
 
 ---
 
@@ -149,3 +150,11 @@ Carmen**: ¿los quiere también en las composiciones? Es quitar una condición.
 Si Carmen deja el programa en «imagen» pero aún no ha elegido ninguna (o se está
 procesando), la web enseña la cronología de Nupcialis (vacía: «el programa llegará
 pronto») en vez de un hueco. Lo mismo con «Cómo llegar» incompleto: sale el mapa.
+
+### V-18 · Dónde salen los textos de la iglesia y la hacienda — **supuesto, a validar**
+
+El encargo pide un texto propio de la hacienda y otro de la iglesia, con Jodit y fuente,
+pero no dice dónde se ven. Los he puesto en «Cómo llegar», debajo de las imágenes y los
+botones: primero la iglesia y luego la hacienda, y después el texto general. Solo salen
+cuando «Cómo llegar» de Carmen está completo (si no, se ve el mapa de Nupcialis).
+**Pregunta para Carmen**: ¿ahí, o en otro sitio?

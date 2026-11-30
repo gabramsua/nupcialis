@@ -68,6 +68,14 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
           </div>
         }
 
+        @for (l of lugares(); track l.cual) {
+          <div
+            class="np-rico cl__texto cl__lugar"
+            [style.font-family]="l.texto.fuente?.pila"
+            [innerHTML]="l.texto.html"
+          ></div>
+        }
+
         @if (c.texto) {
           <div class="np-rico cl__texto" [innerHTML]="c.texto"></div>
         }
@@ -230,6 +238,15 @@ export class ComoLlegarVeta {
     return CON_BOTON.flatMap((tipo) => {
       const u = t.sitio.ubicaciones.find((x) => x.type === tipo);
       return u ? [{ id: u.id, tipo, nombre: u.name, enlace: enlaceParaLlegar(u) }] : [];
+    });
+  });
+
+  /** Los textos de la iglesia y la hacienda (§4.4), en ese orden: primero se va a la ceremonia. */
+  protected readonly lugares = computed(() => {
+    const t = this.datos.textos();
+    return (['iglesia', 'hacienda'] as const).flatMap((cual) => {
+      const texto = t[cual];
+      return texto ? [{ cual, texto }] : [];
     });
   });
 

@@ -381,6 +381,7 @@ carpetas/{carpetaId}                        // la de una boda: boda-<weddingId>
 weddings/{id}.veta
   portadaId, programa { modo, imagenId }, comoLlegar { modo, plantilla, imagenes, texto, autobus }
   imagenesUsadas: string[]                  // las que se ven en su web; para avisar al borrar
+  textos: { portada, iglesia, hacienda }    // cada uno { html (Jodit), fuenteId | null }
 weddings/{id}/public/veta                   // la proyección: srcset y texto saneado
 ```
 

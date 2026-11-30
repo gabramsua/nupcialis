@@ -70,22 +70,24 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [ ] **Gabriel**: desplegar las funciones (`PARA-GABRIEL.md` §1c).
 - [ ] **Gabriel**: crear el proyecto de Vercel de Veta (`PARA-GABRIEL.md` §2).
 - [ ] **Gabriel**: contestar V-03, V-04 y V-06; decidir V-10 (módulo de subidas).
-- [ ] Acceso: `sesionDesdeClaims` de Veta con `estudio` y `superadmin`, guarda del
+- [x] Acceso: `sesionDesdeClaims` de Veta con `estudio` y `superadmin`, guarda del
       panel, pantalla de entrada con correo/contraseña y Google.
-- [ ] Reglas de Firestore y Storage de Veta + batería de aislamiento (`tests/veta/`).
-- [ ] Puertas de Firestore para bodas, lugares, paletas y avisos; quitar las muestras
+- [x] Reglas de Firestore y Storage de Veta + batería de aislamiento (`tests/veta/`).
+- [x] Puertas de Firestore para bodas, lugares, paletas y avisos; quitar las muestras
       (`bodas/muestras.ts`, `paletas/muestras.ts`).
 
 ## Después (V1)
 
-- [ ] `provisionWedding` de Veta.
+- [x] `provisionWedding` de Veta: no hace falta. El alta es una transacción del panel
+      (reglas) y no hay que autorizar subdominios en Auth: solo entra Carmen, por el
+      dominio raíz.
 - [x] Diseño: las paletas de Carmen en la boda (V2.4) y las fuentes (V2.5).
-- [ ] La web pública lee `public/site`, que escribe una función (proyección y
+- [x] La web pública lee `public/site`, que escribe una función (proyección y
       saneado): sin ella la web de Veta no tiene qué enseñar. Paquete de funciones
       de Veta (V0.7), necesario ya en V3.
 - [x] Borrar una boda borra también sus subcolecciones (`vetaLimpiarBodaBorrada`).
-- [ ] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
-- [ ] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
+- [x] Detalle con `BODA_ACTIVA` y los módulos del plan básico.
+- [x] «Datos de la boda» sin «Cómo entran los invitados» ni «Acompañantes», con la
       portada: ver cómo ocultarlas en el componente de Nupcialis sin romperlo (entrada
       opcional o configuración por token).
 
@@ -137,7 +139,7 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       `vetaConvertirFuente` con `wawoff2`) y las precargadas de las plantillas;
       `veta-selector-fuente` con cada nombre en su fuente; títulos y texto por boda,
       que la web aplica con `--np-fuente-titulos` / `--np-fuente-texto`.
-- [ ] Fuente elegida en los textos con Jodit (portada, hacienda, iglesia): falta.
+- [x] Textos de la boda con Jodit y su fuente (portada, iglesia, hacienda).
 - [ ] Probar una subida real contra `veta-webs` (Gabriel): ver que las variantes llegan.
 - [ ] Probar en el navegador contra `veta-webs` con las funciones desplegadas (Gabriel).
 
@@ -158,4 +160,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [ ] **Gabriel**: la prueba completa (V4.6).
 - [ ] Redirección de la web de Veta (V4.4) y dominio definitivo (V4.5): esperan a que
       haya dominio (`PARA-GABRIEL.md` §2 y §4).
-- [ ] Fuente elegida dentro de los textos con Jodit (portada, hacienda, iglesia).
+- [x] Textos de la boda (portada, iglesia y hacienda) con Jodit y fuente a elegir;
+      saneados en la proyección. La portada los enseña con `np-portada-extra`, un hueco
+      nuevo de Nupcialis debajo de la cuenta atrás (vacío en Nupcialis).
+- [ ] El catálogo de lugares aún no tiene texto propio, así que al elegir uno no se
+      copia nada como punto de partida (§4.4).

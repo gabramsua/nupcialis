@@ -558,5 +558,22 @@
       "titulo": "Preguntas frecuentes",
       "intro": "Las preguntas frecuentes con las que nace cada boda nueva. Se copian al crearla: lo que cambies aquí no toca las bodas que ya existen."
     }
+  },
+  "textos": {
+    "fuente": "Fuente de este texto",
+    "guardar": "Guardar el texto",
+    "fallo": "No se ha podido guardar. Prueba otra vez.",
+    "portada": {
+      "titulo": "Texto de la portada",
+      "ayuda": "Opcional. Sale debajo de la cuenta atrás."
+    },
+    "iglesia": {
+      "titulo": "Texto de la iglesia",
+      "ayuda": "Opcional. Sale en «Cómo llegar», debajo de las imágenes. En una boda civil, déjalo vacío."
+    },
+    "hacienda": {
+      "titulo": "Texto de la hacienda",
+      "ayuda": "Opcional. Sale en «Cómo llegar», debajo del de la iglesia."
+    }
   }
 }

@@ -26,7 +26,8 @@ import { PaletasStore } from '../paletas/paletas.store';
 @Component({
   selector: 'veta-diseno-boda',
   imports: [TranslocoDirective, RouterLink, NpAlert, NpIcon, SelectorFuente],
-  providers: [PaletasStore, FuentesStore],
+  // FuentesStore viene de BodaAbierta: la comparten el diseño y los textos.
+  providers: [PaletasStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t; prefix: 'veta.diseno'">

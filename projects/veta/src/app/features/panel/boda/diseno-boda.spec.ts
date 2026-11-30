@@ -12,6 +12,7 @@ import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { PUERTA_WEB_BODA, PuertaWebBodaEnMemoria } from '../../../core/bodas/web-boda-gateway';
 import { PUERTA_FUENTES, PuertaFuentesEnMemoria } from '../../../core/fuentes/fuentes-gateway';
 import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../../core/paletas/paletas-gateway';
+import { FuentesStore } from '../fuentes/fuentes.store';
 import { DisenoBoda } from './diseno-boda';
 
 const ES = JSON.parse(readFileSync('public/i18n/es.json', 'utf8')) as Record<string, unknown>;
@@ -52,6 +53,7 @@ describe('el diseño de la boda', () => {
         { provide: BodaStore, useValue: boda },
         { provide: PUERTA_WEB_BODA, useValue: web },
         { provide: PUERTA_FUENTES, useValue: new PuertaFuentesEnMemoria() },
+        FuentesStore,
         {
           provide: PUERTA_PALETAS,
           useValue: crearPuertaPaletasEnMemoria([

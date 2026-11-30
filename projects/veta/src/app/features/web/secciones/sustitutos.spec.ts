@@ -6,6 +6,7 @@ import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones
 
 import { ComoLlegarVeta } from './como-llegar-veta';
 import { DatosWebVeta } from './datos-web-veta';
+import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
 import { Esperando, sustitutosVeta } from './sustitutos-veta';
 
@@ -15,6 +16,7 @@ class DatosAMano {
   readonly tenant = signal(null);
   readonly programa = signal<unknown>(null);
   readonly comoLlegar = signal<unknown>(null);
+  readonly textos = signal<{ portada: unknown }>({ portada: null });
 }
 
 @Component({ template: '' })
@@ -40,6 +42,8 @@ describe('qué pinta Veta en lugar de Nupcialis', () => {
     const { datos, elegir } = montar();
     expect(elegir('cronologia')).toBe(Esperando);
     expect(elegir('mapa')).toBe(Esperando);
+    // La portada no espera: sin texto no hay nada que guardar sitio.
+    expect(elegir('portada')).toBeNull();
 
     datos.cargado.set(true);
     expect(elegir('cronologia')).toBeNull();
@@ -52,5 +56,9 @@ describe('qué pinta Veta en lugar de Nupcialis', () => {
 
     datos.comoLlegar.set({ modo: 'imagen', imagenes: {}, texto: '', autobus: { mostrar: false } });
     expect(elegir('mapa')).toBe(ComoLlegarVeta);
+
+    expect(elegir('portada')).toBeNull();
+    datos.textos.set({ portada: { html: '<p>Hola</p>', fuente: null } });
+    expect(elegir('portada')).toBe(PortadaTextoVeta);
   });
 });

@@ -104,6 +104,7 @@ describe('lo propio de Veta en la web', () => {
       programa: null,
       comoLlegar: null,
       fuentes: { titulos: null, texto: null },
+      textos: { portada: null, hacienda: null, iglesia: null },
     });
   });
 

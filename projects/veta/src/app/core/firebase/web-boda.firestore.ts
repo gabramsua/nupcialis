@@ -4,7 +4,8 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
 
 import type { PuertaWebBoda } from '../bodas/web-boda-gateway';
-import { leerFuentesDeBoda } from '../../dominio/fuentes';
+import { leerFuentesDeBoda, type FuentesDeBoda } from '../../dominio/fuentes';
+import { fuentesDeTextos, leerTextosBoda, type TextosBoda } from '../../dominio/textos-boda';
 import { imagenesUsadas, leerWebVeta } from '../../dominio/web-veta';
 
 /**
@@ -38,12 +39,34 @@ export function crearPuertaWebBodaFirestore(): PuertaWebBoda {
     async guardarDiseno(weddingId, diseno) {
       try {
         const { titulos, texto } = diseno.fuentes;
-        await updateDoc(doc(db, 'weddings', weddingId), {
+        const ref = doc(db, 'weddings', weddingId);
+        const textos = leerTextosBoda((await getDoc(ref)).get('veta.textos'));
+        await updateDoc(ref, {
           'veta.paleta': diseno.paleta
             ? { ...diseno.paleta, colores: [...diseno.paleta.colores] }
             : null,
           'veta.fuentes': { titulos, texto },
-          'veta.fuentesUsadas': [...new Set([titulos, texto].filter((x): x is string => !!x))],
+          'veta.fuentesUsadas': usadas(diseno.fuentes, textos),
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async leerTextos(weddingId) {
+      try {
+        return leerTextosBoda((await getDoc(doc(db, 'weddings', weddingId))).get('veta.textos'));
+      } catch {
+        return null;
+      }
+    },
+    async guardarTextos(weddingId, textos) {
+      try {
+        const ref = doc(db, 'weddings', weddingId);
+        const fuentes = leerFuentesDeBoda((await getDoc(ref)).get('veta.fuentes'));
+        await updateDoc(ref, {
+          'veta.textos': JSON.parse(JSON.stringify(textos)) as object,
+          'veta.fuentesUsadas': usadas(fuentes, textos),
         });
         return true;
       } catch {
@@ -73,4 +96,13 @@ export function crearPuertaWebBodaFirestore(): PuertaWebBoda {
       }
     },
   };
+}
+
+/** Todas las fuentes que usa la boda: diseño y textos, sin repetir. */
+function usadas(fuentes: FuentesDeBoda, textos: TextosBoda): string[] {
+  return [
+    ...new Set(
+      [fuentes.titulos, fuentes.texto, ...fuentesDeTextos(textos)].filter((x): x is string => !!x),
+    ),
+  ].sort();
 }

@@ -4,6 +4,7 @@ import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 
 import { crearLectorWebVeta } from '../../../core/firebase/web-veta-publica.firestore';
 import type { FuentePublica } from '../../../dominio/fuentes';
+import type { TextosPublicos } from '../../../dominio/textos-boda';
 import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-veta';
 
 /**
@@ -25,6 +26,7 @@ export class DatosWebVeta {
     titulos: null,
     texto: null,
   });
+  readonly textos = signal<TextosPublicos>({ portada: null, hacienda: null, iglesia: null });
   private pedido = '';
 
   async cargar(tenant: ResultadoTenant): Promise<void> {
@@ -40,6 +42,7 @@ export class DatosWebVeta {
       this.programa.set(datos.programa);
       this.comoLlegar.set(datos.comoLlegar);
       this.fuentes.set(datos.fuentes);
+      this.textos.set(datos.textos);
     } catch {
       // Se queda en lo de Nupcialis.
     }

@@ -26,6 +26,8 @@ import { PUERTA_FUENTES, PuertaFuentesEnMemoria } from '../../../core/fuentes/fu
 import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../../core/paletas/paletas-gateway';
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { BodasStore } from '../bodas/bodas.store';
+import { FuentesStore } from '../fuentes/fuentes.store';
+import { TextosBodaStore } from './textos-boda.store';
 import { WebBodaStore } from './web-boda.store';
 import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
 import { varianteVeta } from './variante-veta';
@@ -122,6 +124,8 @@ async function abrir(seccion: SeccionDetalle) {
         { provide: VARIANTE_PANEL, useFactory: () => varianteVeta('muestra') },
         GaleriaStore,
         WebBodaStore,
+        TextosBodaStore,
+        FuentesStore,
       ],
     },
   });
