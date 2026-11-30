@@ -27,7 +27,6 @@ const imagenes = new Map([
   ['f', lista('f')],
   ['proc', { variantes: {}, ancho: null, alto: null }],
 ]);
-const sanear = (html: string) => html.replace(/<script.*?<\/script>/g, '');
 
 describe('lo propio de Veta en la web', () => {
   it('los huecos de cada composición', () => {
@@ -80,7 +79,7 @@ describe('lo propio de Veta en la web', () => {
         texto: '<p>Aquí</p><script>x</script>',
       },
     });
-    const pub = proyectarWebVeta(w, imagenes, sanear);
+    const pub = proyectarWebVeta(w, imagenes);
     expect(pub.programa).toEqual({
       modo: 'imagen',
       imagen: {
@@ -93,18 +92,19 @@ describe('lo propio de Veta en la web', () => {
     });
     // Sin fondo vale: es opcional.
     expect(pub.comoLlegar?.imagenes.fondo).toBeUndefined();
-    expect(pub.comoLlegar?.texto).toBe('<p>Aquí</p>');
+    // El texto ya no viaja aquí: va con los textos de la boda, con su fuente.
+    expect(pub.comoLlegar).not.toHaveProperty('texto');
 
     // Falta una imagen obligatoria, o aún se está procesando: no se publica.
     const coja = leerWebVeta({
       programa: { modo: 'imagen', imagenId: 'proc' },
       comoLlegar: { modo: 'plantilla', plantilla: 3, imagenes: { a: 'a', b: 'b' } },
     });
-    expect(proyectarWebVeta(coja, imagenes, sanear)).toEqual({
+    expect(proyectarWebVeta(coja, imagenes)).toEqual({
       programa: { modo: 'pendiente' },
       comoLlegar: null,
       fuentes: { titulos: null, texto: null },
-      textos: { portada: null, hacienda: null, iglesia: null },
+      textos: { portada: null, comoLlegar: null, hacienda: null, iglesia: null },
     });
   });
 
@@ -113,8 +113,8 @@ describe('lo propio de Veta en la web', () => {
       programa: { modo: 'imagen', imagenId: 'p' },
       comoLlegar: { modo: 'imagen', imagenes: { unica: 'a' } },
     });
-    const ida = JSON.parse(JSON.stringify(proyectarWebVeta(w, imagenes, sanear))) as unknown;
-    expect(leerWebVetaPublica(ida)).toEqual(proyectarWebVeta(w, imagenes, sanear));
+    const ida = JSON.parse(JSON.stringify(proyectarWebVeta(w, imagenes))) as unknown;
+    expect(leerWebVetaPublica(ida)).toEqual(proyectarWebVeta(w, imagenes));
     expect(
       leerWebVetaPublica({
         programa: { modo: 'imagen', imagen: { src: 'javascript:alert(1)' } },

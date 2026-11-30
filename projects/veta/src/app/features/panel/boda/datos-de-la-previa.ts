@@ -1,5 +1,6 @@
 import { computed, inject, signal, type Signal } from '@angular/core';
 
+import type { PuertaRegalosAbiertos } from '@nupcialis/core/regalos/regalos-abiertos-gateway';
 import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { seccionesDeLaBoda, usarDatosPrevia } from '@nupcialis/features/panel/web/datos-previa';
 import type { DatosPortada } from '@nupcialis/features/public-site/plantillas/portada';
@@ -31,8 +32,18 @@ export class DatosDeLaPrevia extends DatosWeb {
   private readonly puerta = inject(PUERTA_WEB_BODA);
   private readonly boda = inject(BodaStore);
 
-  /** Lo que pinta la plantilla de Nupcialis: igual que su propia vista previa. */
-  readonly portada: Signal<DatosPortada> = usarDatosPrevia(() => seccionesDeLaBoda(this.boda));
+  private readonly base = usarDatosPrevia(() => seccionesDeLaBoda(this.boda));
+
+  /**
+   * Lo que pinta la plantilla de Nupcialis: igual que su propia vista previa,
+   * más el slug y la web de una página, que es lo que hace que los regalos se
+   * pinten dentro y no como un cartel que lleva a otra pantalla.
+   */
+  readonly portada: Signal<DatosPortada> = computed(() => ({
+    ...this.base(),
+    slug: this.boda.boda()?.slug || 'previa',
+    layout: 'onepage',
+  }));
 
   private readonly elegidas = signal<FuentesDeBoda>({ titulos: null, texto: null });
 
@@ -42,7 +53,7 @@ export class DatosDeLaPrevia extends DatosWeb {
     const imagenes = new Map<string, ImagenParaProyectar>(
       this.galeria.imagenes().map((i) => [i.id, i]),
     );
-    return proyectarWebVeta(this.web.web(), imagenes, (html) => html);
+    return proyectarWebVeta(this.web.web(), imagenes);
   });
 
   readonly programa = computed(() => this.publica().programa);
@@ -80,4 +91,23 @@ export class DatosDeLaPrevia extends DatosWeb {
       });
     }
   }
+}
+
+/**
+ * Los regalos en la vista previa: la cuenta que Carmen tiene en «Regalos», sin
+ * esperar a publicar. La web de verdad los pide a `vetaRegalosAbiertos`.
+ */
+export function regalosDeLaPrevia(): PuertaRegalosAbiertos {
+  const boda = inject(BodaStore);
+  return {
+    async listar() {
+      const aportacion = boda.boda()?.aportacion ?? {
+        iban: null,
+        titular: '',
+        bizum: null,
+        mensaje: '',
+      };
+      return { ok: true, aportacion, regalos: [] };
+    },
+  };
 }

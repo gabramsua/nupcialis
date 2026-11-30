@@ -4,6 +4,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { enlaceParaLlegar } from '@nupcialis/features/public-site/mapa/ubicaciones';
 
+import { escalaDeTamano, type TamanoTexto } from '../../../dominio/textos-boda';
 import { huecosDe, type Hueco } from '../../../dominio/web-veta';
 import { DatosWeb } from './datos-web';
 
@@ -19,7 +20,8 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
  *   una V que en el móvil se convierte en «>». Bajo la primera imagen, el botón
  *   de la ceremonia; bajo la segunda, el de la celebración (V-16).
  *
- * Luego el texto (ya saneado en servidor; Angular lo vuelve a sanear) y, si
+ * Luego los textos, cada uno con su fuente y su tamaño (ya saneados en
+ * servidor; Angular los vuelve a sanear) y, si
  * Carmen lo ha marcado, el autobús, que lleva a la sección de autobuses.
  */
 @Component({
@@ -96,16 +98,15 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
           </div>
         }
 
-        @for (l of lugares(); track l.cual) {
+        <!-- Saneados en servidor; Angular los vuelve a sanear al pintarlos. -->
+        @for (l of textos(); track l.cual) {
           <div
-            class="np-rico cl__texto cl__lugar"
+            class="np-rico cl__texto"
+            [class.cl__lugar]="l.cual !== 'comoLlegar'"
             [style.font-family]="l.texto.fuente?.pila"
+            [style.font-size]="escala(l.texto.tamano)"
             [innerHTML]="l.texto.html"
           ></div>
-        }
-
-        @if (c.texto) {
-          <div class="np-rico cl__texto" [innerHTML]="c.texto"></div>
         }
 
         @if (c.autobus.mostrar && seccionBuses(); as id) {
@@ -283,14 +284,21 @@ export class ComoLlegarVeta {
     return i >= 0 ? (this.botones()[i] ?? null) : null;
   }
 
-  /** Los textos de la iglesia y la hacienda (§4.4), en ese orden: primero se va a la ceremonia. */
-  protected readonly lugares = computed(() => {
+  /**
+   * El texto de «Cómo llegar» y los de la iglesia y la hacienda (§4.4), en ese
+   * orden: primero se va a la ceremonia.
+   */
+  protected readonly textos = computed(() => {
     const t = this.datos.textos();
-    return (['iglesia', 'hacienda'] as const).flatMap((cual) => {
+    return (['comoLlegar', 'iglesia', 'hacienda'] as const).flatMap((cual) => {
       const texto = t[cual];
       return texto ? [{ cual, texto }] : [];
     });
   });
+
+  protected escala(tamano: TamanoTexto): string | null {
+    return escalaDeTamano(tamano);
+  }
 
   /** La sección de autobuses, si está a la vista: si no, el enlace no lleva a ningún sitio. */
   protected readonly seccionBuses = computed(() => this.datos.seccionBuses());

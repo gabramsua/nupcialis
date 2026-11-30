@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { escalaDeTamano, type TamanoTexto } from '../../../dominio/textos-boda';
 import { DatosWeb } from './datos-web';
 
 /**
  * El texto de la portada (REQUISITOS de Veta §5.1), debajo de la cuenta atrás,
- * en la fuente que eligió Carmen. Hereda el color y la alineación de la
+ * en la fuente y el tamaño que eligió Carmen. Hereda el color y la alineación de la
  * plantilla: cada una lo coloca a su manera.
  */
 @Component({
@@ -13,7 +14,12 @@ import { DatosWeb } from './datos-web';
   template: `
     @if (datos.textos().portada; as texto) {
       <!-- Saneado en servidor; Angular lo vuelve a sanear al pintarlo. -->
-      <div class="np-rico" [style.font-family]="texto.fuente?.pila" [innerHTML]="texto.html"></div>
+      <div
+        class="np-rico"
+        [style.font-family]="texto.fuente?.pila"
+        [style.font-size]="escala(texto.tamano)"
+        [innerHTML]="texto.html"
+      ></div>
     }
   `,
   styles: `
@@ -28,4 +34,8 @@ import { DatosWeb } from './datos-web';
 })
 export class PortadaTextoVeta {
   protected readonly datos = inject(DatosWeb);
+
+  protected escala(tamano: TamanoTexto): string | null {
+    return escalaDeTamano(tamano);
+  }
 }

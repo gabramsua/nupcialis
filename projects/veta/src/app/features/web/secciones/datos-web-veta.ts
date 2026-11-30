@@ -27,7 +27,12 @@ export class DatosWebVeta extends DatosWeb {
     titulos: null,
     texto: null,
   });
-  readonly textos = signal<TextosPublicos>({ portada: null, hacienda: null, iglesia: null });
+  readonly textos = signal<TextosPublicos>({
+    portada: null,
+    comoLlegar: null,
+    hacienda: null,
+    iglesia: null,
+  });
   readonly ubicaciones = computed(() => {
     const t = this.tenant();
     return t?.tipo === 'ok' ? t.sitio.ubicaciones : [];

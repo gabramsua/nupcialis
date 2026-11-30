@@ -172,7 +172,6 @@ export interface ComoLlegarPublico {
   readonly modo: ModoComoLlegar;
   readonly plantilla: PlantillaComoLlegar;
   readonly imagenes: Readonly<Partial<Record<Hueco, ImagenPublica>>>;
-  readonly texto: string;
   readonly autobus: { readonly mostrar: boolean; readonly etiqueta: string };
 }
 
@@ -188,7 +187,7 @@ export interface WebVetaPublica {
     readonly titulos: FuentePublica | null;
     readonly texto: FuentePublica | null;
   };
-  /** Portada, hacienda e iglesia. Los pone la proyección. */
+  /** Portada, «Cómo llegar», hacienda e iglesia. Los pone la proyección. */
   readonly textos: TextosPublicos;
 }
 
@@ -213,7 +212,6 @@ function imagenPublica(img: ImagenParaProyectar | undefined): ImagenPublica | nu
 export function proyectarWebVeta(
   web: WebVeta,
   imagenes: ReadonlyMap<string, ImagenParaProyectar>,
-  sanear: (html: string) => string,
 ): WebVetaPublica {
   let programa: ProgramaPublico;
   if (web.programa.modo === 'timeline') {
@@ -239,13 +237,12 @@ export function proyectarWebVeta(
   return {
     programa,
     fuentes: { titulos: null, texto: null },
-    textos: { portada: null, hacienda: null, iglesia: null },
+    textos: { portada: null, comoLlegar: null, hacienda: null, iglesia: null },
     comoLlegar: completa
       ? {
           modo: c.modo,
           plantilla: c.plantilla,
           imagenes: publicas,
-          texto: sanear(c.texto),
           autobus: c.autobus,
         }
       : null,
@@ -293,8 +290,6 @@ export function leerWebVetaPublica(valor: unknown): WebVetaPublica {
       modo: leida.modo,
       plantilla: leida.plantilla,
       imagenes,
-      // Ya viene saneado del servidor; Angular lo vuelve a sanear al pintarlo.
-      texto: typeof c['texto'] === 'string' ? c['texto'] : '',
       autobus: leida.autobus,
     };
   }

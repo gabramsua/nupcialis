@@ -1,15 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
-import { NpButton } from '@nupcialis/design-system/components/button/button';
 import { NpInput } from '@nupcialis/design-system/components/field/input';
 import { PanelMapa } from '@nupcialis/features/panel/mapa/mapa-panel';
-import { NpEditorRico } from '@nupcialis/features/panel/web/editor-rico';
 
 import {
   MAX_ETIQUETA_AUTOBUS,
-  MAX_TEXTO_COMO_LLEGAR,
   PLANTILLAS_COMO_LLEGAR,
   huecosDe,
   type ComoLlegar,
@@ -52,16 +49,7 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
  */
 @Component({
   selector: 'veta-como-llegar-boda',
-  imports: [
-    TranslocoDirective,
-    NpAlert,
-    NpButton,
-    NpInput,
-    CampoImagen,
-    PanelMapa,
-    NpEditorRico,
-    TextoBoda,
-  ],
+  imports: [TranslocoDirective, NpAlert, NpInput, CampoImagen, PanelMapa, TextoBoda],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">
@@ -130,24 +118,8 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
         <p class="vb__ayuda">{{ t('comoLlegar.faltan') }}</p>
       }
 
-      <h3>{{ t('comoLlegar.texto') }}</h3>
-      @defer (on viewport) {
-        <np-editor-rico [valor]="c().texto" [maximo]="maxTexto" (cambia)="texto.set($event)" />
-      } @placeholder {
-        <p class="vb__ayuda">…</p>
-      }
-      <div class="vb__acciones">
-        <button
-          npButton
-          size="sm"
-          type="button"
-          [disabled]="texto() === null || texto() === c().texto"
-          [loading]="web.guardando()"
-          (click)="guardarTexto()"
-        >
-          {{ t('comoLlegar.guardarTexto') }}
-        </button>
-      </div>
+      <!-- Con su fuente y su tamaño, como el de la portada. -->
+      <veta-texto-boda cual="comoLlegar" />
 
       <div class="vb__autobus">
         <label>
@@ -187,7 +159,6 @@ export class ComoLlegarBoda {
   protected readonly modos: readonly ModoComoLlegar[] = ['imagen', 'plantilla'];
   protected readonly plantillas = PLANTILLAS_COMO_LLEGAR;
   protected readonly esquemas = ESQUEMAS;
-  protected readonly maxTexto = MAX_TEXTO_COMO_LLEGAR;
   protected readonly maxEtiqueta = MAX_ETIQUETA_AUTOBUS;
 
   protected readonly c = computed(() => this.web.web().comoLlegar);
@@ -195,8 +166,6 @@ export class ComoLlegarBoda {
   protected readonly faltan = computed(() =>
     this.huecos().some((h) => h !== 'fondo' && !this.c().imagenes[h]),
   );
-  /** Lo escrito en el editor y aún sin guardar; `null` si no se ha tocado. */
-  protected readonly texto = signal<string | null>(null);
 
   protected cambiar(cambio: Partial<ComoLlegar>): void {
     void this.web.cambiar((w) => ({ ...w, comoLlegar: { ...w.comoLlegar, ...cambio } }));
@@ -207,14 +176,6 @@ export class ComoLlegarBoda {
     if (id) imagenes[hueco] = id;
     else delete imagenes[hueco];
     this.cambiar({ imagenes });
-  }
-
-  protected async guardarTexto(): Promise<void> {
-    const texto = this.texto();
-    if (texto === null) return;
-    if (await this.web.cambiar((w) => ({ ...w, comoLlegar: { ...w.comoLlegar, texto } }))) {
-      this.texto.set(null);
-    }
   }
 
   protected marcado(e: Event): boolean {

@@ -194,11 +194,13 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <details class="veta-boda__bloqueo">
                 <summary>
                   <np-icon name="warning" weight="fill" />
-                  {{ t('bloqueo.' + motivo + '.titulo') }}
+                  <span>{{ t('bloqueo.' + motivo + '.titulo') }}</span>
+                  <np-icon class="veta-flecha" name="caret-down" />
                 </summary>
                 <p>{{ t('bloqueo.' + motivo + '.texto') }}</p>
                 @if (seccion() !== 'formulario') {
                   <a [routerLink]="[]" [queryParams]="{ seccion: 'formulario' }">
+                    <np-icon name="arrow-right" />
                     {{ t('bloqueo.' + motivo + '.ir') }}
                   </a>
                 }
@@ -317,15 +319,34 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
       font-size: var(--np-text-sm);
     }
     .veta-boda__bloqueo summary {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: var(--np-space-2);
       min-block-size: var(--np-tap-target);
       font-weight: var(--np-weight-medium);
       cursor: pointer;
+      list-style: none;
     }
-    .veta-boda__bloqueo summary np-icon {
+    .veta-boda__bloqueo summary::-webkit-details-marker {
+      display: none;
+    }
+    .veta-boda__bloqueo summary np-icon:first-child {
       color: var(--np-pending-fg, var(--np-attention-fg, currentColor));
+    }
+    .veta-boda__bloqueo a {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-1);
+      min-block-size: var(--np-tap-target);
+      font-weight: var(--np-weight-medium);
+    }
+    /* La flecha de los desplegables: a la derecha, y se da la vuelta al abrir. */
+    .veta-flecha {
+      margin-inline-start: auto;
+      transition: transform 0.15s;
+    }
+    details[open] > summary .veta-flecha {
+      transform: rotate(180deg);
     }
     .veta-boda__bloqueo p {
       margin: var(--np-space-1) 0 var(--np-space-2);

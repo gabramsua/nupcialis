@@ -7,5 +7,12 @@
     "rsvpLlamada": {
       "ayuda": "Decidnos si venís: se contesta en un minuto."
     }
+  },
+  "panel": {
+    "compartirWeb": {
+      "titulo": "Mandar la web a los novios",
+      "ayuda": "Cuando la web esté publicada, mándales este mensaje con su enlace. Puedes retocarlo antes; ellos ya se la pasarán a sus invitados.",
+      "whatsapp": "Mandar por WhatsApp"
+    }
   }
 }

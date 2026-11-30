@@ -115,8 +115,6 @@
         "fondo": "Fondo (opcional)"
       },
       "faltan": "Faltan imágenes: hasta que estén todas, la web enseña el mapa.",
-      "texto": "Texto (opcional, debajo de las imágenes)",
-      "guardarTexto": "Guardar el texto",
       "autobus": "Enlace a los autobuses al final",
       "etiquetaAutobus": "Texto del enlace",
       "autobusAyuda": "La casilla se recuerda para la próxima boda que crees.",
@@ -264,8 +262,8 @@
     "bloqueo": {
       "confirmaciones-sin-activar": {
         "titulo": "Faltan las confirmaciones por activar",
-        "texto": "La web pide confirmación de asistencia y los novios aún no la han activado con su QR. Hasta entonces el formulario no admite respuestas, así que no se puede publicar. Si esta boda no quiere formulario, oculta la sección «Confirmación» en «La web».",
-        "ir": "Ir al QR de activación"
+        "texto": "La web pide confirmación de asistencia y los novios aún no la han activado con su QR. Hasta entonces el formulario no admite respuestas, así que no se puede publicar. Se gestiona en la pestaña «Formulario», donde está el QR para los novios. Si esta boda no quiere formulario, oculta la sección «Confirmación» en «La web».",
+        "ir": "Ir a la pestaña «Formulario»"
       }
     },
     "secciones": "Partes de la boda",
@@ -571,6 +569,10 @@
       "titulo": "Texto de la portada",
       "ayuda": "Opcional. Sale debajo de la cuenta atrás."
     },
+    "comoLlegar": {
+      "titulo": "Texto de «Cómo llegar»",
+      "ayuda": "Opcional. Sale debajo de las imágenes, antes de los de la iglesia y la hacienda."
+    },
     "iglesia": {
       "titulo": "Texto de la iglesia",
       "ayuda": "Opcional. Sale en «Cómo llegar», debajo de las imágenes. En una boda civil, déjalo vacío."
@@ -578,6 +580,13 @@
     "hacienda": {
       "titulo": "Texto de la hacienda",
       "ayuda": "Opcional. Sale en «Cómo llegar», debajo del de la iglesia."
+    },
+    "tamano": {
+      "etiqueta": "Tamaño",
+      "pequeno": "Pequeño",
+      "normal": "Normal",
+      "grande": "Grande",
+      "muyGrande": "Muy grande"
     }
   },
   "usos": {

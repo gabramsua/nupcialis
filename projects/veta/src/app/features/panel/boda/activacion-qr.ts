@@ -73,7 +73,11 @@ import { fechaLarga } from '../bodas/lista-bodas';
 
         <!-- Las instrucciones para Carmen, plegadas: cuando ya sabe, no las vuelve a leer. -->
         <details class="veta-qr__pasos">
-          <summary>{{ t('comoFunciona') }}</summary>
+          <summary>
+            <np-icon name="info" />
+            <span>{{ t('comoFunciona') }}</span>
+            <np-icon class="veta-qr__flecha" name="caret-down" />
+          </summary>
           <ol>
             @for (paso of pasos; track paso) {
               <li>{{ t('pasos.' + paso) }}</li>
@@ -131,6 +135,25 @@ import { fechaLarga } from '../bodas/lista-bodas';
     </section>
   `,
   styles: `
+    .veta-qr__pasos summary {
+      display: flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: var(--np-tap-target);
+      font-weight: var(--np-weight-medium);
+      cursor: pointer;
+      list-style: none;
+    }
+    .veta-qr__pasos summary::-webkit-details-marker {
+      display: none;
+    }
+    .veta-qr__flecha {
+      margin-inline-start: auto;
+      transition: transform 0.15s;
+    }
+    .veta-qr__pasos[open] .veta-qr__flecha {
+      transform: rotate(180deg);
+    }
     .veta-qr {
       display: grid;
       gap: var(--np-space-3);

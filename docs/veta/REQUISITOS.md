@@ -216,6 +216,10 @@ Programa, Cómo llegar, Autobuses, Formulario, Regalos y Preguntas frecuentes**.
 | Regalos                      | Solo la cuenta y su visibilidad. **Sin lista de regalos**                             |
 | Preguntas frecuentes         | Sí, sobre las copiadas al crear la boda (§6.2)                                        |
 
+**Mandar la web a los novios**: en «La web», plegado. Un mensaje de Carmen a los
+novios con el enlace de su boda, para cuando esté publicada; por WhatsApp o
+copiándolo.
+
 **Vista previa**: desde la cabecera de la boda, Carmen ve la web tal como va
 (móvil u ordenador), con lo guardado hasta ese momento. Es solo para mirar: no se
 puede pulsar nada dentro.
@@ -234,10 +238,12 @@ bajando, y nada se abre en otra pantalla (ni el formulario ni un mapa aparte).
 Secciones, en el orden por defecto:
 
 1. **Portada**: acuarela o foto (la sube Veta), nombres y cuenta atrás. Puede llevar
-   un texto con Jodit y fuente a elegir.
+   un texto con Jodit, y fuente y tamaño a elegir.
 2. **Programa** (§5.3).
 3. **Cómo llegar** (§5.4).
-4. **Autobuses**: el componente de Nupcialis, íntegro.
+4. **Autobuses**: el componente de Nupcialis, con cada ruta en su ficha: «Ida» o
+   «Vuelta» y la hora en la misma fila, la salida a un lado y el destino al otro, y
+   la nota algo separada debajo.
 5. **Confirmación**: el formulario de Nupcialis, **abierto y cifrado** (§7), dentro de
    la página. `/confirmar` y `/mapa` de enlaces viejos llevan a la web.
 6. **Preguntas frecuentes**: el componente de Nupcialis, **sin grupos**: son pocas, ni
@@ -278,7 +284,9 @@ Dos opciones:
 
 En las dos opciones:
 
-- **Texto opcional** con Jodit, **siempre debajo** del banco de imágenes.
+- **Texto opcional** con Jodit, con su fuente y su tamaño como el de la portada,
+  **siempre debajo** del banco de imágenes (`veta.textos.comoLlegar`; el
+  `veta.comoLlegar.texto` de antes se lee como punto de partida y no se pierde).
 - **Autobús**: al final, un icono de autobús con una etiqueta breve que lleva a la
   sección de Autobuses. Lo decide una casilla por boda **que se recuerda** para la
   siguiente boda que se cree (`ajustes/recordados.autobusEnComoLlegar`).

@@ -25,7 +25,6 @@ import {
 } from '../../projects/veta/src/app/dominio/fuentes';
 import { leerVariantes } from '../../projects/veta/src/app/dominio/galeria';
 import {
-  MAX_TEXTO_COMO_LLEGAR,
   imagenesUsadas,
   leerWebVeta,
   proyectarWebVeta,
@@ -58,11 +57,13 @@ export async function proyectarVeta(weddingId: string): Promise<void> {
     });
   }
 
-  const publica = proyectarWebVeta(web, imagenes, (html) =>
-    sanearHtml(html, MAX_TEXTO_COMO_LLEGAR),
-  );
+  const publica = proyectarWebVeta(web, imagenes);
   const elegidas = leerFuentesDeBoda(boda.get('veta.fuentes'));
-  const textosGuardados = leerTextosBoda(boda.get('veta.textos'));
+  // El texto de «Cómo llegar» de antes (sin fuente) se lee como punto de partida.
+  const textosGuardados = leerTextosBoda(
+    boda.get('veta.textos'),
+    boda.get('veta.comoLlegar.texto'),
+  );
   const idsFuentes = new Set(
     [elegidas.titulos, elegidas.texto, ...TEXTOS.map((c) => textosGuardados[c].fuenteId)].filter(
       (x): x is string => !!x,
@@ -75,7 +76,7 @@ export async function proyectarVeta(weddingId: string): Promise<void> {
   const fuente = (id: string | null) => (id ? (cargadas.get(id) ?? null) : null);
 
   const fuentes = { titulos: fuente(elegidas.titulos), texto: fuente(elegidas.texto) };
-  // Los textos de la portada, la iglesia y la hacienda: saneados aquí (regla 5).
+  // Los textos de la portada, «Cómo llegar», la iglesia y la hacienda: saneados aquí (regla 5).
   const textos = proyectarTextos(
     textosGuardados,
     (html) => sanearHtml(html, MAX_TEXTO_BODA),

@@ -42,6 +42,11 @@ export function sustitutosVeta(): Sustitutos {
 
 /**
  * La web de Veta es **una sola página** (nada se abre en otra pantalla) y sus
- * preguntas frecuentes van sin grupos: son pocas.
+ * preguntas frecuentes van sin grupos: son pocas. Los autobuses, cada uno en
+ * su ficha con el sentido y la hora en la misma fila.
  */
-export const OPCIONES_WEB_VETA: OpcionesWeb = { unaPagina: true, faqsAgrupadas: false };
+export const OPCIONES_WEB_VETA: OpcionesWeb = {
+  unaPagina: true,
+  faqsAgrupadas: false,
+  autobusesEnFila: true,
+};

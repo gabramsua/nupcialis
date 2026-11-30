@@ -230,4 +230,19 @@ describe('el detalle de una boda de Veta', () => {
     for (let i = 0; i < 6; i++) await esperar();
     expect(document.querySelector('veta-vista-previa [role="dialog"]')).not.toBeNull();
   });
+
+  it('«Cómo llegar» tiene su texto con fuente y tamaño, como la portada', async () => {
+    const { raiz } = await abrir('comoLlegar');
+    const texto = raiz.textContent ?? '';
+    expect(texto).toContain('Texto de «Cómo llegar»');
+    const tamanos = [...raiz.querySelectorAll('veta-texto-boda select')];
+    // Cómo llegar, iglesia y hacienda.
+    expect(tamanos).toHaveLength(3);
+    expect([...tamanos[0]!.querySelectorAll('option')].map((o) => o.textContent?.trim())).toEqual([
+      'Pequeño',
+      'Normal',
+      'Grande',
+      'Muy grande',
+    ]);
+  });
 });

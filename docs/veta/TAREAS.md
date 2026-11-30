@@ -189,3 +189,18 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] «Cómo funciona» del QR, plegado.
 - [x] En el listado, «Ver la web» si está publicada y «Vista previa» si no.
 - [ ] **Gabriel**: revisar en el navegador el formulario dentro de la web publicada.
+
+## Iteración: autobuses, regalos y tamaños
+
+- [x] Autobuses en fila (`OPCIONES_WEB.autobusesEnFila`): sentido y hora en una fila,
+      salida y destino a los lados, la nota separada.
+- [x] Regalos dentro de la vista previa: la cuenta de «Regalos», sin cartel que lleve
+      a otra pantalla (en la web publicada ya iban dentro).
+- [x] «Mandar la web» plegado y reescrito para Carmen → novios, con el enlace de la
+      boda (`VariantePanel.compartirWeb`).
+- [x] Tamaño de los textos (pequeño, normal, grande, muy grande) y texto de «Cómo
+      llegar» con fuente y tamaño.
+- [x] Aviso de confirmaciones: dice que se gestiona en «Formulario» y lleva allí.
+      Todos los desplegables de Veta con su flecha.
+- [ ] **Gabriel**: desplegar functions (la proyección lleva el texto nuevo de «Cómo
+      llegar») y mirar los autobuses en un móvil.

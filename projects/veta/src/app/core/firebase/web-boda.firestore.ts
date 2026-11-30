@@ -40,7 +40,8 @@ export function crearPuertaWebBodaFirestore(): PuertaWebBoda {
       try {
         const { titulos, texto } = diseno.fuentes;
         const ref = doc(db, 'weddings', weddingId);
-        const textos = leerTextosBoda((await getDoc(ref)).get('veta.textos'));
+        const snap = await getDoc(ref);
+        const textos = leerTextosBoda(snap.get('veta.textos'), snap.get('veta.comoLlegar.texto'));
         await updateDoc(ref, {
           'veta.paleta': diseno.paleta
             ? { ...diseno.paleta, colores: [...diseno.paleta.colores] }
@@ -55,7 +56,9 @@ export function crearPuertaWebBodaFirestore(): PuertaWebBoda {
     },
     async leerTextos(weddingId) {
       try {
-        return leerTextosBoda((await getDoc(doc(db, 'weddings', weddingId))).get('veta.textos'));
+        const snap = await getDoc(doc(db, 'weddings', weddingId));
+        // El texto de «Cómo llegar» de antes, si aún no tiene el nuevo.
+        return leerTextosBoda(snap.get('veta.textos'), snap.get('veta.comoLlegar.texto'));
       } catch {
         return null;
       }

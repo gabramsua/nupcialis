@@ -85,7 +85,8 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
       <details class="veta-avisos__ajustes">
         <summary>
           <np-icon name="gear" />
-          {{ t('umbrales.titulo') }}
+          <span>{{ t('umbrales.titulo') }}</span>
+          <np-icon class="veta-avisos__flecha" name="caret-down" />
         </summary>
         <form class="veta-avisos__umbrales" (submit)="guardar($event)">
           <p>{{ t('umbrales.intro') }}</p>
@@ -178,6 +179,17 @@ const ASPECTO: Record<TipoAviso, { readonly chip: NpStatus; readonly icono: NpIc
       padding: var(--np-space-3) var(--np-space-4);
       font-weight: var(--np-weight-semibold);
       cursor: pointer;
+      list-style: none;
+    }
+    .veta-avisos__ajustes summary::-webkit-details-marker {
+      display: none;
+    }
+    .veta-avisos__flecha {
+      margin-inline-start: auto;
+      transition: transform 0.15s;
+    }
+    .veta-avisos__ajustes[open] .veta-avisos__flecha {
+      transform: rotate(180deg);
     }
     .veta-avisos__umbrales {
       display: grid;
