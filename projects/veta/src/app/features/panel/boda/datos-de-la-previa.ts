@@ -1,7 +1,9 @@
 import { computed, inject, signal, type Signal } from '@angular/core';
 
 import type { PuertaRegalosAbiertos } from '@nupcialis/core/regalos/regalos-abiertos-gateway';
+import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import { BodaStore } from '@nupcialis/features/panel/boda.store';
+import { PreguntasStore } from '@nupcialis/features/panel/rsvp/preguntas.store';
 import { seccionesDeLaBoda, usarDatosPrevia } from '@nupcialis/features/panel/web/datos-previa';
 import type { DatosPortada } from '@nupcialis/features/public-site/plantillas/portada';
 
@@ -10,6 +12,7 @@ import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import { fuentePublica, type FuentesDeBoda } from '../../../dominio/fuentes';
 import { proyectarTextos } from '../../../dominio/textos-boda';
 import { proyectarWebVeta, type ImagenParaProyectar } from '../../../dominio/web-veta';
+import type { PuertaConfirmacionPublica } from '../../../core/confirmaciones/confirmacion-publica-gateway';
 import { DatosWeb } from '../../web/secciones/datos-web';
 import { FuentesStore } from '../fuentes/fuentes.store';
 import { TextosBodaStore } from './textos-boda.store';
@@ -109,5 +112,38 @@ export function regalosDeLaPrevia(): PuertaRegalosAbiertos {
       };
       return { ok: true, aportacion, regalos: [] };
     },
+  };
+}
+
+/** Un tenant que solo dice «publicada»: el formulario de la previa no pide más. */
+export const TENANT_DE_LA_PREVIA = {
+  tipo: 'ok',
+  slug: 'previa',
+} as unknown as ResultadoTenant;
+
+/**
+ * El formulario en la vista previa: las preguntas que hay ahora en el panel,
+ * abierto y sin clave de verdad. Se rellena y se comprueba, y nada sale de aquí
+ * (`ConfirmarVeta` con `soloVer`).
+ */
+export function formularioDeLaPrevia(): PuertaConfirmacionPublica {
+  const preguntas = inject(PreguntasStore);
+  const no = async () => ({ ok: false as const, fallo: 'error' as const });
+  return {
+    async formulario() {
+      if (preguntas.preguntas().length === 0) await preguntas.cargar();
+      return {
+        ok: true,
+        valor: {
+          abierto: true,
+          clavePublica: {} as JsonWebKey,
+          preguntas: [...preguntas.preguntas()],
+        },
+      };
+    },
+    enviar: no,
+    activar: no,
+    leer: no,
+    regenerar: no,
   };
 }

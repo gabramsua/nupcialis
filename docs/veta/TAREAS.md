@@ -227,3 +227,12 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       `segundoBizumDe`). La web enseña «Bizum de Juan» y «Bizum de María».
 - [ ] **Gabriel**: desplegar functions para que `vetaRegalosAbiertos` sirva los
       campos nuevos (el saneado de la aportación los incluye).
+
+## Iteración: formulario y cabecera
+
+- [x] Sin fecha límite de contestación en el formulario (`fechaLimite: false`).
+- [x] Elegir la portada ya no devuelve la página arriba: la boda se refresca sin
+      pasar por «cargando» (`BodaStore.recargar`). Lo mismo al publicar.
+- [x] «Publicar» y el resto de cambios de estado, a la derecha de «Vista previa».
+- [x] Vista previa del formulario: plegada bajo las preguntas, y también dentro de la
+      vista previa de la web. Se rellena y se comprueba, pero no se envía.

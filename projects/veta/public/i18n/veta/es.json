@@ -333,7 +333,9 @@
     "fallo": {
       "demasiadas": "Se han enviado muchas respuestas desde esta conexión. Espera unos minutos y vuelve a probar.",
       "lleno": "Esta boda ya no admite más respuestas. Habla con los novios."
-    }
+    },
+    "soloVer": "Vista previa: así lo verán los invitados. Puedes rellenarlo para probarlo, pero desde aquí no se envía nada.",
+    "probado": "Está bien rellenado. En la web de verdad, aquí se enviaría."
   },
   "enlace": {
     "etiqueta": "El enlace",
@@ -633,5 +635,9 @@
     "vacia": "Aún no hay acuarelas de esta boda",
     "vaciaTexto": "Súbelas aquí, con el botón o arrastrándolas, o desde la portada, el programa o «Cómo llegar».",
     "enLaWeb": "En la web"
+  },
+  "formularioPrevia": {
+    "titulo": "Vista previa del formulario",
+    "ayuda": "Con las preguntas guardadas. Si cambias alguna, ciérralo y vuelve a abrirlo."
   }
 }

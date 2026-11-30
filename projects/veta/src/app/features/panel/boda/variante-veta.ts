@@ -41,6 +41,9 @@ export function varianteVeta(bodaId: string): VariantePanel {
       }
     },
     accesoInvitados: false,
+    // Sin fecha límite para contestar: el formulario está abierto hasta que se
+    // cierre la boda (Gabriel, 2026-11-30).
+    fechaLimite: false,
     acompanantes: false,
     // «Lugares» solo enlaza a «Cómo llegar», que ya es una pestaña.
     lugares: false,

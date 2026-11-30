@@ -82,6 +82,12 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
             </button>
           }
           @case ('listo') {
+            @if (soloVer()) {
+              <p class="vh__aviso" role="note">
+                <np-icon name="eye" />
+                {{ t('veta.confirmar.soloVer') }}
+              </p>
+            }
             <p class="vf__privado">
               <np-icon name="lock-simple" />
               {{ t('veta.confirmar.privado') }}
@@ -98,6 +104,12 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
                 <div class="vh__aviso vh__aviso--mal" role="alert">
                   <np-icon name="warning" weight="fill" />
                   <p>{{ textoDelFallo(t) }}</p>
+                </div>
+              }
+              @if (probado()) {
+                <div class="vh__aviso vh__aviso--si" role="status">
+                  <np-icon name="check-circle" weight="fill" />
+                  <p>{{ t('veta.confirmar.probado') }}</p>
                 </div>
               }
               <button type="submit" class="vh__boton" [disabled]="enviando()">
@@ -138,6 +150,12 @@ export class ConfirmarVeta implements OnInit {
 
   /** El de la web: si no está publicada, no hay formulario. */
   readonly tenant = input<ResultadoTenant | null>(null);
+  /**
+   * Vista previa del panel: se rellena y se comprueba como el de verdad, pero
+   * no se cifra ni se manda nada.
+   */
+  readonly soloVer = input(false);
+  protected readonly probado = signal(false);
 
   protected readonly estado = signal<Estado>('cargando');
   protected readonly formulario = signal<FormularioAbierto | null>(null);
@@ -197,6 +215,12 @@ export class ConfirmarVeta implements OnInit {
     if (!validacion.ok) {
       this.fallosDePregunta.set(validacion.fallos);
       this.fallo.set('respuestas');
+      this.probado.set(false);
+      return;
+    }
+    // En la vista previa se llega hasta aquí: está bien rellenado, y no se manda.
+    if (this.soloVer()) {
+      this.probado.set(true);
       return;
     }
 

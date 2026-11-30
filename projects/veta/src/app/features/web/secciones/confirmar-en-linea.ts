@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import { PUERTA_CONFIRMACION_PUBLICA } from '../../../core/confirmaciones/confirmacion-publica-gateway';
@@ -14,8 +15,9 @@ import { DatosWebVeta } from './datos-web-veta';
  * Se descarga al acercarse a la sección (`@defer on viewport`): el cifrado y la
  * validación no pesan en la portada, que es lo que abre todo el mundo.
  *
- * En la **vista previa del panel** no hay web ni servidor a los que contestar:
- * sale una tarjeta que dice dónde irá el formulario.
+ * En la **vista previa del panel** no hay web a la que contestar: sale el
+ * formulario con las preguntas del panel, que se rellena pero no se envía. Sin
+ * puerta ninguna, una tarjeta que dice dónde irá.
  */
 @Component({
   selector: 'veta-confirmar-en-linea',
@@ -25,6 +27,13 @@ import { DatosWebVeta } from './datos-web-veta';
     @if (web && puerta) {
       @defer (on viewport) {
         <veta-confirmar [tenant]="web.tenant()" />
+      } @placeholder {
+        <div class="ce__hueco"></div>
+      }
+    } @else if (puerta) {
+      <!-- La vista previa del panel: el formulario de verdad, sin enviar. -->
+      @defer (on viewport) {
+        <veta-confirmar [tenant]="tenantDePrevia" [soloVer]="true" />
       } @placeholder {
         <div class="ce__hueco"></div>
       }
@@ -57,4 +66,5 @@ import { DatosWebVeta } from './datos-web-veta';
 export class ConfirmarEnLinea {
   protected readonly web = inject(DatosWebVeta, { optional: true });
   protected readonly puerta = inject(PUERTA_CONFIRMACION_PUBLICA, { optional: true });
+  protected readonly tenantDePrevia = { tipo: 'ok', slug: 'previa' } as unknown as ResultadoTenant;
 }

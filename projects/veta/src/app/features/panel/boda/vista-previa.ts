@@ -27,7 +27,8 @@ import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones
 import { DatosWeb } from '../../web/secciones/datos-web';
 import { FuentesWeb } from '../../web/secciones/fuentes-web';
 import { OPCIONES_WEB_VETA, sustitutosVeta } from '../../web/secciones/sustitutos-veta';
-import { DatosDeLaPrevia, regalosDeLaPrevia } from './datos-de-la-previa';
+import { PUERTA_CONFIRMACION_PUBLICA } from '../../../core/confirmaciones/confirmacion-publica-gateway';
+import { DatosDeLaPrevia, formularioDeLaPrevia, regalosDeLaPrevia } from './datos-de-la-previa';
 
 type Dispositivo = 'movil' | 'ordenador';
 
@@ -51,6 +52,7 @@ type Dispositivo = 'movil' | 'ordenador';
     { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
     { provide: OPCIONES_WEB, useValue: OPCIONES_WEB_VETA },
     { provide: PUERTA_REGALOS_ABIERTOS, useFactory: regalosDeLaPrevia },
+    { provide: PUERTA_CONFIRMACION_PUBLICA, useFactory: formularioDeLaPrevia },
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cerrar.emit()' },

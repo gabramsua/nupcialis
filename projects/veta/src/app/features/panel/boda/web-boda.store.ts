@@ -81,8 +81,9 @@ export class WebBodaStore {
     } else if (nueva.comoLlegar.autobus.mostrar !== anterior.comoLlegar.autobus.mostrar) {
       void this.ajustes.guardarAutobus(nueva.comoLlegar.autobus.mostrar);
     }
-    // La vista previa de «La Web» lee la portada de la boda de Nupcialis.
-    if (ok && nueva.portadaId !== anterior.portadaId) void this.boda.cargar();
+    // La vista previa de «La Web» lee la portada de la boda de Nupcialis. Sin
+    // «cargando»: vaciaría el detalle y la página volvería arriba.
+    if (ok && nueva.portadaId !== anterior.portadaId) void this.boda.recargar();
     return ok;
   }
 }

@@ -177,13 +177,27 @@ describe('el detalle de una boda de Veta', () => {
     expect(raiz.querySelector('a[href*="respuestas"]')).toBeNull();
   });
 
-  it('ofrece las acciones de su estado', async () => {
+  it('ofrece las acciones de su estado, a la derecha de «Vista previa»', async () => {
     const { raiz } = await abrir('datos');
-    const textos = [...raiz.querySelectorAll('.veta-boda__estado button')].map((b) =>
+    const textos = [...raiz.querySelectorAll('.veta-boda__derecha button')].map((b) =>
       b.textContent?.trim(),
     );
     // La boda de muestra de Nupcialis está publicada.
-    expect(textos).toEqual(['Volver a borrador', 'Archivar']);
+    expect(textos).toEqual(['Vista previa', 'Volver a borrador', 'Archivar']);
+  });
+
+  it('en «Formulario» no hay fecha límite, y sí una vista previa que no envía', async () => {
+    const { raiz } = await abrir('formulario');
+    expect(raiz.querySelector('#rsvp-limite')).toBeNull();
+    const previa = raiz.querySelector<HTMLDetailsElement>('veta-formulario-previa details')!;
+    expect(previa.open).toBe(false);
+    expect(previa.querySelector('summary')?.textContent).toContain('Vista previa del formulario');
+    previa.open = true;
+    previa.dispatchEvent(new Event('toggle'));
+    for (let i = 0; i < 6; i++) await esperar();
+    TestBed.inject(ApplicationRef).tick();
+    expect(previa.querySelector('veta-confirmar form')).not.toBeNull();
+    expect(previa.textContent).toContain('desde aquí no se envía nada');
   });
 
   it('las pestañas van en el orden que pidió Gabriel', async () => {

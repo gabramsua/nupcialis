@@ -39,6 +39,7 @@ import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
 import { AcuarelasBoda } from './acuarelas-boda';
 import { ComoLlegarBoda } from './como-llegar-boda';
+import { FormularioPrevia } from './formulario-previa';
 import { VistaPrevia } from './vista-previa';
 import { DisenoBoda } from './diseno-boda';
 import { PortadaBoda } from './portada-boda';
@@ -115,6 +116,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     DisenoBoda,
     AcuarelasBoda,
     VistaPrevia,
+    FormularioPrevia,
   ],
   providers: [
     {
@@ -167,6 +169,20 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <np-icon name="eye" />
               {{ t('vistaPrevia') }}
             </button>
+            <!-- Publicar (y el resto de cambios de estado), justo después de mirarla. -->
+            @for (accion of acciones(); track accion) {
+              <button
+                npButton
+                type="button"
+                [variant]="
+                  accion === 'publicar' || accion === 'reactivar' ? 'primary' : 'secondary'
+                "
+                [disabled]="!!bloqueo(accion) || cambiando()"
+                (click)="cambiar(accion)"
+              >
+                {{ t('accion.' + accion) }}
+              </button>
+            }
           </div>
         </header>
         @if (previa()) {
@@ -174,17 +190,6 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
         }
 
         <div class="veta-boda__estado">
-          @for (accion of acciones(); track accion) {
-            <button
-              npButton
-              type="button"
-              [variant]="accion === 'publicar' || accion === 'reactivar' ? 'primary' : 'secondary'"
-              [disabled]="!!bloqueo(accion) || cambiando()"
-              (click)="cambiar(accion)"
-            >
-              {{ t('accion.' + accion) }}
-            </button>
-          }
           @for (accion of acciones(); track accion) {
             @if (bloqueo(accion); as motivo) {
               <!--
@@ -244,6 +249,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
                 (reiniciada)="bodas.cargar()"
               />
               <np-preguntas-rsvp />
+              <veta-formulario-previa />
             }
             @case ('comoLlegar') {
               <veta-como-llegar-boda />
@@ -442,7 +448,7 @@ export class BodaAbierta {
     if (!id || this.bloqueo(accion)) return;
     this.cambiando.set(true);
     const resultado = await this.bodas.cambiarEstado(id, estadoTrasAccion(accion));
-    if (resultado.ok) await this.boda.cargar();
+    if (resultado.ok) await this.boda.recargar();
     this.cambiando.set(false);
   }
 }
