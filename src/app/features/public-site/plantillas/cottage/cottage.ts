@@ -227,8 +227,8 @@ import {
       --fondo: var(--np-marca-background, #f4efe4);
       --texto: var(--np-marca-text, #4a4036);
       --acento: var(--np-marca-accent, #6f8460);
-      --titulos: 'Playfair Display', georgia, 'Times New Roman', serif;
-      --palo: 'Lato', system-ui, sans-serif;
+      --titulos: var(--np-fuente-titulos, 'Playfair Display', georgia, 'Times New Roman', serif);
+      --palo: var(--np-fuente-texto, 'Lato', system-ui, sans-serif);
       --papel: color-mix(in srgb, #ffffff 65%, var(--fondo));
       --petalo: #fffdf6;
       --yema: #e6bd4a;

@@ -228,8 +228,8 @@ import {
       --acento: var(--np-marca-accent, #e54d69);
       --superficie: var(--np-marca-surface, #ffffff);
       --borde: color-mix(in srgb, var(--texto) 12%, transparent);
-      --serifa: 'Cormorant Garamond', georgia, 'Times New Roman', serif;
-      --palo: 'Karla', system-ui, sans-serif;
+      --serifa: var(--np-fuente-titulos, 'Cormorant Garamond', georgia, 'Times New Roman', serif);
+      --palo: var(--np-fuente-texto, 'Karla', system-ui, sans-serif);
     }
     .clasica {
       display: grid;

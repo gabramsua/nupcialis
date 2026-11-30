@@ -46,6 +46,12 @@ export interface Plantilla {
     readonly superficie: string;
   };
   /** Las familias CSS de los títulos y del texto, con su reserva. */
+  /**
+   * Cada plantilla declara sus fuentes en su CSS como
+   * `var(--np-fuente-titulos, <la suya>)` y `var(--np-fuente-texto, <la suya>)`.
+   * Nupcialis no pone esas variables nunca; Veta, sí, cuando Carmen elige otra
+   * fuente para una boda.
+   */
   readonly tipografia: { readonly titulos: string; readonly texto: string };
 }
 

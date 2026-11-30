@@ -216,8 +216,8 @@ import {
       --fondo: var(--np-marca-background, #1f4436);
       --texto: var(--np-marca-text, #f4f0e8);
       --acento: var(--np-marca-accent, #d9c9a3);
-      --serifa: 'DM Serif Display', georgia, 'Times New Roman', serif;
-      --palo: 'Jost', system-ui, sans-serif;
+      --serifa: var(--np-fuente-titulos, 'DM Serif Display', georgia, 'Times New Roman', serif);
+      --palo: var(--np-fuente-texto, 'Jost', system-ui, sans-serif);
     }
     .botanica {
       display: flex;

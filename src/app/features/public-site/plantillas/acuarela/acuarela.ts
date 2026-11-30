@@ -217,8 +217,8 @@ import {
       --fondo: var(--np-marca-background, #ffffff);
       --texto: var(--np-marca-text, #233d00);
       --acento: var(--np-marca-accent, #7c9a5b);
-      --script: 'Pinyon Script', 'Brush Script MT', cursive;
-      --palo: 'Cormorant Garamond', georgia, 'Times New Roman', serif;
+      --script: var(--np-fuente-titulos, 'Pinyon Script', 'Brush Script MT', cursive);
+      --palo: var(--np-fuente-texto, 'Cormorant Garamond', georgia, 'Times New Roman', serif);
       /* Las dos manchas de acuarela: degradados, no imágenes. */
       --mancha-verde: radial-gradient(
         closest-side,

@@ -215,8 +215,15 @@ import {
       --fondo: var(--np-marca-background, #f3e9d2);
       --texto: var(--np-marca-text, #2e1f14);
       --acento: var(--np-marca-accent, #7a1f2b);
-      --titulos: 'Cinzel Decorative', 'Cinzel', georgia, 'Times New Roman', serif;
-      --palo: 'IM Fell English', georgia, 'Times New Roman', serif;
+      --titulos: var(
+        --np-fuente-titulos,
+        'Cinzel Decorative',
+        'Cinzel',
+        georgia,
+        'Times New Roman',
+        serif
+      );
+      --palo: var(--np-fuente-texto, 'IM Fell English', georgia, 'Times New Roman', serif);
       --filete: color-mix(in srgb, var(--acento) 70%, var(--texto));
     }
     .barroca {

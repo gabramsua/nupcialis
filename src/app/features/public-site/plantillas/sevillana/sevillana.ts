@@ -217,8 +217,8 @@ import {
       --fondo: var(--np-marca-background, #fbf3e2);
       --texto: var(--np-marca-text, #2b2a33);
       --acento: var(--np-marca-accent, #1f5aa6);
-      --titulos: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
-      --palo: 'Lora', georgia, 'Times New Roman', serif;
+      --titulos: var(--np-fuente-titulos, 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive);
+      --palo: var(--np-fuente-texto, 'Lora', georgia, 'Times New Roman', serif);
       /* Los colores de la cerámica y del papel picado, que no cambian con la paleta. */
       --albero: #e0a526;
       --clavel: #c03a2b;

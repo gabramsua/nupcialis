@@ -216,8 +216,8 @@ import {
       --fondo: var(--np-marca-background, #ffffff);
       --texto: var(--np-marca-text, #161616);
       --acento: var(--np-marca-accent, #d6452f);
-      --serifa: 'Montserrat', system-ui, sans-serif;
-      --palo: 'Montserrat', system-ui, sans-serif;
+      --serifa: var(--np-fuente-titulos, 'Montserrat', system-ui, sans-serif);
+      --palo: var(--np-fuente-texto, 'Montserrat', system-ui, sans-serif);
     }
     .moderna {
       display: flex;

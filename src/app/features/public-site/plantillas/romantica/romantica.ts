@@ -216,8 +216,8 @@ import {
       --fondo: var(--np-marca-background, #fbf1ef);
       --texto: var(--np-marca-text, #4a2f35);
       --acento: var(--np-marca-accent, #b5506a);
-      --serifa: 'Great Vibes', 'Brush Script MT', cursive;
-      --palo: 'Lora', georgia, 'Times New Roman', serif;
+      --serifa: var(--np-fuente-titulos, 'Great Vibes', 'Brush Script MT', cursive);
+      --palo: var(--np-fuente-texto, 'Lora', georgia, 'Times New Roman', serif);
     }
     .romantica {
       display: flex;
