@@ -119,8 +119,13 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
     }
   `,
   styles: `
+    /*
+     * La V y la «>» dependen del ancho de la sección, no de la pantalla: así
+     * la vista previa en «Móvil» del panel la enseña como en un móvil de verdad.
+     */
     :host {
       display: block;
+      container-type: inline-size;
     }
     img {
       display: block;
@@ -199,7 +204,7 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
       grid-row: 1;
     }
     /* En el móvil la V no cabe: se tumba y queda «>» (izquierda, derecha, izquierda). */
-    @media (max-width: 40rem) {
+    @container (max-width: 40rem) {
       .cl--p3,
       .cl--p4 {
         grid-template-columns: repeat(5, 1fr);
