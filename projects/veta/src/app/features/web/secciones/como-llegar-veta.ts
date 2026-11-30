@@ -125,6 +125,12 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
      */
     :host {
       display: block;
+      /*
+       * Ancho explícito: un contenedor no toma el ancho de su contenido, y en
+       * las plantillas que centran las secciones en una columna flex se
+       * quedaba a cero y todo salía apilado palabra a palabra.
+       */
+      inline-size: 100%;
       container-type: inline-size;
     }
     img {
