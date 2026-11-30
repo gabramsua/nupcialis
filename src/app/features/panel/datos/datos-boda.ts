@@ -133,16 +133,18 @@ import { VARIANTE_PANEL } from '../variante';
           }
         </form>
 
-        <section class="db__bloque">
-          <h3>{{ t('panel.datos.lugares') }}</h3>
-          <p>{{ t('panel.datos.lugaresAyuda') }}</p>
-          @if (variante.enlace('map'); as enlaceMapa) {
-            <a npButton variant="secondary" [routerLink]="enlaceMapa">
-              <np-icon name="map-pin" />
-              {{ t('panel.datos.lugaresIr') }}
-            </a>
-          }
-        </section>
+        @if (variante.lugares !== false) {
+          <section class="db__bloque">
+            <h3>{{ t('panel.datos.lugares') }}</h3>
+            <p>{{ t('panel.datos.lugaresAyuda') }}</p>
+            @if (variante.enlace('map'); as enlaceMapa) {
+              <a npButton variant="secondary" [routerLink]="enlaceMapa">
+                <np-icon name="map-pin" />
+                {{ t('panel.datos.lugaresIr') }}
+              </a>
+            }
+          </section>
+        }
 
         @if (variante.accesoInvitados) {
           <section class="db__bloque">

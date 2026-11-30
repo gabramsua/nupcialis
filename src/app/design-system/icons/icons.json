@@ -677,7 +677,7 @@
         {
           "id": "paint-brush",
           "etiqueta": "Pincel",
-          "surfaces": ["home"]
+          "surfaces": ["home", "panel"]
         },
         {
           "id": "storefront",

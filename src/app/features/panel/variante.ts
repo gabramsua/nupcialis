@@ -26,6 +26,10 @@ export interface VariantePanel {
    * en su plantilla de estudio, que no es de ninguna boda.
    */
   readonly fechaLimite?: boolean;
+  /** El bloque «Lugares» de Datos de la boda (solo enlaza al mapa). Ausente es sí. */
+  readonly lugares?: boolean;
+  /** La lista de regalos del panel de Regalos (la cuenta se queda). Ausente es sí. */
+  readonly listaDeRegalos?: boolean;
 }
 
 export const VARIANTE_NUPCIALIS: VariantePanel = {

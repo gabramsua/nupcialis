@@ -14,11 +14,11 @@ import { NpAlert } from '../../../design-system/components/alert/alert';
 import { NpButton } from '../../../design-system/components/button/button';
 import { NpIcon } from '../../../design-system/icons/icon';
 import { NpCompartirWeb } from './compartir-web';
+import { usarDatosPrevia } from './datos-previa';
 import { NpEditorRico } from './editor-rico';
 import { plantillaDe } from '../../public-site/plantillas/catalogo';
 import { cargarPlantilla } from '../../public-site/plantillas/cargador';
 import { Fuentes } from '../../public-site/plantillas/fuentes';
-import type { DatosPortada } from '../../public-site/plantillas/portada';
 import {
   TIPOS_EDITABLES,
   moverEntreVisibles,
@@ -26,17 +26,6 @@ import {
 import { conModulosActivos } from '../../public-site/secciones/secciones';
 import type { Seccion } from '../../public-site/secciones/secciones';
 import { BodaStore } from '../boda.store';
-import { DRESS_CODE_VACIO } from '../../public-site/dress-code/dress-code';
-import { FaqsStore } from '../faqs/faqs.store';
-import { CronologiaStore } from '../cronologia/cronologia.store';
-import { AlojamientosStore } from '../alojamientos/alojamientos.store';
-import { PersonasStore } from '../personas/personas.store';
-import { UbicacionesStore } from '../mapa/ubicaciones.store';
-import { sanearUbicaciones } from '../../public-site/mapa/ubicaciones';
-import { sanearCortejo } from '../../public-site/cortejo/cortejo';
-import { sanearFaqs } from '../../public-site/faqs/faqs';
-import { sanearCronologia } from '../../public-site/cronologia/cronologia';
-import { sanearAlojamientos } from '../../public-site/alojamientos/alojamientos';
 import { NpInput } from '../../../design-system/components/field/input';
 
 /**
@@ -497,11 +486,6 @@ import { NpInput } from '../../../design-system/components/field/input';
 })
 export class EditorSecciones {
   protected readonly store = inject(BodaStore);
-  private readonly faqs = inject(FaqsStore);
-  private readonly cronologia = inject(CronologiaStore);
-  private readonly alojamientos = inject(AlojamientosStore);
-  private readonly personas = inject(PersonasStore);
-  private readonly mapa = inject(UbicacionesStore);
   private readonly fuentes = inject(Fuentes);
 
   protected readonly vista = signal<'editar' | 'previa'>('editar');
@@ -536,68 +520,10 @@ export class EditorSecciones {
     () => JSON.stringify(this.secciones()) !== JSON.stringify(this.store.boda()?.secciones ?? []),
   );
 
-  /**
-   * Lo que ve la vista previa: la boda real con las secciones del borrador.
-   *
-   * Las cuatro listas de contenido —preguntas, cronología, alojamientos y
-   * dress code— llegan **con sus datos de verdad**, no vacías. Antes salían
-   * con el hueco, y eso convertía la vista previa en algo que no se parecía a
-   * la web: la pareja encendía «Preguntas frecuentes», no veía nada y no tenía
-   * forma de saber si era que la sección no funcionaba o que no había
-   * preguntas. Lo que se pinta aquí es lo que publicaría el servidor, con el
-   * mismo saneado.
-   */
-  protected readonly datosPrevia = computed<DatosPortada>(() => {
-    const boda = this.store.boda();
-    return {
-      nombres: boda?.pareja ?? { partnerA: '', partnerB: '' },
-      weddingDate: boda?.weddingDate ?? null,
-      weddingTime: boda?.weddingTime ?? null,
-      timezone: boda?.timezone ?? 'Europe/Madrid',
-      locale: 'es',
-      heroImageUrl: boda?.heroImageUrl ?? null,
-      secciones: this.disponibles(),
-      // Se pasan por el saneador del dominio, el mismo que usa la proyección:
-      // así lo que no se publicaría —una pregunta sin respuesta, un hito
-      // interno, una ficha sin nombre— tampoco se ve aquí.
-      faqs: sanearFaqs(this.faqs.faqs()),
-      cronologia: sanearCronologia(this.cronologia.hitos()),
-      alojamientos: sanearAlojamientos(this.alojamientos.alojamientos()),
-      autobuses: this.store.boda()?.autobuses ?? [],
-      // Con el mismo saneado que la proyección: sin teléfono y con foto solo si
-      // hay consentimiento registrado.
-      cortejo: sanearCortejo(
-        this.personas.personas().map((p) => ({
-          id: p.id,
-          displayName: p.name,
-          role: p.role,
-          side: p.side,
-          bio: p.bio,
-          photoUrl: p.photoUrl,
-          photoConsent: p.photoConsent,
-          visibleToGuests: p.visible,
-          order: p.order,
-        })),
-      ),
-      // Los sitios del mapa, con el mismo saneado que la proyección: sin pin o ocultos
-      // a los invitados no se publican, y aquí tampoco se ven.
-      ubicaciones: sanearUbicaciones(
-        this.mapa.ubicaciones().map((u) => ({ ...u, coords: { lat: u.lat, lng: u.lng } })),
-      ),
-      dressCode: boda?.dressCode ?? DRESS_CODE_VACIO,
-    };
-  });
+  /** Lo que ve la vista previa: ver `datos-previa.ts`. */
+  protected readonly datosPrevia = usarDatosPrevia(() => this.disponibles());
 
   constructor() {
-    // Las tres listas que viven en subcolecciones. Se cargan al abrir el
-    // editor porque la vista previa las necesita; son pequeñas y el editor es
-    // una pantalla a la que la pareja entra a mirar cómo va quedando.
-    void this.faqs.cargar();
-    void this.cronologia.cargar();
-    void this.alojamientos.cargar();
-    void this.personas.cargar();
-    void this.mapa.cargar();
-
     // El borrador arranca de lo guardado, y se rehace si la boda se recarga.
     effect(() => {
       const boda = this.store.boda();

@@ -191,72 +191,74 @@ const VACIO: Formulario = {
           }
         </section>
 
-        <!-- La lista -->
-        <section class="pr__bloque">
-          <header class="pr__cabecera">
-            <h3>{{ t('panel.regalos.lista') }}</h3>
-            <button npButton variant="ghost" type="button" (click)="nuevo()">
-              <np-icon name="plus" />
-              {{ t('panel.regalos.anadir') }}
-            </button>
-          </header>
+        @if (variante.listaDeRegalos !== false) {
+          <!-- La lista -->
+          <section class="pr__bloque">
+            <header class="pr__cabecera">
+              <h3>{{ t('panel.regalos.lista') }}</h3>
+              <button npButton variant="ghost" type="button" (click)="nuevo()">
+                <np-icon name="plus" />
+                {{ t('panel.regalos.anadir') }}
+              </button>
+            </header>
 
-          @if (store.fallo(); as fallo) {
-            <np-alert status="declined" [heading]="t('panel.regalos.error')">
-              <p>{{ t('panel.regalos.fallo.' + fallo.tipo) }}</p>
-            </np-alert>
-          }
-
-          @switch (store.estado()) {
-            @case ('cargando') {
-              <np-empty-state icon="gift" [title]="t('panel.regalos.cargando')" />
+            @if (store.fallo(); as fallo) {
+              <np-alert status="declined" [heading]="t('panel.regalos.error')">
+                <p>{{ t('panel.regalos.fallo.' + fallo.tipo) }}</p>
+              </np-alert>
             }
-            @default {
-              @if (store.regalos().length === 0) {
-                <np-empty-state
-                  icon="gift"
-                  [title]="t('panel.regalos.sinRegalos')"
-                  [description]="t('panel.regalos.sinRegalosDescripcion')"
-                />
-              } @else {
-                <ul class="pr__regalos">
-                  @for (regalo of store.regalos(); track regalo.id) {
-                    <li class="pr__regalo" [class.pr__regalo--apagado]="!regalo.enabled">
-                      <div class="pr__que">
-                        <strong>{{ regalo.titulo }}</strong>
-                        <small>
-                          @if (regalo.precio !== null) {
-                            {{ euros(regalo.precio) }}
-                          }
-                          @if (regalo.reservado) {
-                            <span class="pr__cogido">
-                              <np-icon name="check-circle" weight="fill" />
-                              {{ t('panel.regalos.cogido') }}
-                            </span>
-                          }
-                          @if (!regalo.enabled) {
-                            <span class="pr__apagado">{{ t('panel.regalos.apagado') }}</span>
-                          }
-                        </small>
-                      </div>
 
-                      <button
-                        npButton
-                        variant="ghost"
-                        size="sm"
-                        type="button"
-                        (click)="editar(regalo)"
-                      >
-                        <np-icon name="pencil-simple" />
-                        {{ t('common.edit') }}
-                      </button>
-                    </li>
-                  }
-                </ul>
+            @switch (store.estado()) {
+              @case ('cargando') {
+                <np-empty-state icon="gift" [title]="t('panel.regalos.cargando')" />
+              }
+              @default {
+                @if (store.regalos().length === 0) {
+                  <np-empty-state
+                    icon="gift"
+                    [title]="t('panel.regalos.sinRegalos')"
+                    [description]="t('panel.regalos.sinRegalosDescripcion')"
+                  />
+                } @else {
+                  <ul class="pr__regalos">
+                    @for (regalo of store.regalos(); track regalo.id) {
+                      <li class="pr__regalo" [class.pr__regalo--apagado]="!regalo.enabled">
+                        <div class="pr__que">
+                          <strong>{{ regalo.titulo }}</strong>
+                          <small>
+                            @if (regalo.precio !== null) {
+                              {{ euros(regalo.precio) }}
+                            }
+                            @if (regalo.reservado) {
+                              <span class="pr__cogido">
+                                <np-icon name="check-circle" weight="fill" />
+                                {{ t('panel.regalos.cogido') }}
+                              </span>
+                            }
+                            @if (!regalo.enabled) {
+                              <span class="pr__apagado">{{ t('panel.regalos.apagado') }}</span>
+                            }
+                          </small>
+                        </div>
+
+                        <button
+                          npButton
+                          variant="ghost"
+                          size="sm"
+                          type="button"
+                          (click)="editar(regalo)"
+                        >
+                          <np-icon name="pencil-simple" />
+                          {{ t('common.edit') }}
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
               }
             }
-          }
-        </section>
+          </section>
+        }
 
         @if (editando()) {
           <np-modal
