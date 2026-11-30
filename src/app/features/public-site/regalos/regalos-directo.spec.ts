@@ -84,6 +84,30 @@ describe('los regalos del plan básico, dentro de la web (D-66)', () => {
     expect(raiz.textContent).not.toContain('Reservar');
   });
 
+  it('con dos Bizum, enseña los dos con el nombre de cada novio', async () => {
+    const { fixture, raiz } = montar({
+      directo: true,
+      slug: 'x',
+      puerta: {
+        listar: async () =>
+          ({
+            ...RESPUESTA,
+            aportacion: {
+              ...(RESPUESTA as { aportacion: object }).aportacion,
+              bizumDe: 'Gabriel',
+              segundoBizum: '700654321',
+              segundoBizumDe: 'María',
+            },
+          }) as ResultadoRegalos,
+      },
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const texto = raiz.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(texto).toContain('Bizum de Gabriel600123456');
+    expect(texto).toContain('Bizum de María700654321');
+  });
+
   it('con página propia (plan extendido) sigue siendo la puerta a /regalos', () => {
     const { raiz } = montar({
       directo: false,

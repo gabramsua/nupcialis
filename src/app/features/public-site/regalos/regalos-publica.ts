@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '../../../design-system/icons/icon';
+import { bizumsDe, type BizumPublico } from './bizums';
 import {
   PUERTA_REGALOS,
   type AportacionPublica,
@@ -66,14 +67,19 @@ import { conCabecera, usarTemaDeLaBoda } from '../tema';
                   <p class="rg__mensaje">{{ ap.mensaje }}</p>
                 }
 
-                @if (ap.bizum) {
-                  <button type="button" class="rg__dato" (click)="copiar(ap.bizum)">
+                <!-- Uno o dos Bizum: lo normal es el de cada novio. -->
+                @for (b of bizums(ap); track b.numero) {
+                  <button type="button" class="rg__dato" (click)="copiar(b.numero)">
                     <np-icon name="device-mobile" />
                     <span class="rg__dato-que">
-                      <small>{{ t('publico.regalos.bizum') }}</small>
-                      <strong>{{ ap.bizum }}</strong>
+                      <small>{{
+                        b.de
+                          ? t('publico.regalos.bizumDe', { nombre: b.de })
+                          : t('publico.regalos.bizum')
+                      }}</small>
+                      <strong>{{ b.numero }}</strong>
                     </span>
-                    <np-icon [name]="copiado() === ap.bizum ? 'check' : 'copy'" />
+                    <np-icon [name]="copiado() === b.numero ? 'check' : 'copy'" />
                   </button>
                 }
 
@@ -342,6 +348,10 @@ import { conCabecera, usarTemaDeLaBoda } from '../tema';
   `,
 })
 export class NpRegalosPublica {
+  protected bizums(aportacion: AportacionPublica): readonly BizumPublico[] {
+    return bizumsDe(aportacion);
+  }
+
   /** La boda, que resuelve la ruta: de aquí sale el tema (D-55). */
   readonly tenant = input<ResultadoTenant | null>(null);
   protected readonly tema = usarTemaDeLaBoda(this.tenant);

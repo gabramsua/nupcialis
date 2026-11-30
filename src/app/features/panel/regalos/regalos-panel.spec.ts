@@ -18,6 +18,7 @@ import { BODA_DE_PRUEBA, abrirDialogosEnPruebas } from '../boda.testing';
 import { BodaStore } from '../boda.store';
 import { PanelRegalos } from './regalos-panel';
 import { RegalosStore } from './regalos.store';
+import { VARIANTE_NUPCIALIS, VARIANTE_PANEL, type VariantePanel } from '../variante';
 
 /**
  * Los regalos en el panel (§8.8).
@@ -50,7 +51,8 @@ function regalo(parcial: Partial<RegaloDelPanel> & { id: string }): RegaloDelPan
   };
 }
 
-function montar(iniciales: readonly RegaloDelPanel[], aportacion = {}) {
+function montar(iniciales: readonly RegaloDelPanel[], aportacion = {}, variante?: VariantePanel) {
+  const guardadas: unknown[] = [];
   let datos = [...iniciales];
   const guardados: unknown[] = [];
 
@@ -84,9 +86,17 @@ function montar(iniciales: readonly RegaloDelPanel[], aportacion = {}) {
       { provide: SessionStore, useValue: { weddingId: () => 'w1' } },
       {
         provide: BodaStore,
-        useValue: { boda, error: () => null, guardarAportacion: async () => true },
+        useValue: {
+          boda,
+          error: () => null,
+          guardarAportacion: async (a: unknown) => {
+            guardadas.push(a);
+            return true;
+          },
+        },
       },
       RegalosStore,
+      ...(variante ? [{ provide: VARIANTE_PANEL, useValue: variante }] : []),
     ],
   });
 
@@ -102,6 +112,7 @@ function montar(iniciales: readonly RegaloDelPanel[], aportacion = {}) {
   return {
     raiz,
     guardados,
+    guardadas,
     asentar,
     texto: () => raiz.textContent?.replace(/\s+/g, ' ') ?? '',
     async escribir(etiqueta: string, valor: string) {
@@ -117,6 +128,36 @@ function montar(iniciales: readonly RegaloDelPanel[], aportacion = {}) {
 }
 
 describe('los regalos en el panel', () => {
+  it('con dos Bizum (Veta) pide el segundo y de quién es cada uno, y los guarda', async () => {
+    const p = montar([], {}, { ...VARIANTE_NUPCIALIS, dosBizum: true });
+    await p.asentar();
+    await p.escribir('Bizum', '600112233');
+    await p.escribir('Otro Bizum', '700445566');
+    const nombres = [...p.raiz.querySelectorAll('np-field')].filter((f) =>
+      f.querySelector('label')?.textContent?.includes('De quién es'),
+    );
+    expect(nombres).toHaveLength(2);
+    [...p.raiz.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Guardar'))!
+      .click();
+    await p.asentar();
+    expect(p.guardadas.at(-1)).toMatchObject({
+      bizum: '600112233',
+      segundoBizum: '700445566',
+    });
+  });
+
+  it('en Nupcialis, un solo Bizum y sin campos de más al guardar', async () => {
+    const p = montar([]);
+    await p.asentar();
+    expect(p.texto()).not.toContain('Otro Bizum');
+    [...p.raiz.querySelectorAll<HTMLButtonElement>('button')]
+      .find((b) => b.textContent?.includes('Guardar'))!
+      .click();
+    await p.asentar();
+    expect(p.guardadas.at(-1)).not.toHaveProperty('segundoBizum');
+  });
+
   /** El que importa. */
   it('avisa de un IBAN con un dígito cambiado', async () => {
     const p = montar([]);

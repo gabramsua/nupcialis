@@ -324,7 +324,8 @@
         "red": "No hay conexión. Inténtalo otra vez en un momento.",
         "error": "Algo ha ido mal. Inténtalo otra vez."
       },
-      "vacioDirecto": "Los novios todavía no han añadido nada aquí."
+      "vacioDirecto": "Los novios todavía no han añadido nada aquí.",
+      "bizumDe": "Bizum de {{nombre}}"
     },
     "regalosLlamada": {
       "titulo": "Regalos",
@@ -1478,7 +1479,13 @@
         "precio": "Precio orientativo",
         "precioAyuda": "En euros. Si lo dejáis vacío, no se enseña ninguno.",
         "enlace": "Dónde verlo",
-        "enlaceMal": "Eso no es una dirección web."
+        "enlaceMal": "Eso no es una dirección web.",
+        "bizumDe": "De quién es",
+        "bizumDeAyuda": "Opcional. Por ejemplo, el nombre del novio.",
+        "segundoBizum": "Otro Bizum (opcional)",
+        "segundoBizumAyuda": "Lo normal es poner el de cada novio.",
+        "segundoBizumDe": "De quién es",
+        "segundoBizumDeAyuda": "Opcional. Por ejemplo, el nombre de la novia."
       },
       "fallo": {
         "sin-permiso": "Vuestra sesión ya no vale. Volved a entrar.",

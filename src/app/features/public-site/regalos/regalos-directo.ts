@@ -10,6 +10,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '../../../design-system/icons/icon';
+import { bizumsDe, type BizumPublico } from './bizums';
 import {
   PUERTA_REGALOS_ABIERTOS,
   type PuertaRegalosAbiertos,
@@ -53,14 +54,19 @@ import { hayAportacion, ibanEnGrupos } from './regalos';
               @if (ap.mensaje) {
                 <p class="rd__mensaje">{{ ap.mensaje }}</p>
               }
-              @if (ap.bizum) {
-                <button type="button" class="rd__dato" (click)="copiar(ap.bizum)">
+              <!-- Uno o dos Bizum: lo normal es el de cada novio. -->
+              @for (b of bizums(ap); track b.numero) {
+                <button type="button" class="rd__dato" (click)="copiar(b.numero)">
                   <np-icon name="device-mobile" />
                   <span class="rd__que">
-                    <small>{{ t('publico.regalos.bizum') }}</small>
-                    <strong>{{ ap.bizum }}</strong>
+                    <small>{{
+                      b.de
+                        ? t('publico.regalos.bizumDe', { nombre: b.de })
+                        : t('publico.regalos.bizum')
+                    }}</small>
+                    <strong>{{ b.numero }}</strong>
                   </span>
-                  <np-icon [name]="copiado() === ap.bizum ? 'check' : 'copy'" />
+                  <np-icon [name]="copiado() === b.numero ? 'check' : 'copy'" />
                 </button>
               }
               @if (ap.iban) {
@@ -195,6 +201,10 @@ import { hayAportacion, ibanEnGrupos } from './regalos';
   `,
 })
 export class NpRegalosDirecto implements OnInit {
+  protected bizums(aportacion: AportacionPublica): readonly BizumPublico[] {
+    return bizumsDe(aportacion);
+  }
+
   /** La dirección de la boda: con ella el servidor encuentra la boda. */
   readonly slug = input.required<string>();
 

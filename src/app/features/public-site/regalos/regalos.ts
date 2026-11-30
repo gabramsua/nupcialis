@@ -12,6 +12,8 @@ export const MAX_TITULO = 80;
 export const MAX_DESCRIPCION = 300;
 export const MAX_MENSAJE = 600;
 export const MAX_TITULAR = 80;
+/** «Juan», «María»: de quién es cada Bizum. */
+export const MAX_DUENO_BIZUM = 40;
 
 /** Lo que la pareja publica para que le aporten. Todo opcional. */
 export interface AportacionPublica {
@@ -21,6 +23,14 @@ export interface AportacionPublica {
   readonly titular: string;
   /** Solo los nueve dígitos españoles. `null` si no es un móvil. */
   readonly bizum: string | null;
+  /**
+   * Un segundo Bizum: lo normal es poner el de cada novio. Mismo formato que
+   * `bizum`. Ausente o `null` si no hay.
+   */
+  readonly segundoBizum?: string | null;
+  /** De quién es cada Bizum («Juan»), para que el invitado sepa a quién manda. Vacío si no lo dicen. */
+  readonly bizumDe?: string;
+  readonly segundoBizumDe?: string;
   /** El texto de la pareja, con sus saltos de línea. */
   readonly mensaje: string;
 }
@@ -132,13 +142,21 @@ export function sanearAportacion(valor: unknown): AportacionPublica {
     iban: ibanValido(a['iban']),
     titular: texto(a['titular'], MAX_TITULAR),
     bizum: bizumValido(a['bizum']),
+    segundoBizum: bizumValido(a['segundoBizum']),
+    bizumDe: texto(a['bizumDe'], MAX_DUENO_BIZUM),
+    segundoBizumDe: texto(a['segundoBizumDe'], MAX_DUENO_BIZUM),
     mensaje: texto(a['mensaje'], MAX_MENSAJE),
   };
 }
 
 /** Si no hay nada que enseñar, la sección no se pinta. */
 export function hayAportacion(aportacion: AportacionPublica): boolean {
-  return aportacion.iban !== null || aportacion.bizum !== null || aportacion.mensaje !== '';
+  return (
+    aportacion.iban !== null ||
+    aportacion.bizum !== null ||
+    (aportacion.segundoBizum ?? null) !== null ||
+    aportacion.mensaje !== ''
+  );
 }
 
 /**

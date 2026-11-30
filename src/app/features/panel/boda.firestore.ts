@@ -78,6 +78,10 @@ export interface AportacionParaGuardar {
   readonly titular: string;
   readonly bizum: string;
   readonly mensaje: string;
+  /** Solo si la variante del panel lo enseña (Veta): Nupcialis no los escribe. */
+  readonly segundoBizum?: string;
+  readonly bizumDe?: string;
+  readonly segundoBizumDe?: string;
 }
 
 /** Lo que la pantalla del dress code manda guardar. */
@@ -204,6 +208,11 @@ export function crearFuenteBodaFirestore(): FuenteBoda {
         'content.gifts.titular': aportacion.titular,
         'content.gifts.bizum': aportacion.bizum,
         'content.gifts.mensaje': aportacion.mensaje,
+        ...opcionales({
+          'content.gifts.segundoBizum': aportacion.segundoBizum,
+          'content.gifts.bizumDe': aportacion.bizumDe,
+          'content.gifts.segundoBizumDe': aportacion.segundoBizumDe,
+        }),
       });
     },
 
@@ -335,6 +344,13 @@ function desdeDocumento(weddingId: string, datos: Record<string, unknown>): Boda
  * no tener ninguno, y equivocarse aquí no da un error, da un formulario que se
  * cierra solo o que no se cierra nunca.
  */
+/** Solo los campos que vienen: los que no, ni se tocan. */
+function opcionales(campos: Record<string, string | undefined>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(campos).filter((par): par is [string, string] => par[1] !== undefined),
+  );
+}
+
 /** `content.gifts`, que puede no existir. */
 export function aportacionDe(contenido: unknown): unknown {
   return contenido !== null && typeof contenido === 'object'

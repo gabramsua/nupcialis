@@ -90,6 +90,21 @@ describe('la aportación', () => {
     expect(a.mensaje).toBe('Si queréis regalarnos algo…');
   });
 
+  it('admite un segundo Bizum, con el nombre de quién es cada uno', () => {
+    const a = sanearAportacion({
+      bizum: '+34 600 11 22 33',
+      bizumDe: ' Juan ',
+      segundoBizum: '700 44 55 66',
+      segundoBizumDe: 'María',
+    });
+    expect(a.bizum).toBe('600112233');
+    expect(a.bizumDe).toBe('Juan');
+    expect(a.segundoBizum).toBe('700445566');
+    expect(a.segundoBizumDe).toBe('María');
+    expect(sanearAportacion({ segundoBizum: '123' }).segundoBizum).toBeNull();
+    expect(hayAportacion(sanearAportacion({ segundoBizum: '600112233' }))).toBe(true);
+  });
+
   it('vacía no se enseña', () => {
     expect(hayAportacion(sanearAportacion({}))).toBe(false);
     expect(hayAportacion(sanearAportacion({ mensaje: 'Gracias por venir' }))).toBe(true);

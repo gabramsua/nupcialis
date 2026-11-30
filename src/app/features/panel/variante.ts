@@ -38,6 +38,8 @@ export interface VariantePanel {
    * lo pliega, lo manda el estudio a los novios y el enlace es el de la boda.
    */
   readonly compartirWeb?: CompartirWeb;
+  /** Dos Bizum en «Regalos», con el nombre de quién es cada uno. Ausente es uno. */
+  readonly dosBizum?: boolean;
 }
 
 export interface CompartirWeb {

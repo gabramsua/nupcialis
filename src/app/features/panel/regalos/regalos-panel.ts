@@ -25,6 +25,7 @@ import {
   ibanEnGrupos,
   ibanValido,
   MAX_DESCRIPCION,
+  MAX_DUENO_BIZUM,
   MAX_MENSAJE,
   MAX_TITULO,
 } from '../../public-site/regalos/regalos';
@@ -123,6 +124,56 @@ const VACIO: Formulario = {
               (input)="bizum.set(valor($event))"
             />
           </np-field>
+
+          @if (variante.dosBizum) {
+            <!-- Otra app (Veta) pone dos: lo normal es el de cada novio. -->
+            <np-field
+              [label]="t('panel.regalos.campo.bizumDe')"
+              [hint]="t('panel.regalos.campo.bizumDeAyuda')"
+              #fBizumDe
+            >
+              <input
+                npInput
+                type="text"
+                autocomplete="off"
+                [id]="fBizumDe.id()"
+                [attr.maxlength]="maxDuenoBizum"
+                [value]="bizumDe()"
+                (input)="bizumDe.set(valor($event))"
+              />
+            </np-field>
+            <np-field
+              [label]="t('panel.regalos.campo.segundoBizum')"
+              [hint]="t('panel.regalos.campo.segundoBizumAyuda')"
+              [error]="errorSegundoBizum() ? t('panel.regalos.campo.bizumMal') : null"
+              #fSegundoBizum
+            >
+              <input
+                npInput
+                type="tel"
+                inputmode="tel"
+                autocomplete="off"
+                [id]="fSegundoBizum.id()"
+                [value]="segundoBizum()"
+                (input)="segundoBizum.set(valor($event))"
+              />
+            </np-field>
+            <np-field
+              [label]="t('panel.regalos.campo.segundoBizumDe')"
+              [hint]="t('panel.regalos.campo.segundoBizumDeAyuda')"
+              #fSegundoBizumDe
+            >
+              <input
+                npInput
+                type="text"
+                autocomplete="off"
+                [id]="fSegundoBizumDe.id()"
+                [attr.maxlength]="maxDuenoBizum"
+                [value]="segundoBizumDe()"
+                (input)="segundoBizumDe.set(valor($event))"
+              />
+            </np-field>
+          }
 
           <np-field
             [label]="t('panel.regalos.campo.iban')"
@@ -498,6 +549,14 @@ export class PanelRegalos {
   protected readonly titular = linkedSignal(() => this.boda.boda()?.aportacion.titular ?? '');
   protected readonly bizum = linkedSignal(() => this.boda.boda()?.aportacion.bizum ?? '');
   protected readonly mensaje = linkedSignal(() => this.boda.boda()?.aportacion.mensaje ?? '');
+  protected readonly bizumDe = linkedSignal(() => this.boda.boda()?.aportacion.bizumDe ?? '');
+  protected readonly segundoBizum = linkedSignal(
+    () => this.boda.boda()?.aportacion.segundoBizum ?? '',
+  );
+  protected readonly segundoBizumDe = linkedSignal(
+    () => this.boda.boda()?.aportacion.segundoBizumDe ?? '',
+  );
+  protected readonly maxDuenoBizum = MAX_DUENO_BIZUM;
 
   protected readonly guardandoAportacion = signal(false);
   protected readonly aportacionGuardada = signal(false);
@@ -511,6 +570,9 @@ export class PanelRegalos {
   );
   protected readonly errorBizum = computed(
     () => this.bizum().trim() !== '' && bizumValido(this.bizum()) === null,
+  );
+  protected readonly errorSegundoBizum = computed(
+    () => this.segundoBizum().trim() !== '' && bizumValido(this.segundoBizum()) === null,
   );
   protected readonly errorEnlace = computed(
     () => this.forma().enlace.trim() !== '' && enlaceValido(this.forma().enlace) === null,
@@ -576,6 +638,14 @@ export class PanelRegalos {
       titular: this.titular().trim(),
       bizum: this.bizum().trim(),
       mensaje: this.mensaje(),
+      // Solo con dos Bizum (Veta): Nupcialis no escribe campos que no enseña.
+      ...(this.variante.dosBizum
+        ? {
+            bizumDe: this.bizumDe().trim(),
+            segundoBizum: this.segundoBizum().trim(),
+            segundoBizumDe: this.segundoBizumDe().trim(),
+          }
+        : {}),
     });
     this.guardandoAportacion.set(false);
     this.aportacionGuardada.set(ok);
