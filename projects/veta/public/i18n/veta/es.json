@@ -36,16 +36,6 @@
       "noGuardado": "No se ha podido guardar. Revisa la conexión y vuelve a probar."
     }
   },
-  "enCamino": {
-    "fase": "Llega en {{ fase }}",
-    "titulo": "Esta pantalla está en camino",
-    "fuentes": "Las fuentes precargadas y las tuyas, subidas en cualquier formato. Cada una se verá escrita en su propia letra al elegirla.",
-    "formulario": "Las preguntas del formulario de confirmación con las que nace cada boda nueva. Luego se ajustan en cada boda.",
-    "preguntas": "Las preguntas frecuentes con las que nace cada boda nueva. Luego se ajustan en cada boda.",
-    "galeria": "Carpetas con tus acuarelas para reutilizarlas en otras bodas: iglesias, haciendas, detalles…",
-    "detalleTitulo": "Detalle de la boda",
-    "detalle": "Aquí estará todo lo de la boda: sus datos, sus acuarelas, la web con sus secciones, el diseño con su paleta, el formulario, cómo llegar, regalos, autobuses, el programa y las preguntas frecuentes."
-  },
   "paletas": {
     "titulo": "Paletas",
     "intro": "Pega los colores de una vez, como salen de tu programa de diseño. El primero es el principal.",
@@ -289,8 +279,7 @@
       "programa": "Programa",
       "preguntas": "Preguntas frecuentes"
     },
-    "paletasPronto": "Tus paletas llegan aquí en la fase de imágenes, paletas y fuentes (V2).",
-    "acuarelasPronto": "Las acuarelas de la boda llegan en la fase de imágenes (V2), cuando decidamos cómo se centralizan las subidas."
+    "paletasPronto": "Tus paletas llegan aquí en la fase de imágenes, paletas y fuentes (V2)."
   },
   "qr": {
     "titulo": "Activación de las confirmaciones",
@@ -558,5 +547,16 @@
     "titulos": "Títulos",
     "texto": "Texto",
     "irFuentes": "Gestionar fuentes"
+  },
+  "plantillas": {
+    "fallo": "No se ha podido preparar la plantilla. Recarga la página.",
+    "formulario": {
+      "titulo": "Formulario de confirmación",
+      "intro": "Las preguntas con las que nace el formulario de cada boda nueva. Se copian al crearla: lo que cambies aquí no toca las bodas que ya existen, y en cada boda se pueden cambiar después."
+    },
+    "faqs": {
+      "titulo": "Preguntas frecuentes",
+      "intro": "Las preguntas frecuentes con las que nace cada boda nueva. Se copian al crearla: lo que cambies aquí no toca las bodas que ya existen."
+    }
   }
 }

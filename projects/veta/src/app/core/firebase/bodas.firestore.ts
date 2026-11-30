@@ -27,13 +27,8 @@ import type {
   TipoLugar,
 } from '../bodas/bodas-gateway';
 import type { EstadoBoda } from '../../dominio/avisos';
-import {
-  faqsVeta,
-  modulosVeta,
-  preguntasVeta,
-  seccionesVeta,
-  ubicacionesVeta,
-} from '../../dominio/semillas';
+import { modulosVeta, seccionesVeta, ubicacionesVeta } from '../../dominio/semillas';
+import { leerPlantilla } from './plantillas.firestore';
 import { confirmacionVisible } from '../../dominio/publicacion';
 
 /**
@@ -66,6 +61,12 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
     async crear(datos) {
       return intentar(async () => {
         const ref = doc(bodas);
+        // Fuera de la transacción: son lecturas del estudio, no de la boda, y
+        // una transacción no deja leer después de escribir.
+        const [preguntas, faqs] = await Promise.all([
+          leerPlantilla(db, 'formulario'),
+          leerPlantilla(db, 'faqs'),
+        ]);
         await runTransaction(db, async (tx) => {
           // Todas las lecturas antes de escribir: Firestore no admite leer
           // dentro de una transacción después de una escritura.
@@ -86,10 +87,17 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
 
           // Las semillas, en la misma transacción: una boda a medio sembrar
           // dejaría los paneles de Nupcialis en blanco sin que nadie supiera por qué.
-          for (const { key, ...pregunta } of preguntasVeta()) {
-            tx.set(doc(ref, 'formQuestions', key), { ...pregunta, options: [...pregunta.options] });
+          // Copia de las plantillas del estudio (§4.1): lo que Carmen cambie
+          // después en la plantilla no toca esta boda.
+          for (const { id, datos } of preguntas) {
+            tx.set(
+              id ? doc(ref, 'formQuestions', id) : doc(collection(ref, 'formQuestions')),
+              datos,
+            );
           }
-          for (const faq of faqsVeta()) tx.set(doc(collection(ref, 'faqs')), faq);
+          for (const { id, datos } of faqs) {
+            tx.set(id ? doc(ref, 'faqs', id) : doc(collection(ref, 'faqs')), datos);
+          }
           for (const { id, ...sitio } of ubicacionesVeta(iglesia, hacienda)) {
             tx.set(doc(ref, 'locations', id), {
               ...sitio,

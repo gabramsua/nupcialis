@@ -17,7 +17,7 @@ _Actualizado el 2026-11-29 (noche)._
 | **V1** Bodas                                 | 7 – 13 dic     | **Adelantada**: alta, listado, detalle y estados |
 | **V2** Imágenes, paletas y fuentes           | 14 – 20 dic    | **Empezada**: galería e imágenes hechas          |
 | **V3** Web pública y confirmaciones cifradas | 21 – 27 dic    | **Hecha en código**; falta probarla desplegada   |
-| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | Sin empezar                                      |
+| **V4** Avisos, plantillas y prueba completa  | 28 – 31 dic    | **Empezada**: avisos y plantillas; falta prueba  |
 
 Hecho en V0 (2026-11-29):
 

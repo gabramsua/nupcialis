@@ -147,3 +147,15 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       currently rebasing»). No lo he tocado: es de Gabriel.
 - [ ] `npm test` ahora es `ng test nupcialis`: con dos proyectos, `ng test` a secas
       corre solo el primero, pero mejor explícito.
+
+## V4 (plantillas y prueba)
+
+- [x] Plantillas del estudio (V4.2 y V4.3): «Formulario» y «Preguntas frecuentes» con el
+      editor de Nupcialis sobre `plantillasFormulario` y `plantillasFaq`; se siembran
+      con las de fábrica la primera vez (`ajustes/plantillas`) y cada boda nueva las
+      **copia** al nacer.
+- [x] Guion de la prueba completa: `docs/veta/PRUEBA-COMPLETA.md`.
+- [ ] **Gabriel**: la prueba completa (V4.6).
+- [ ] Redirección de la web de Veta (V4.4) y dominio definitivo (V4.5): esperan a que
+      haya dominio (`PARA-GABRIEL.md` §2 y §4).
+- [ ] Fuente elegida dentro de los textos con Jodit (portada, hacienda, iglesia).

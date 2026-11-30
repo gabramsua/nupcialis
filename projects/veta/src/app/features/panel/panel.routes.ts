@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import type { Route, Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
 import { provideAppCheck } from '@nupcialis/core/firebase/appcheck.providers';
@@ -19,6 +19,16 @@ import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.pr
 
 import { PUERTA_ACCESO } from '../../core/acceso/acceso-gateway';
 import { PUERTA_GALERIA } from '../../core/galeria/galeria-gateway';
+import { PUERTA_FAQS } from '@nupcialis/core/faqs/faqs-gateway';
+import { crearPuertaFaqsFirestore } from '@nupcialis/core/firebase/faqs-gateway.firestore';
+import { crearPuertaPreguntasFirestore } from '@nupcialis/core/firebase/preguntas-gateway.firestore';
+import { PUERTA_PREGUNTAS } from '@nupcialis/core/rsvp/preguntas-gateway';
+import {
+  coleccionDePlantilla,
+  crearIniciadorDePlantillas,
+  type TipoPlantilla,
+} from '../../core/firebase/plantillas.firestore';
+import { INICIAR_PLANTILLA } from './plantillas/iniciar';
 import { PUERTA_FUENTES } from '../../core/fuentes/fuentes-gateway';
 import { crearPuertaFuentesFirebase } from '../../core/firebase/fuentes.firebase';
 import { PUERTA_WEB_BODA } from '../../core/bodas/web-boda-gateway';
@@ -38,7 +48,6 @@ import { guardaEstudio, guardaYaDentro } from './acceso/guardas';
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { BodasStore } from './bodas/bodas.store';
 import { RESPUESTAS_CERRADAS } from './boda/variante-veta';
-import type { ClaveMenu } from './menu';
 
 /**
  * El panel de Carmen en `<dominio>/webs`, contra el Firebase de Veta.
@@ -51,11 +60,26 @@ import type { ClaveMenu } from './menu';
  * nadie sin claim llega a pedir nada a Firestore (y si lo pidiera, las reglas
  * se lo negarían).
  */
-function enCamino(path: string, clave: ClaveMenu | 'detalle', fase: string) {
+/**
+ * Las plantillas del estudio: el editor de Nupcialis con las puertas apuntando
+ * a `plantillasFormulario` y `plantillasFaq` en vez de a una boda.
+ */
+function plantilla(path: string, tipo: TipoPlantilla): Route {
   return {
     path,
-    data: { clave, fase },
-    loadComponent: () => import('./en-camino/en-camino').then((m) => m.EnCamino),
+    data: { tipo },
+    providers: [
+      {
+        provide: PUERTA_PREGUNTAS,
+        useFactory: () => crearPuertaPreguntasFirestore(coleccionDePlantilla('formulario')),
+      },
+      {
+        provide: PUERTA_FAQS,
+        useFactory: () => crearPuertaFaqsFirestore(coleccionDePlantilla('faqs')),
+      },
+      { provide: INICIAR_PLANTILLA, useFactory: crearIniciadorDePlantillas },
+    ],
+    loadComponent: () => import('./plantillas/plantilla').then((m) => m.PantallaPlantilla),
   };
 }
 
@@ -134,8 +158,8 @@ export const panelRoutes: Routes = [
             path: 'fuentes',
             loadComponent: () => import('./fuentes/fuentes').then((m) => m.PantallaFuentes),
           },
-          enCamino('formulario', 'formulario', 'V4'),
-          enCamino('preguntas', 'preguntas', 'V4'),
+          plantilla('formulario', 'formulario'),
+          plantilla('preguntas', 'faqs'),
           {
             path: 'galeria',
             loadComponent: () => import('./galeria/galeria').then((m) => m.PantallaGaleria),
