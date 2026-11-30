@@ -143,7 +143,14 @@ type Dispositivo = 'movil' | 'ordenador';
       overflow: auto;
       padding: var(--np-space-4);
     }
+    /*
+     * Contenedor: las plantillas miden sus títulos en \`cqi\` (y no en \`vw\`), así
+     * que en el marco de «Móvil» se ven como en un móvil y no con el tamaño de
+     * la pantalla del ordenador. En la web de verdad no hay contenedor y \`cqi\`
+     * vale lo que el ancho de la pantalla.
+     */
     .vp__marco {
+      container-type: inline-size;
       min-block-size: 100%;
       margin-inline: auto;
       overflow: hidden;

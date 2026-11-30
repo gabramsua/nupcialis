@@ -96,6 +96,20 @@ Para probar la web en local entra por subdominio, como en Nupcialis:
 pero `/activar` ya funciona: genera el QR en el panel, ábrelo en el móvil o copia el
 enlace cambiando el dominio por `<slug>.localhost:4300`.
 
+## 1d. Mirar la web sin Firebase: `/dev/web`
+
+Con `ng serve veta --port 4300`, `http://localhost:4300/dev/web` enseña la web de
+una boda con todo relleno (programa, «Cómo llegar», textos, autobuses, formulario,
+preguntas y regalos), sin Firebase. Solo existe en desarrollo. Parámetros:
+
+- `?plantilla=acuarela` (cualquiera de las ocho).
+- `&composicion=3` (`imagen`, `1`, `2`, `3` o `4`).
+- `&nombres=Juandiego,Maricarmen` para probar nombres largos.
+- `&marco=390` para verla dentro de un marco como el de la vista previa.
+
+Abre las herramientas del navegador en modo móvil (360–430 px) para lo que verán
+los invitados.
+
 ## 2. Vercel: Veta y Nupcialis, sin pisarse (V-13)
 
 La regla: **un cambio en Nupcialis no despliega Veta, y uno en Veta no despliega

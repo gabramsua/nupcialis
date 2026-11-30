@@ -1,3 +1,15 @@
 // Los mismos estilos globales que Nupcialis: tokens, botones, campos, tablas y
 // texto enriquecido. Veta sigue la estética de los paneles de Nupcialis.
 @use '../../../src/styles';
+
+// Las secciones propias de Veta entran en la web dentro del componente de
+// Nupcialis al que sustituyen (`SUSTITUTOS_DE_SECCION`). Algunas plantillas
+// (Acuarela) centran las secciones en una columna flex, y ese envoltorio se
+// encoge a lo que mide su contenido: «Cómo llegar», que decide su forma por su
+// propio ancho (`@container`), se quedaba a cero. Aquí se estira a todo el ancho
+// de la sección. Solo en Veta: Nupcialis no carga esta hoja.
+np-mapa-llamada:has(> veta-como-llegar),
+np-rsvp-llamada:has(> veta-confirmar-en-linea),
+np-cronologia-publica:has(> veta-programa) {
+  align-self: stretch;
+}

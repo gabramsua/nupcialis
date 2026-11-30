@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 
 /**
@@ -8,6 +9,15 @@ import { Routes } from '@angular/router';
  * - `/`: la web pública de cada boda, resuelta por subdominio (V3).
  */
 export const routes: Routes = [
+  // Páginas de desarrollo (`/dev/web`): fuera de producción ni se registran.
+  ...(isDevMode()
+    ? [
+        {
+          path: 'dev',
+          loadChildren: () => import('./features/dev/dev.routes').then((m) => m.devRoutes),
+        },
+      ]
+    : []),
   {
     path: 'webs',
     loadChildren: () => import('./features/panel/panel.routes').then((m) => m.panelRoutes),

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
@@ -24,6 +33,12 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
  * servidor; Angular los vuelve a sanear) y, si
  * Carmen lo ha marcado, el autobús, que lleva a la sección de autobuses.
  */
+/**
+ * Por debajo de esto la V no cabe y se tumba en «>». Un móvil deja la sección
+ * en unos 360–400 px; Acuarela, en un ordenador, en unos 500: ahí va la V.
+ */
+export const ANCHO_PARA_LA_V = 480;
+
 @Component({
   selector: 'veta-como-llegar',
   imports: [TranslocoDirective, NpIcon],
@@ -35,6 +50,7 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
           class="cl"
           [class]="'cl cl--' + (c.modo === 'imagen' ? 'imagen' : 'p' + c.plantilla)"
           [class.cl--con-fondo]="!!c.imagenes.fondo"
+          [class.cl--estrecha]="estrecha()"
         >
           @for (h of huecos(); track h; let i = $index) {
             @if (c.imagenes[h]; as img) {
@@ -119,19 +135,8 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
     }
   `,
   styles: `
-    /*
-     * La V y la «>» dependen del ancho de la sección, no de la pantalla: así
-     * la vista previa en «Móvil» del panel la enseña como en un móvil de verdad.
-     */
     :host {
       display: block;
-      /*
-       * Ancho explícito: un contenedor no toma el ancho de su contenido, y en
-       * las plantillas que centran las secciones en una columna flex se
-       * quedaba a cero y todo salía apilado palabra a palabra.
-       */
-      inline-size: 100%;
-      container-type: inline-size;
     }
     img {
       display: block;
@@ -156,20 +161,31 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
     .cl--con-fondo {
       padding: 6%;
     }
+    /* Por encima del fondo por el orden del documento (el fondo va primero). */
     .cl__a,
     .cl__b,
     .cl__c {
       position: relative;
-      z-index: 1;
       margin: 0;
     }
+    /*
+     * Los botones, por encima de todas las imágenes: en las composiciones una
+     * imagen se monta sobre la anterior y taparía el botón de esa.
+     */
     figure figcaption {
+      position: relative;
+      z-index: 2;
       display: flex;
       justify-content: center;
       margin-block-start: 0.6rem;
     }
+    /* Debajo de una imagen hay menos sitio: algo más pequeño, para que quepa en una o dos líneas. */
     figure .cl__boton {
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
       background: var(--np-marca-background, #fff);
+      font-size: 0.875rem;
+      line-height: 1.3;
     }
     /* 1 y 2: dos en diagonal, la segunda montada sobre la primera. */
     .cl--p1,
@@ -210,28 +226,26 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
       grid-row: 1;
     }
     /* En el móvil la V no cabe: se tumba y queda «>» (izquierda, derecha, izquierda). */
-    @container (max-width: 40rem) {
-      .cl--p3,
-      .cl--p4 {
-        grid-template-columns: repeat(5, 1fr);
-      }
-      .cl--p3 .cl__a,
-      .cl--p4 .cl__a {
-        grid-column: 1 / 4;
-        grid-row: 1;
-      }
-      .cl--p3 .cl__b,
-      .cl--p4 .cl__b {
-        grid-column: 3 / 6;
-        grid-row: 2;
-        margin-block-start: -12%;
-      }
-      .cl--p3 .cl__c,
-      .cl--p4 .cl__c {
-        grid-column: 1 / 4;
-        grid-row: 3;
-        margin-block-start: -12%;
-      }
+    .cl--estrecha.cl--p3,
+    .cl--estrecha.cl--p4 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .cl--estrecha.cl--p3 .cl__a,
+    .cl--estrecha.cl--p4 .cl__a {
+      grid-column: 1 / 4;
+      grid-row: 1;
+    }
+    .cl--estrecha.cl--p3 .cl__b,
+    .cl--estrecha.cl--p4 .cl__b {
+      grid-column: 3 / 6;
+      grid-row: 2;
+      margin-block-start: -12%;
+    }
+    .cl--estrecha.cl--p3 .cl__c,
+    .cl--estrecha.cl--p4 .cl__c {
+      grid-column: 1 / 4;
+      grid-row: 3;
+      margin-block-start: -12%;
     }
     .cl__botones {
       display: flex;
@@ -248,7 +262,8 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
       min-block-size: 3rem;
       padding: 0.6rem 1.1rem;
       border: 1px solid currentColor;
-      border-radius: 999px;
+      /* Redondeado y no píldora: en el móvil el texto va en dos líneas y la píldora sería un óvalo. */
+      border-radius: 1.5rem;
       color: inherit;
       text-decoration: none;
     }
@@ -272,6 +287,28 @@ const CON_BOTON = ['ceremonia', 'banquete'] as const;
 })
 export class ComoLlegarVeta {
   protected readonly datos = inject(DatosWeb);
+
+  /**
+   * La V o la «>» según el ancho **de la sección**, no de la pantalla: en la
+   * vista previa del panel el marco «Móvil» es estrecho dentro de una pantalla
+   * ancha, y una media query enseñaría la V. Se mide con `ResizeObserver` y no
+   * con `@container`, que obliga a la sección a tener un ancho propio y en las
+   * plantillas que centran el contenido la dejaba a cero.
+   */
+  protected readonly estrecha = signal(false);
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destruir = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const medir = () => this.estrecha.set(host.getBoundingClientRect().width < ANCHO_PARA_LA_V);
+      const observador = new ResizeObserver(medir);
+      observador.observe(host);
+      medir();
+      destruir.onDestroy(() => observador.disconnect());
+    });
+  }
 
   /** El fondo primero, para que quede detrás en el orden del documento. */
   protected readonly huecos = computed<readonly Hueco[]>(() => {
