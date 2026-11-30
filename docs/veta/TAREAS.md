@@ -236,3 +236,12 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] «Publicar» y el resto de cambios de estado, a la derecha de «Vista previa».
 - [x] Vista previa del formulario: plegada bajo las preguntas, y también dentro de la
       vista previa de la web. Se rellena y se comprueba, pero no se envía.
+
+## Iteración: formulario más limpio
+
+- [x] Fuera el aviso «tu respuesta viaja cifrada» (el cifrado sigue igual) y la ayuda
+      «Si venís varios…» del nombre: cada uno contesta el suyo. Las bodas que ya la
+      tienen guardada dejan de enseñarla.
+- [x] Se puede enviar más de una respuesta: tras enviar, «Enviar otra respuesta».
+- [x] Vista previa del formulario completa (también las preguntas condicionadas) y sin
+      el aviso de «vista previa».

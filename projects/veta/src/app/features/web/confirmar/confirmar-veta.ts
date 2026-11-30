@@ -82,16 +82,6 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
             </button>
           }
           @case ('listo') {
-            @if (soloVer()) {
-              <p class="vh__aviso" role="note">
-                <np-icon name="eye" />
-                {{ t('veta.confirmar.soloVer') }}
-              </p>
-            }
-            <p class="vf__privado">
-              <np-icon name="lock-simple" />
-              {{ t('veta.confirmar.privado') }}
-            </p>
             <!-- submit y no ngSubmit: aquí no hay módulo de formularios (ver Confirmar). -->
             <form (submit)="enviar($event)" novalidate>
               <np-campos-formulario
@@ -135,13 +125,6 @@ type Estado = 'cargando' | 'cerrado' | 'listo' | 'enviado' | 'error';
         flex-direction: column;
         gap: var(--np-space-5);
       }
-      .vf__privado {
-        display: flex;
-        align-items: center;
-        gap: var(--np-space-2);
-        font-size: var(--np-text-sm);
-        opacity: 0.8;
-      }
     `,
   ],
 })
@@ -169,9 +152,15 @@ export class ConfirmarVeta implements OnInit {
     return t?.tipo === 'ok' ? t.slug : '';
   });
 
-  protected readonly aLaVista = computed(() =>
-    visibles(this.formulario()?.preguntas ?? [], this.respuestas()),
-  );
+  /**
+   * Las preguntas a la vista. En la vista previa, **todas**, también las que
+   * dependen de otra respuesta: Carmen quiere ver el formulario completo, y la
+   * vista previa de la web no deja pulsar.
+   */
+  protected readonly aLaVista = computed(() => {
+    const preguntas = (this.formulario()?.preguntas ?? []).map(sinAyudaVieja);
+    return this.soloVer() ? preguntas : visibles(preguntas, this.respuestas());
+  });
 
   protected readonly fallos = computed(
     () => new Map(this.fallosDePregunta().map((f) => [f.questionId, f.motivo] as const)),
@@ -278,4 +267,15 @@ function aDominio(p: Pregunta): PreguntaDominio {
     enabled: true,
     isSystem: false,
   };
+}
+
+/**
+ * La ayuda que traía la pregunta del nombre al principio («Si venís varios…»):
+ * cada persona contesta su formulario, así que ya no vale. Las bodas y las
+ * plantillas creadas antes la llevan guardada; aquí se deja de enseñar.
+ */
+const AYUDA_VIEJA_DEL_NOMBRE = 'Si venís varios, escribid los nombres de todos.';
+
+function sinAyudaVieja(p: Pregunta): Pregunta {
+  return p.helpText === AYUDA_VIEJA_DEL_NOMBRE ? { ...p, helpText: '' } : p;
 }

@@ -29,6 +29,7 @@ import { BodasStore } from '../bodas/bodas.store';
 import { FuentesStore } from '../fuentes/fuentes.store';
 import { TextosBodaStore } from './textos-boda.store';
 import { WebBodaStore } from './web-boda.store';
+import { PreguntasStore } from '@nupcialis/features/panel/rsvp/preguntas.store';
 import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
 import { varianteVeta } from './variante-veta';
 
@@ -186,7 +187,7 @@ describe('el detalle de una boda de Veta', () => {
     expect(textos).toEqual(['Vista previa', 'Volver a borrador', 'Archivar']);
   });
 
-  it('en «Formulario» no hay fecha límite, y sí una vista previa que no envía', async () => {
+  it('en «Formulario» no hay fecha límite, y sí una vista previa completa que no envía', async () => {
     const { raiz } = await abrir('formulario');
     expect(raiz.querySelector('#rsvp-limite')).toBeNull();
     const previa = raiz.querySelector<HTMLDetailsElement>('veta-formulario-previa details')!;
@@ -197,7 +198,16 @@ describe('el detalle de una boda de Veta', () => {
     for (let i = 0; i < 6; i++) await esperar();
     TestBed.inject(ApplicationRef).tick();
     expect(previa.querySelector('veta-confirmar form')).not.toBeNull();
-    expect(previa.textContent).toContain('desde aquí no se envía nada');
+    // Completo: todas las preguntas activas, también las que dependen de otra.
+    const activas = TestBed.inject(PreguntasStore)
+      .preguntas()
+      .filter((p) => p.enabled !== false);
+    const pintadas = previa.querySelectorAll('veta-confirmar fieldset.cf__campo');
+    expect(activas.some((p) => p.visibleIf)).toBe(true);
+    expect(pintadas).toHaveLength(activas.length);
+    // Sin avisos de vista previa ni de cifrado.
+    expect(previa.querySelector('veta-confirmar [role="note"]')).toBeNull();
+    expect(previa.textContent).not.toContain('cifrada');
   });
 
   it('las pestañas van en el orden que pidió Gabriel', async () => {

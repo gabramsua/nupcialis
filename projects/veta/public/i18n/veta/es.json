@@ -325,7 +325,6 @@
   },
   "confirmar": {
     "volver": "Volver a la web",
-    "privado": "Tu respuesta viaja cifrada: solo los novios pueden leerla.",
     "cerrado": "Los novios todavía no han abierto las confirmaciones. Vuelve a intentarlo en unos días.",
     "enviado": "¡Hecho! Los novios ya tienen tu respuesta. Gracias.",
     "otraVez": "Si necesitas cambiar algo, envía otra respuesta y díselo a los novios: verán las dos.",
@@ -334,7 +333,6 @@
       "demasiadas": "Se han enviado muchas respuestas desde esta conexión. Espera unos minutos y vuelve a probar.",
       "lleno": "Esta boda ya no admite más respuestas. Habla con los novios."
     },
-    "soloVer": "Vista previa: así lo verán los invitados. Puedes rellenarlo para probarlo, pero desde aquí no se envía nada.",
     "probado": "Está bien rellenado. En la web de verdad, aquí se enviaría."
   },
   "enlace": {
@@ -638,6 +636,6 @@
   },
   "formularioPrevia": {
     "titulo": "Vista previa del formulario",
-    "ayuda": "Con las preguntas guardadas. Si cambias alguna, ciérralo y vuelve a abrirlo."
+    "ayuda": "Todas las preguntas, también las que solo salen según otra respuesta. Si cambias alguna, ciérralo y vuelve a abrirlo."
   }
 }

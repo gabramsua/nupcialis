@@ -79,7 +79,8 @@ export function seccionesVeta(): Seccion[] {
 export const PREGUNTA_NOMBRE: PreguntaFormulario = {
   key: 'nombre',
   label: 'Nombre y apellidos',
-  helpText: 'Si venís varios, escribid los nombres de todos.',
+  // Sin «si venís varios…»: cada uno contesta el suyo (Gabriel, 2026-11-30).
+  helpText: '',
   type: 'text',
   options: [],
   required: true,
