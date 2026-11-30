@@ -21,6 +21,11 @@ export interface VariantePanel {
   readonly accesoInvitados: boolean;
   /** «Acompañantes» en Datos de la boda. */
   readonly acompanantes: boolean;
+  /**
+   * La fecha límite en el editor del formulario. Ausente es sí; Veta la quita
+   * en su plantilla de estudio, que no es de ninguna boda.
+   */
+  readonly fechaLimite?: boolean;
 }
 
 export const VARIANTE_NUPCIALIS: VariantePanel = {

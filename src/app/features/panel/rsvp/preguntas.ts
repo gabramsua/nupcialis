@@ -106,33 +106,35 @@ const DIAS_PLAZO_POR_DEFECTO = 7;
           El plazo, arriba y a la vista: es lo que decide si el formulario sigue
           abierto, y la pareja lo busca aquí y no en «Datos de la boda».
         -->
-        <div class="pr__plazo">
-          <label for="rsvp-limite">{{ t('panel.rsvp.limite') }}</label>
-          <div class="pr__plazo-fila">
-            <input
-              npInput
-              id="rsvp-limite"
-              type="date"
-              aria-describedby="rsvp-limite-ayuda"
-              [value]="limiteComoTexto()"
-              (change)="cambiarLimite($event)"
-            />
-            @if (limiteComoTexto()) {
-              <button npButton variant="ghost" type="button" (click)="quitarLimite()">
-                {{ t('panel.rsvp.sinLimite') }}
-              </button>
-            }
+        @if (variante.fechaLimite !== false) {
+          <div class="pr__plazo">
+            <label for="rsvp-limite">{{ t('panel.rsvp.limite') }}</label>
+            <div class="pr__plazo-fila">
+              <input
+                npInput
+                id="rsvp-limite"
+                type="date"
+                aria-describedby="rsvp-limite-ayuda"
+                [value]="limiteComoTexto()"
+                (change)="cambiarLimite($event)"
+              />
+              @if (limiteComoTexto()) {
+                <button npButton variant="ghost" type="button" (click)="quitarLimite()">
+                  {{ t('panel.rsvp.sinLimite') }}
+                </button>
+              }
+            </div>
+            <small id="rsvp-limite-ayuda">
+              @if (limiteComoTexto()) {
+                {{ t('panel.rsvp.limiteAyuda') }}
+              } @else if (plazoPorDefecto(); as dia) {
+                {{ t('panel.rsvp.limiteDefecto', { fecha: dia }) }}
+              } @else {
+                {{ t('panel.rsvp.limiteDefectoSinFecha') }}
+              }
+            </small>
           </div>
-          <small id="rsvp-limite-ayuda">
-            @if (limiteComoTexto()) {
-              {{ t('panel.rsvp.limiteAyuda') }}
-            } @else if (plazoPorDefecto(); as dia) {
-              {{ t('panel.rsvp.limiteDefecto', { fecha: dia }) }}
-            } @else {
-              {{ t('panel.rsvp.limiteDefectoSinFecha') }}
-            }
-          </small>
-        </div>
+        }
 
         @if (store.estado() === 'error' && store.fallo(); as f) {
           <np-alert status="declined" [heading]="t('panel.rsvp.errorCargar')">

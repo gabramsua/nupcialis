@@ -21,6 +21,8 @@ import {
   setDoc,
   updateDoc,
   writeBatch,
+  type CollectionReference,
+  type Firestore,
 } from 'firebase/firestore';
 
 import {
@@ -117,10 +119,18 @@ export function idDePregunta(label: string, usados: readonly string[]): string {
   return `${base}-${Date.now()}`;
 }
 
-export function crearPuertaPreguntasFirestore(): PuertaPreguntas {
+/**
+ * `coleccion` solo la pasa Veta (`projects/veta`), que reutiliza este editor
+ * para su plantilla de estudio, fuera de cualquier boda. En Nupcialis es
+ * siempre la subcolección de la boda.
+ */
+export function crearPuertaPreguntasFirestore(
+  coleccion?: (db: Firestore, weddingId: string) => CollectionReference,
+): PuertaPreguntas {
   const db = inject(FIRESTORE);
 
-  const ruta = (weddingId: string) => collection(db, 'weddings', weddingId, 'formQuestions');
+  const ruta = (weddingId: string) =>
+    coleccion ? coleccion(db, weddingId) : collection(db, 'weddings', weddingId, 'formQuestions');
 
   return {
     async listar(weddingId: string): Promise<ResultadoPreguntas> {
