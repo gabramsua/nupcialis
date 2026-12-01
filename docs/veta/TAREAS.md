@@ -286,3 +286,12 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       «Vista previa»; `AJUSTE_DE_LA_PREVIA` en Nupcialis para el slug y una página).
 - [x] Ceremonia y celebración en fichas como las del mapa de Nupcialis, con el texto
       de Carmen (o el nombre y la dirección del mapa) y su «Cómo llegar».
+
+## Iteración: activación por QR que sobrevive a recargar
+
+- [x] El código del QR se guarda en `sessionStorage` de la pestaña al abrir
+      `/activar#<código>`: si la activación falla y se recarga, ya no sale «Este código
+      ya no vale». Se olvida al activar o cuando el servidor dice que no vale. Con test.
+- [x] Fuera el `RouterLink` que sobraba en `portada-boda.ts`.
+- [ ] Gabriel: «No hemos podido verificar el navegador» en local es App Check del
+      subdominio de la boda (PARA-GABRIEL §1, paso 3).

@@ -16,6 +16,7 @@ import { QrEnlace } from '../compartidos/qr-enlace';
 import { recordado, recordar } from '../compartidos/recuerdo';
 import { slugDelHost } from '../compartidos/slug';
 import { UBICACION } from '../compartidos/ubicacion';
+import { codigoGuardado, guardarCodigo, olvidarCodigo } from './codigo-pendiente';
 
 type Estado = 'listo' | 'activando' | 'hecho' | 'ya' | 'no-vale' | 'error';
 
@@ -153,7 +154,11 @@ export class ActivarVeta {
   private readonly ubicacion = inject(UBICACION);
 
   protected readonly slug = slugDelHost(this.ubicacion.hostname) ?? '';
-  protected readonly codigo = leerToken(this.ubicacion.hash.replace(/^#/, ''));
+  /**
+   * El del enlace, o el que se guardó al abrirlo si la página se ha recargado
+   * (ver `codigo-pendiente.ts`).
+   */
+  protected readonly codigo = this.leerCodigo();
 
   /** Este móvil ya activó (o abrió el enlace) antes. */
   private readonly yaLoTiene = this.slug !== '' && recordado(this.slug) !== null;
@@ -172,6 +177,17 @@ export class ActivarVeta {
     }
   }
 
+  private leerCodigo(): string | null {
+    if (!this.slug) return null;
+    const delEnlace = leerToken(this.ubicacion.hash.replace(/^#/, ''));
+    if (delEnlace) {
+      guardarCodigo(this.slug, delEnlace);
+      return delEnlace;
+    }
+    const guardado = codigoGuardado(this.slug);
+    return guardado ? leerToken(guardado) : null;
+  }
+
   protected async activar(): Promise<void> {
     if (!this.codigo || this.estado() === 'activando') return;
     this.estado.set('activando');
@@ -183,9 +199,11 @@ export class ActivarVeta {
         const { protocol, host } = this.ubicacion;
         const fragmento = enlaceATexto(enlace);
         recordar(this.slug, fragmento);
+        olvidarCodigo(this.slug);
         this.enlace.set(`${protocol}//${host}/respuestas#${fragmento}`);
         this.estado.set('hecho');
       } else if (r.fallo === 'no-vale') {
+        olvidarCodigo(this.slug);
         this.estado.set(this.yaLoTiene ? 'ya' : 'no-vale');
       } else {
         this.fallo.set(r.fallo);

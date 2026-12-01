@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
@@ -11,7 +10,7 @@ import { WebBodaStore } from './web-boda.store';
 /** «Acuarelas»: la portada de la boda y el camino a su carpeta de la galería. */
 @Component({
   selector: 'veta-portada-boda',
-  imports: [TranslocoDirective, RouterLink, NpAlert, CampoImagen, TextoBoda],
+  imports: [TranslocoDirective, NpAlert, CampoImagen, TextoBoda],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">

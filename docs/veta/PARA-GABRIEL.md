@@ -32,6 +32,13 @@ En este orden, desde la raíz del repositorio y en la rama `veta/webs`:
    no vale aquí. Si no has puesto App Check en modo obligatorio para Firestore, esto
    puede esperar; si lo has puesto, sin el token no carga nada.
 
+   **Cada subdominio es otro origen** y guarda su propio token: `ecveta.localhost`
+   (el panel) y `ana-y-pablo.localhost` (la web de una boda) no lo comparten. Si la
+   web de una boda dice «No hemos podido verificar el navegador», ábrela una vez con
+   el uuid registrado en la URL, antes del `#`:
+   `http://<slug>.localhost:4300/activar?appcheck=<uuid>#<código>`. Se queda
+   guardado para ese subdominio.
+
 4. **Clave de servicio** de veta-webs: _Configuración del proyecto_ → _Cuentas de
    servicio_ → _Generar nueva clave privada_. Guárdala **fuera del repositorio** (el
    `.gitignore` ya ignora `veta-webs*.json` y `*-firebase-adminsdk-*.json` por si
