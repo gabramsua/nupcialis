@@ -206,6 +206,8 @@ hacia Firebase; por eso es en este sentido. La web de Carmen no se toca: sigue e
 proyecto de Firebase y se sigue publicando igual. Las reglas están en
 `projects/veta/vercel.json` (`rewrites` con `has: host`), y por eso el `index.html` de
 la herramienta se publica como `veta.html`: si no, `ecveta.com/` sería la herramienta.
+La portada (`/`) lleva su propia regla: `/:ruta*` no la recoge en Vercel, y sin ella
+`ecveta.com` enseñaba la herramienta en blanco en vez de la web de Carmen.
 
 Pasos, cuando lo compres:
 

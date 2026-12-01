@@ -28,6 +28,16 @@
       "destination": "/veta.html"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "ecveta.com"
+        }
+      ],
+      "destination": "https://veta-estudio-creativo.web.app/"
+    },
+    {
       "source": "/:ruta*",
       "has": [
         {
