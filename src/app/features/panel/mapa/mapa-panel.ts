@@ -1,4 +1,6 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -21,6 +23,7 @@ import {
   horaDelSitio,
   type TipoUbicacion,
 } from '../../public-site/mapa/ubicaciones';
+import { EXTRA_DEL_PIN, type ColocarPin, type PinEnEdicion } from './extra-del-pin';
 import { NpSelectorDePin, type PuntoElegido } from './selector-de-pin';
 import { UbicacionesStore } from './ubicaciones.store';
 import { NpInput } from '../../../design-system/components/field/input';
@@ -37,6 +40,7 @@ import { NpInput } from '../../../design-system/components/field/input';
 @Component({
   selector: 'np-panel-mapa',
   imports: [
+    NgComponentOutlet,
     ReactiveFormsModule,
     TranslocoDirective,
     NpAlert,
@@ -235,6 +239,16 @@ import { NpInput } from '../../../design-system/components/field/input';
                 [direccion]="formulario.controls.address.value"
                 (elegido)="colocar($event)"
               />
+
+              <!-- Lo que otra app ponga debajo del pin (ver extra-del-pin.ts). -->
+              @if (extraDelPin; as extra) {
+                <ng-container
+                  *ngComponentOutlet="
+                    extra;
+                    inputs: { pin: pinEnEdicion(), colocar: colocarDesdeFuera }
+                  "
+                />
+              }
 
               <label>
                 {{ t('panel.mapa.campo.descripcion') }}
@@ -501,6 +515,18 @@ export class PanelMapa {
     this.pin.set({ lat: sitio.lat, lng: sitio.lng });
     this.editando.set(sitio);
   }
+
+  protected readonly extraDelPin = inject(EXTRA_DEL_PIN, { optional: true });
+  private readonly valores = toSignal(this.formulario.valueChanges, {
+    initialValue: this.formulario.getRawValue(),
+  });
+  /** Para el extra de otra app: tipo, pin y dirección como están ahora. */
+  protected readonly pinEnEdicion = computed<PinEnEdicion>(() => {
+    const v = { ...this.formulario.getRawValue(), ...this.valores() };
+    const { lat, lng } = this.pin();
+    return { tipo: v.type, lat, lng, direccion: v.address ?? '' };
+  });
+  protected readonly colocarDesdeFuera: ColocarPin = (punto) => this.colocar(punto);
 
   /** El pin llega del mapa; si vino de una búsqueda, rellena la dirección vacía. */
   protected colocar(punto: PuntoElegido): void {

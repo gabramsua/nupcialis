@@ -1,3 +1,4 @@
+import { Component, input, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -17,6 +18,16 @@ import { abrirDialogosEnPruebas } from '../invitados/dobles.testing';
 import { PanelMapa } from './mapa-panel';
 import { NpSelectorDePin } from './selector-de-pin';
 import { UbicacionesStore } from './ubicaciones.store';
+import { EXTRA_DEL_PIN, type PinEnEdicion } from './extra-del-pin';
+
+@Component({
+  selector: 'np-extra-de-prueba',
+  template: '{{ pin().tipo }} {{ pin().lat }},{{ pin().lng }} {{ pin().direccion }}',
+})
+class ExtraDePrueba {
+  readonly pin = input.required<PinEnEdicion>();
+  readonly colocar = input<unknown>(null);
+}
 
 /**
  * La pantalla del mapa, en el panel.
@@ -50,7 +61,7 @@ function sitio(parcial: Partial<UbicacionDelPanel> & { id: string }): UbicacionD
   };
 }
 
-async function montar(ubicaciones: readonly UbicacionDelPanel[]) {
+async function montar(ubicaciones: readonly UbicacionDelPanel[], extra?: Type<unknown>) {
   const guardados: DatosUbicacion[] = [];
   const borrados: string[] = [];
 
@@ -80,6 +91,7 @@ async function montar(ubicaciones: readonly UbicacionDelPanel[]) {
       { provide: PUERTA_UBICACIONES, useValue: doble },
       { provide: SessionStore, useValue: { weddingId: () => 'w1' } },
       UbicacionesStore,
+      ...(extra ? [{ provide: EXTRA_DEL_PIN, useValue: extra }] : []),
     ],
   });
 
@@ -154,6 +166,16 @@ describe('el mapa en el panel', () => {
 
     expect(p.fichas()[0]?.textContent).toContain('Sin nombre: no se publica');
     expect(p.fichas()[0]?.textContent).not.toContain('Sale en la web');
+  });
+
+  it('otra app puede poner algo debajo del pin, con el pin del formulario', async () => {
+    const p = await montar(
+      [sitio({ id: 'a', type: 'banquete', address: 'Ctra. 12', lat: 37.3, lng: -5.9 })],
+      ExtraDePrueba,
+    );
+    await p.pulsar(p.boton(p.fichas()[0]!, 'Editar'));
+    const extra = document.querySelector('np-extra-de-prueba');
+    expect(extra?.textContent).toContain('banquete 37.3,-5.9 Ctra. 12');
   });
 
   it('ocultar a los invitados conserva todo lo demás, pin incluido', async () => {
