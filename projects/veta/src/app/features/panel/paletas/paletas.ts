@@ -48,6 +48,7 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
     <ng-container *transloco="let t; prefix: 'veta.paletas'">
       <h1>{{ t('titulo') }}</h1>
       <p class="veta-paletas__intro">{{ t('intro') }}</p>
+      <p class="veta-paletas__intro">{{ t('ordenColores') }}</p>
 
       <form class="veta-paletas__form" (submit)="$event.preventDefault(); guardar()">
         <np-field [label]="t('nombre')" [required]="true">
@@ -213,6 +214,9 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
     .veta-paletas__intro {
       margin: 0;
       color: var(--np-surface-text-muted);
+    }
+    .veta-paletas__intro + .veta-paletas__intro {
+      margin-block-start: var(--np-space-2);
     }
     .veta-paletas__form {
       display: grid;
