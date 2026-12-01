@@ -271,6 +271,8 @@ describe('el listado', () => {
     ]);
     const estado = p.raiz.querySelector('select[aria-label="Estado"]') as HTMLSelectElement;
     expect(estado.selectedOptions[0]?.textContent?.trim()).toBe('En borrador y publicadas');
+    // Segunda de la lista, detrás de «Todos».
+    expect([...estado.options].slice(0, 2).map((o) => o.value)).toEqual(['', 'vigentes']);
     expect(p.parejas()).not.toContain('Antonio y Rosa');
     // Abrir así no es un filtro que quitar.
     expect(p.texto()).not.toContain('Quitar filtros');

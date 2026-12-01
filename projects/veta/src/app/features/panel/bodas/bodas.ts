@@ -65,11 +65,12 @@ import { BodasStore } from './bodas.store';
         />
         <div class="veta-bodas__fila">
           <select npInput [attr.aria-label]="t('filtros.estado')" (change)="estado(valor($event))">
-            <option value="vigentes" [selected]="store.filtro().status === 'vigentes'">
-              {{ t('filtros.vigentes') }}
-            </option>
             <option value="" [selected]="!store.filtro().status">
               {{ t('filtros.todosEstados') }}
+            </option>
+            <!-- La segunda, pero con la que abre el listado. -->
+            <option value="vigentes" [selected]="store.filtro().status === 'vigentes'">
+              {{ t('filtros.vigentes') }}
             </option>
             @for (e of estados; track e) {
               <option [value]="e" [selected]="store.filtro().status === e">
