@@ -52,7 +52,6 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
 @Component({
   selector: 'veta-como-llegar-boda',
   imports: [TranslocoDirective, NpAlert, NpInput, CampoImagen, PanelMapa, TextoBoda],
-  // En el popup de cada ubicación, debajo del pin: guardarlo en el catálogo.
   providers: [{ provide: EXTRA_DEL_PIN, useValue: PinDelCatalogo }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
