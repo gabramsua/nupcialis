@@ -8,7 +8,12 @@ import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import type { EstadoBoda } from '../../../dominio/avisos';
-import { SIN_LUGAR, type AgruparPor, type BodaDelListado } from '../../../dominio/bodas';
+import {
+  SIN_LUGAR,
+  type AgruparPor,
+  type BodaDelListado,
+  type FiltroDeEstado,
+} from '../../../dominio/bodas';
 import { Autocompletar } from '../compartidos/autocompletar';
 import { AltaBoda } from './alta-boda';
 import { ListaBodas } from './lista-bodas';
@@ -60,6 +65,9 @@ import { BodasStore } from './bodas.store';
         />
         <div class="veta-bodas__fila">
           <select npInput [attr.aria-label]="t('filtros.estado')" (change)="estado(valor($event))">
+            <option value="vigentes" [selected]="store.filtro().status === 'vigentes'">
+              {{ t('filtros.vigentes') }}
+            </option>
             <option value="" [selected]="!store.filtro().status">
               {{ t('filtros.todosEstados') }}
             </option>
@@ -314,7 +322,7 @@ export class PantallaBodas {
   }
 
   protected estado(valor: string): void {
-    this.store.cambiarFiltro({ status: (valor || null) as EstadoBoda | null });
+    this.store.cambiarFiltro({ status: (valor || null) as FiltroDeEstado | null });
   }
 
   protected info(valor: string): void {

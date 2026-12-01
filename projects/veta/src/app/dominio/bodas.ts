@@ -42,8 +42,27 @@ export interface FiltroBodas {
   /** Un id, o `'ninguna'` para las que no tienen. */
   readonly haciendaId?: string | null;
   readonly iglesiaId?: string | null;
-  readonly status?: EstadoBoda | null;
+  /** Un estado, o `'vigentes'`: en borrador y publicadas (las que se trabajan). */
+  readonly status?: FiltroDeEstado | null;
   readonly infoCompleta?: boolean | null;
+}
+
+export type FiltroDeEstado = EstadoBoda | 'vigentes';
+
+/**
+ * Con lo que abre el listado: las vigentes, en borrador y publicadas, que son
+ * las que se trabajan. Las archivadas, eligiéndolas (Gabriel, 2026-12-01).
+ */
+export const FILTRO_INICIAL: FiltroBodas = { status: 'vigentes' };
+
+/** ¿Tiene algo distinto del inicial? Es lo que «Quitar filtros» deshace. */
+export function filtroTocado(filtro: FiltroBodas): boolean {
+  const claves = new Set([...Object.keys(filtro), ...Object.keys(FILTRO_INICIAL)]);
+  const normal = (v: unknown) => (v === undefined || v === '' ? null : v);
+  return [...claves].some(
+    (k) =>
+      normal(filtro[k as keyof FiltroBodas]) !== normal(FILTRO_INICIAL[k as keyof FiltroBodas]),
+  );
 }
 
 export const SIN_LUGAR = 'ninguna';
@@ -80,7 +99,11 @@ export function filtrarBodas(
 
     if (!casaLugar(b.haciendaId, filtro.haciendaId)) return false;
     if (!casaLugar(b.iglesiaId, filtro.iglesiaId)) return false;
-    if (filtro.status && b.status !== filtro.status) return false;
+    if (filtro.status === 'vigentes') {
+      if (b.status === 'archived') return false;
+    } else if (filtro.status && b.status !== filtro.status) {
+      return false;
+    }
     if (typeof filtro.infoCompleta === 'boolean' && b.infoCompleta !== filtro.infoCompleta) {
       return false;
     }

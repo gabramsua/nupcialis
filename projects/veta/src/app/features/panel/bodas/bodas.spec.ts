@@ -264,6 +264,21 @@ describe('el listado', () => {
     }),
   ];
 
+  it('abre con las vigentes (borrador y publicadas); las archivadas, eligiéndolas', async () => {
+    const p = await montar([
+      ...BODAS,
+      boda({ id: 'b9', slug: 'viejos', novio: 'Antonio', novia: 'Rosa', status: 'archived' }),
+    ]);
+    const estado = p.raiz.querySelector('select[aria-label="Estado"]') as HTMLSelectElement;
+    expect(estado.selectedOptions[0]?.textContent?.trim()).toBe('En borrador y publicadas');
+    expect(p.parejas()).not.toContain('Antonio y Rosa');
+    // Abrir así no es un filtro que quitar.
+    expect(p.texto()).not.toContain('Quitar filtros');
+
+    await p.escribir(estado, '', 'change');
+    expect(p.parejas()).toContain('Antonio y Rosa');
+  });
+
   it('busca sin tildes y dice cuántas salen', async () => {
     const p = await montar(BODAS);
     const buscar = p.raiz.querySelector('input[type="search"]') as HTMLInputElement;

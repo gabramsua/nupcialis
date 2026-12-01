@@ -18,6 +18,8 @@ import {
   ordenarPorFecha,
   type AgruparPor,
   type BodaDelListado,
+  FILTRO_INICIAL,
+  filtroTocado,
   type FiltroBodas,
 } from '../../../dominio/bodas';
 
@@ -41,7 +43,7 @@ export class BodasStore {
   readonly haciendas = computed(() => this.lugaresDe('hacienda'));
   readonly iglesias = computed(() => this.lugaresDe('iglesia'));
 
-  readonly filtro = signal<FiltroBodas>({});
+  readonly filtro = signal<FiltroBodas>(FILTRO_INICIAL);
   readonly agrupar = signal<AgruparPor | null>(null);
 
   /** Las bodas con el nombre de su hacienda e iglesia ya puesto. */
@@ -63,9 +65,8 @@ export class BodasStore {
     return por ? agruparBodas(this.filtradas(), por) : null;
   });
 
-  readonly hayFiltro = computed(() =>
-    Object.values(this.filtro()).some((v) => v !== undefined && v !== null && v !== ''),
-  );
+  /** Hay algo que quitar: distinto de las vigentes, que es con lo que abre. */
+  readonly hayFiltro = computed(() => filtroTocado(this.filtro()));
 
   constructor() {
     void this.cargar();
@@ -135,7 +136,7 @@ export class BodasStore {
   }
 
   limpiarFiltro(): void {
-    this.filtro.set({});
+    this.filtro.set(FILTRO_INICIAL);
   }
 
   cambiarFiltro(cambio: Partial<FiltroBodas>): void {

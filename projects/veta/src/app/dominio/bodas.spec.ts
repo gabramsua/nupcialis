@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  FILTRO_INICIAL,
+  filtroTocado,
   SIN_LUGAR,
   agruparBodas,
   filtrarBodas,
@@ -96,6 +98,34 @@ describe('filtrarBodas', () => {
     expect(ids({ infoCompleta: true })).toEqual(['a']);
     expect(ids({ infoCompleta: false })).toEqual(['b', 'c']);
     expect(ids({ infoCompleta: null })).toEqual(['a', 'b', 'c']);
+  });
+
+  it('«vigentes»: en borrador y publicadas, sin las archivadas', () => {
+    const conArchivada = [...BODAS, boda({ id: 'd', fecha: '2026-05-01', status: 'archived' })];
+    const vigentes = filtrarBodas(conArchivada, { status: 'vigentes' }).map((b) => b.id);
+    expect(vigentes).toEqual(['a', 'b', 'c']);
+    expect(filtrarBodas(conArchivada, { status: null })).toHaveLength(4);
+  });
+});
+
+describe('el filtro con el que abre el listado', () => {
+  it('es el de las vigentes, y eso no cuenta como filtro que quitar', () => {
+    expect(FILTRO_INICIAL).toEqual({ status: 'vigentes' });
+    expect(filtroTocado(FILTRO_INICIAL)).toBe(false);
+    expect(filtroTocado({ ...FILTRO_INICIAL, texto: '' })).toBe(false);
+    expect(filtroTocado({ status: null })).toBe(true);
+    expect(filtroTocado({ ...FILTRO_INICIAL, texto: 'ana' })).toBe(true);
+  });
+});
+
+describe('el orden del listado', () => {
+  it('por fecha de la boda, de la más cercana a la más lejana', () => {
+    const orden = ordenarPorFecha([
+      boda({ id: 'lejos', fecha: '2028-01-10' }),
+      boda({ id: 'cerca', fecha: '2027-02-01' }),
+      boda({ id: 'medio', fecha: '2027-07-15' }),
+    ]).map((b) => b.id);
+    expect(orden).toEqual(['cerca', 'medio', 'lejos']);
   });
 });
 

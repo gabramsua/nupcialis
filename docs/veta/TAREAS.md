@@ -268,3 +268,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       tienen (y en qué estado) y la borra; esas bodas dejan de apuntarle.
 - [x] Guardar la chincheta en el catálogo, en el popup de la ubicación, debajo del pin
       (`EXTRA_DEL_PIN` en Nupcialis). Fuera el bloque «Ubicaciones» de «Cómo llegar».
+
+## Iteración: listado
+
+- [x] Filtro de estado «En borrador y publicadas», por defecto. «Quitar filtros»
+      vuelve a él. Orden por fecha de boda, ascendente (ya lo era; ahora con test).

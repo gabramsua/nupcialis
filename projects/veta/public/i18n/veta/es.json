@@ -158,7 +158,8 @@
       "fechaDesde": "Boda desde",
       "fechaHasta": "Boda hasta",
       "lanzamientoDesde": "Lanzamiento desde",
-      "lanzamientoHasta": "Lanzamiento hasta"
+      "lanzamientoHasta": "Lanzamiento hasta",
+      "vigentes": "En borrador y publicadas"
     },
     "agrupar": {
       "titulo": "Agrupar",

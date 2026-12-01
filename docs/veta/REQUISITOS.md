@@ -135,8 +135,11 @@ Al crear la boda el servidor:
 
 - Tabla con todas las bodas: nombres, fecha, lanzamiento, hacienda, iglesia, estado,
   info completa y aviso (§8).
+- **Ordenado por fecha de la boda**, de la más cercana a la más lejana.
 - **Filtros por todos los campos**: texto (nombres, slug), rango de fechas de boda y
-  de lanzamiento, hacienda, iglesia, estado e info completa.
+  de lanzamiento, hacienda, iglesia, estado e info completa. El de estado tiene
+  además «En borrador y publicadas» (las vigentes), que es con lo que abre el
+  listado; «Quitar filtros» vuelve a él.
 - **Agrupar** por hacienda, iglesia o info completa.
 - CRUD: crear (popup), abrir el detalle, editar los datos del alta y borrar.
 - **Revisar cómo se ve**, para hacer seguimiento de defectos: «Ver la web» (en otra
