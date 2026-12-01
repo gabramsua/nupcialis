@@ -58,6 +58,7 @@ export type NpIconName =
   | 'envelope'
   | 'eye'
   | 'eye-slash'
+  | 'file-pdf'
   | 'file-text'
   | 'first-aid'
   | 'fish'
@@ -231,6 +232,7 @@ export const NP_ICON_LABELS: Record<NpIconName, string> = {
   'whatsapp-logo': "WhatsApp",
   'share-network': "Compartir",
   'download-simple': "Exportar",
+  'file-pdf': "Exportar a PDF",
   'upload-simple': "Importar",
   'gear': "Configuración",
   'palette': "Diseño",

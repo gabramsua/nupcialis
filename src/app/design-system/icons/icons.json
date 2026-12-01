@@ -470,6 +470,11 @@
           "surfaces": ["panel"]
         },
         {
+          "id": "file-pdf",
+          "etiqueta": "Exportar a PDF",
+          "surfaces": ["panel"]
+        },
+        {
           "id": "upload-simple",
           "etiqueta": "Importar",
           "surfaces": ["panel"]
