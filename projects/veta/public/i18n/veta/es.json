@@ -38,7 +38,7 @@
   },
   "paletas": {
     "titulo": "Paletas",
-    "intro": "Pega los colores de una vez, como salen de tu programa de diseño.",
+    "intro": "Pega los colores en este orden: principal, secundario, acento, fondo y texto. Cogemos el primero como principal, el más claro como fondo y el más oscuro como texto. Los dos que sobran quedan como secundario y acento, en el orden en que los pegas.",
     "nombre": "Nombre",
     "nombreEjemplo": "Olivo",
     "colores": "Colores",
@@ -63,8 +63,7 @@
     "confirmarBorrar": "Sí, borrar",
     "vacia": "Aún no hay paletas",
     "vaciaTexto": "Escribe un nombre y pega sus colores arriba.",
-    "noSonColores": "Esto no son colores en hexadecimal: {{ lista }}",
-    "ordenColores": "Van en este orden: principal, secundario, acento, fondo y texto. Veta coge el primero como principal, el más claro como fondo y el más oscuro como texto. Los dos que sobran quedan como secundario y acento, en el orden en que los pegas."
+    "noSonColores": "Esto no son colores en hexadecimal: {{ lista }}"
   },
   "web": {
     "titulo": "Webs de boda de Veta",
