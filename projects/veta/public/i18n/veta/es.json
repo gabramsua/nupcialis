@@ -207,6 +207,13 @@
       "lugarPista": {
         "hacienda": "Escribe para buscarla. Si no está, se añade desde aquí.",
         "iglesia": "Escribe para buscarla. Déjalo vacío si la ceremonia es civil."
+      },
+      "borrarLugar": {
+        "boton": "Borrar {{ nombre }} del catálogo",
+        "titulo": "¿Borrar {{ nombre }}?",
+        "texto": "Deja de salir para elegir en las bodas. Las bodas que la tienen conservan su texto y su ubicación, pero ya no apuntan a ella. No se puede deshacer.",
+        "si": "Borrar del catálogo",
+        "fallo": "No se ha podido borrar. Prueba otra vez."
       }
     },
     "borrado": {
@@ -640,12 +647,10 @@
     "titulo": "Vista previa del formulario",
     "ayuda": "Todas las preguntas, también las que solo salen según otra respuesta. Si cambias alguna, ciérralo y vuelve a abrirlo."
   },
-  "ubicacionCatalogo": {
-    "conChincheta": "Con su chincheta en el mapa: en la web sale «Cómo llegar».",
-    "sinChincheta": "Sin chincheta en el mapa: en la web no sale «Cómo llegar».",
-    "usar": "Usar la ubicación guardada",
+  "pinCatalogo": {
+    "usar": "Usar la ubicación guardada de {{ nombre }}",
     "guardar": "Guardar esta ubicación en {{ nombre }} para las próximas bodas",
-    "hecho": "Hecho.",
+    "hecho": "Guardada en {{ nombre }}. Las bodas nuevas con este sitio nacerán con ella.",
     "fallo": "No se ha podido guardar. Prueba otra vez."
   }
 }

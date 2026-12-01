@@ -3,6 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 import { NpInput } from '@nupcialis/design-system/components/field/input';
+import { EXTRA_DEL_PIN } from '@nupcialis/features/panel/mapa/extra-del-pin';
 import { PanelMapa } from '@nupcialis/features/panel/mapa/mapa-panel';
 
 import {
@@ -16,7 +17,7 @@ import {
 } from '../../../dominio/web-veta';
 import { CampoImagen } from '../galeria/campo-imagen';
 import { TextoBoda } from './texto-boda';
-import { UbicacionesCatalogo } from './ubicaciones-catalogo';
+import { PinDelCatalogo } from './pin-del-catalogo';
 import { WebBodaStore } from './web-boda.store';
 
 /** Dónde va cada imagen en el esquema de cada plantilla (viewBox 0 0 60 45). */
@@ -50,15 +51,9 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
  */
 @Component({
   selector: 'veta-como-llegar-boda',
-  imports: [
-    TranslocoDirective,
-    NpAlert,
-    NpInput,
-    CampoImagen,
-    PanelMapa,
-    TextoBoda,
-    UbicacionesCatalogo,
-  ],
+  imports: [TranslocoDirective, NpAlert, NpInput, CampoImagen, PanelMapa, TextoBoda],
+  // En el popup de cada ubicación, debajo del pin: guardarlo en el catálogo.
+  providers: [{ provide: EXTRA_DEL_PIN, useValue: PinDelCatalogo }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">
@@ -155,10 +150,6 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
 
       <veta-texto-boda cual="iglesia" />
       <veta-texto-boda cual="hacienda" />
-
-      <h3>{{ t('comoLlegar.ubicaciones') }}</h3>
-      <p class="vb__ayuda">{{ t('comoLlegar.ubicacionesAyuda') }}</p>
-      <veta-ubicaciones-catalogo />
     </section>
     <np-panel-mapa />
   `,

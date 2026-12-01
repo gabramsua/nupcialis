@@ -197,6 +197,41 @@ describe('el alta de una boda', () => {
     );
   });
 
+  it('primero la iglesia y luego la hacienda', async () => {
+    const p = await montar();
+    await p.pulsar('Nueva boda');
+    const campos = [...p.dialogo()!.querySelectorAll('.veta-alta__lugar input')].map((c) => c.id);
+    expect(campos).toEqual(['veta-alta-iglesia', 'veta-alta-hacienda']);
+  });
+
+  it('la papelera borra la hacienda del catálogo tras confirmar, y avisa de quién la usa', async () => {
+    const p = await montar([
+      boda({ id: 'b1', slug: 'pabloyana', novio: 'Pablo', novia: 'Ana', haciendaId: 'h1' }),
+    ]);
+    await p.pulsar('Nueva boda');
+    const campo = p.dialogo()!.querySelector('#veta-alta-hacienda') as HTMLInputElement;
+    await p.escribir(campo, 'rafael');
+    (p.dialogo()!.querySelector('[role="option"]') as HTMLElement).click();
+    await p.escribir(p.campo('novio'), 'Juan');
+
+    const papelera = p
+      .dialogo()!
+      .querySelector('[aria-label="Borrar Hacienda San Rafael del catálogo"]') as HTMLButtonElement;
+    papelera.click();
+    await p.escribir(p.campo('novio'), 'Juan');
+    const confirmar = [...p.raiz.querySelectorAll('dialog[open]')].at(-1) as HTMLElement;
+    expect(confirmar.textContent).toContain('¿Borrar Hacienda San Rafael?');
+    expect(confirmar.textContent).toContain('Pablo y Ana');
+
+    await p.pulsar('Borrar del catálogo', confirmar);
+    expect(p.raiz.querySelectorAll('dialog[open]')).toHaveLength(1);
+    await p.escribir(campo, 'rafael');
+    const opciones = [...p.dialogo()!.querySelectorAll('[role="option"]')].map((o) =>
+      o.textContent?.trim(),
+    );
+    expect(opciones).not.toContain('Hacienda San Rafael');
+  });
+
   it('el lanzamiento se propone cuatro meses antes de la boda', async () => {
     const p = await montar();
     await p.pulsar('Nueva boda');

@@ -183,7 +183,10 @@ expresamente. Al elegir un lugar del catálogo, su texto se copia como punto de
 partida y se edita en la boda.
 
 Gestión del catálogo: desde el propio selector del alta y del detalle («añadir
-hacienda»), sin pantalla de menú propia (`V-03`, cerrada). El texto del catálogo se
+hacienda»), sin pantalla de menú propia (`V-03`, cerrada). En el alta, primero la
+iglesia y luego la hacienda; junto a cada una, una papelera la borra del catálogo
+tras confirmar, diciendo qué bodas la tienen y en qué estado (esas bodas conservan su
+texto y su ubicación, que son copias). El texto del catálogo se
 escribe desde una boda: bajo el texto de la iglesia o de la hacienda, «Guardar este
 texto en <sitio> para las próximas bodas». Una boda vacía puede «empezar con el
 texto guardado». Guardarlo no cambia las bodas que ya lo copiaron.
@@ -281,9 +284,10 @@ Dos opciones:
 **Botones «Cómo llegar»** (en las dos opciones): cada uno dice solo «Cómo llegar»
 junto al icono. El de la ceremonia va **debajo del texto de la iglesia** y el de la
 celebración **debajo del de la hacienda**; si ese sitio no tiene texto, va debajo de
-su imagen. Solo salen si el sitio tiene chincheta en el mapa, y la chincheta se
-guarda en el catálogo («Guardar esta ubicación en… para las próximas bodas»): las
-bodas nuevas con ese sitio nacen con ella.
+su imagen. Solo salen si el sitio tiene chincheta en el mapa. La chincheta se guarda
+en el catálogo desde el propio popup de la ubicación, debajo del pin («Guardar esta
+ubicación en… para las próximas bodas»; «Usar la ubicación guardada de…» si la boda
+no tiene): las bodas nuevas con ese sitio nacen con ella.
 
 - **B. Una de cuatro plantillas fijas**, con las imágenes que sube Veta:
 

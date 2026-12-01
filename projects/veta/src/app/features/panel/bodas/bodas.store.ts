@@ -11,6 +11,7 @@ import {
   type UbicacionDeLugar,
 } from '../../../core/bodas/bodas-gateway';
 import type { EstadoBoda } from '../../../dominio/avisos';
+import type { UsoEnBoda } from '../../../dominio/usos';
 import {
   agruparBodas,
   filtrarBodas,
@@ -111,6 +112,22 @@ export class BodasStore {
 
   async guardarUbicacionDeLugar(id: string, ubicacion: UbicacionDeLugar): Promise<Resultado> {
     return this.tras(await this.puerta.guardarUbicacionDeLugar(id, ubicacion));
+  }
+
+  async borrarLugar(id: string): Promise<Resultado> {
+    return this.tras(await this.puerta.borrarLugar(id));
+  }
+
+  /** Las bodas que tienen este sitio, para avisar antes de borrarlo. */
+  usosDeLugar(id: string): readonly UsoEnBoda[] {
+    return this._guardadas()
+      .filter((b) => b.haciendaId === id || b.iglesiaId === id)
+      .map((b) => ({
+        weddingId: b.id,
+        nombres: [b.novio, b.novia].filter(Boolean).join(' y '),
+        fecha: b.fecha || null,
+        status: b.status,
+      }));
   }
 
   lugar(id: string | null | undefined): Lugar | undefined {

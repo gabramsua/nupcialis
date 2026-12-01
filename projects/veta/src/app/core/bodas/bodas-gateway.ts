@@ -82,6 +82,11 @@ export interface PuertaBodas {
   crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>>;
   /** El texto del sitio para las próximas bodas. No toca las que ya lo copiaron. */
   guardarTextoDeLugar(id: string, texto: string): Promise<Resultado>;
+  /**
+   * Quita el sitio del catálogo. Las bodas que lo tenían dejan de apuntarle,
+   * pero conservan su texto y su ubicación, que son copias suyas.
+   */
+  borrarLugar(id: string): Promise<Resultado>;
   /** La chincheta del sitio para las próximas bodas. No toca las que ya la tienen. */
   guardarUbicacionDeLugar(id: string, ubicacion: UbicacionDeLugar): Promise<Resultado>;
 }
@@ -141,6 +146,15 @@ export function crearPuertaBodasEnMemoria(
     },
     async guardarUbicacionDeLugar(id, ubicacion) {
       lugares = lugares.map((l) => (l.id === id ? { ...l, ubicacion } : l));
+      return ok(undefined);
+    },
+    async borrarLugar(id) {
+      lugares = lugares.filter((l) => l.id !== id);
+      bodas = bodas.map((b) => ({
+        ...b,
+        haciendaId: b.haciendaId === id ? null : b.haciendaId,
+        iglesiaId: b.iglesiaId === id ? null : b.iglesiaId,
+      }));
       return ok(undefined);
     },
   };

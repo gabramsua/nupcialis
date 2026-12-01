@@ -259,5 +259,12 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Botón «Cómo llegar» (solo eso, con el icono) debajo del texto de la iglesia y
       del de la hacienda; bajo la imagen solo si el sitio no tiene texto.
 - [x] El catálogo guarda la chincheta (`lugares/{id}.ubicacion`): las bodas nuevas
-      nacen con ella; en «Cómo llegar», «Usar la ubicación guardada» y «Guardar esta
-      ubicación en… para las próximas bodas».
+      nacen con ella.
+
+## Iteración: catálogo desde el alta y desde el pin
+
+- [x] En el alta, la iglesia antes que la hacienda.
+- [x] Papelera junto a cada iglesia/hacienda elegida: confirma, dice qué bodas la
+      tienen (y en qué estado) y la borra; esas bodas dejan de apuntarle.
+- [x] Guardar la chincheta en el catálogo, en el popup de la ubicación, debajo del pin
+      (`EXTRA_DEL_PIN` en Nupcialis). Fuera el bloque «Ubicaciones» de «Cómo llegar».

@@ -5,10 +5,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
   type DocumentData,
   type Firestore,
@@ -181,6 +183,22 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
         const ref = doc(collection(db, 'lugares'));
         await setDoc(ref, { tipo, nombre, createdAt: serverTimestamp() });
         return ref.id;
+      });
+    },
+
+    async borrarLugar(id) {
+      return intentar(async () => {
+        // Las bodas que lo tenían dejan de apuntarle (su texto y su ubicación
+        // son copias y se quedan). Todo junto: o se borra entero o nada.
+        const [comoHacienda, comoIglesia] = await Promise.all([
+          getDocs(query(bodas, where('veta.venueId', '==', id))),
+          getDocs(query(bodas, where('veta.churchId', '==', id))),
+        ]);
+        const lote = writeBatch(db);
+        for (const d of comoHacienda.docs) lote.update(d.ref, { 'veta.venueId': null });
+        for (const d of comoIglesia.docs) lote.update(d.ref, { 'veta.churchId': null });
+        lote.delete(doc(db, 'lugares', id));
+        await lote.commit();
       });
     },
 

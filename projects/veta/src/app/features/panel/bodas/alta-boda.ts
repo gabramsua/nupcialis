@@ -18,12 +18,13 @@ import { NpInput } from '@nupcialis/design-system/components/field/input';
 import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
-import type { BodaGuardada, TipoLugar } from '../../../core/bodas/bodas-gateway';
+import type { BodaGuardada, Lugar, TipoLugar } from '../../../core/bodas/bodas-gateway';
 import { hoyEn } from '../../../dominio/avisos';
 import { proponerSlug, validarSlugVeta } from '../../../dominio/bodas';
 import { lanzamientoPorDefecto } from '../../../dominio/lanzamiento';
 import { ZONA_DEL_ESTUDIO } from '../avisos/avisos.store';
 import { Autocompletar } from '../compartidos/autocompletar';
+import { UsosEnBodas } from '../compartidos/usos-en-bodas';
 import { environment } from '../../../../../../../src/environments/environment';
 import { BodasStore } from './bodas.store';
 
@@ -46,6 +47,7 @@ const NINGUNO = '';
   imports: [
     ReactiveFormsModule,
     TranslocoDirective,
+    UsosEnBodas,
     NpButton,
     NpField,
     NpInput,
@@ -99,15 +101,30 @@ const NINGUNO = '';
           @for (tipo of tipos; track tipo) {
             <div class="veta-alta__lugar">
               <label [for]="'veta-alta-' + tipo">{{ t(tipo) }}</label>
-              <veta-autocompletar
-                [idCampo]="'veta-alta-' + tipo"
-                [opciones]="tipo === 'hacienda' ? store.haciendas() : store.iglesias()"
-                [valor]="valores()[tipo] || null"
-                [placeholder]="t(tipo === 'iglesia' ? 'sinIglesia' : 'sinHacienda')"
-                [permitirCrear]="true"
-                (cambio)="form.controls[tipo].setValue($event ?? '')"
-                (crear)="anadirLugar(tipo, $event)"
-              />
+              <div class="veta-alta__eleccion">
+                <veta-autocompletar
+                  [idCampo]="'veta-alta-' + tipo"
+                  [opciones]="tipo === 'hacienda' ? store.haciendas() : store.iglesias()"
+                  [valor]="valores()[tipo] || null"
+                  [placeholder]="t(tipo === 'iglesia' ? 'sinIglesia' : 'sinHacienda')"
+                  [permitirCrear]="true"
+                  (cambio)="form.controls[tipo].setValue($event ?? '')"
+                  (crear)="anadirLugar(tipo, $event)"
+                />
+                <!-- Borrar del catálogo la elegida, con confirmación y sus usos. -->
+                @if (store.lugar(valores()[tipo]); as l) {
+                  <button
+                    npButton
+                    variant="ghost"
+                    type="button"
+                    [attr.aria-label]="t('borrarLugar.boton', { nombre: l.nombre })"
+                    [attr.title]="t('borrarLugar.boton', { nombre: l.nombre })"
+                    (click)="borrandoLugar.set(l)"
+                  >
+                    <np-icon name="trash" />
+                  </button>
+                }
+              </div>
               <small>{{ t('lugarPista.' + tipo) }}</small>
             </div>
           }
@@ -146,6 +163,35 @@ const NINGUNO = '';
           </button>
         </div>
       </np-modal>
+
+      @if (borrandoLugar(); as l) {
+        <np-modal
+          [open]="true"
+          [heading]="t('borrarLugar.titulo', { nombre: l.nombre })"
+          (closed)="borrandoLugar.set(null)"
+        >
+          <p>{{ t('borrarLugar.texto') }}</p>
+          <veta-usos-en-bodas [usos]="store.usosDeLugar(l.id)" />
+          @if (falloBorrar()) {
+            <p role="alert">{{ t('borrarLugar.fallo') }}</p>
+          }
+          <div np-modal-actions>
+            <button npButton variant="ghost" type="button" (click)="borrandoLugar.set(null)">
+              {{ t('cancelar') }}
+            </button>
+            <button
+              npButton
+              variant="danger"
+              type="button"
+              [loading]="borrandoYa()"
+              (click)="borrarLugar(l.id)"
+            >
+              <np-icon name="trash" />
+              {{ t('borrarLugar.si') }}
+            </button>
+          </div>
+        </np-modal>
+      }
     </ng-container>
   `,
   styles: `
@@ -167,6 +213,12 @@ const NINGUNO = '';
     .veta-alta__lugar {
       display: grid;
       gap: var(--np-space-1);
+    }
+    .veta-alta__eleccion {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--np-space-1);
+      align-items: center;
     }
     .veta-alta__lugar label {
       font-size: var(--np-text-sm);
@@ -199,7 +251,33 @@ export class AltaBoda implements OnInit {
   readonly cerrado = output<void>();
   readonly guardada = output<string>();
 
-  protected readonly tipos: readonly TipoLugar[] = ['hacienda', 'iglesia'];
+  /** La iglesia o hacienda que se va a borrar del catálogo, mientras se confirma. */
+  protected readonly borrandoLugar = signal<Lugar | null>(null);
+  protected readonly borrandoYa = signal(false);
+  protected readonly falloBorrar = signal(false);
+
+  protected async borrarLugar(id: string): Promise<void> {
+    if (this.borrandoYa()) return;
+    this.borrandoYa.set(true);
+    this.falloBorrar.set(false);
+    try {
+      const r = await this.store.borrarLugar(id);
+      if (!r.ok) {
+        this.falloBorrar.set(true);
+        return;
+      }
+      // Si estaba elegida en este formulario, deja de estarlo.
+      for (const tipo of this.tipos) {
+        if (this.form.controls[tipo].value === id) this.form.controls[tipo].setValue(NINGUNO);
+      }
+      this.borrandoLugar.set(null);
+    } finally {
+      this.borrandoYa.set(false);
+    }
+  }
+
+  /** Primero la iglesia: es adonde se va primero (Gabriel, 2026-12-01). */
+  protected readonly tipos: readonly TipoLugar[] = ['iglesia', 'hacienda'];
 
   protected readonly form = this.fb.nonNullable.group({
     novio: ['', Validators.required],
