@@ -341,7 +341,7 @@
       "demasiadas": "Se han enviado muchas respuestas desde esta conexión. Espera unos minutos y vuelve a probar.",
       "lleno": "Esta boda ya no admite más respuestas. Habla con los novios."
     },
-    "probado": "Está bien rellenado. En la web de verdad, aquí se enviaría."
+    "probado": "Está bien rellenado. En la web de verdad, se enviaría."
   },
   "enlace": {
     "etiqueta": "El enlace",
