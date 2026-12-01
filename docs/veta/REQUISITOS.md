@@ -369,7 +369,10 @@ paletas/{paletaId}
 
 - Precargadas: las de las plantillas de Nupcialis.
 - Subidas: **se acepta cualquier formato** (TTF, OTF, WOFF, WOFF2) y se convierte a
-  WOFF2 en el servidor. Las licencias las asume Carmen.
+  WOFF2 en el servidor. Las licencias las asume Carmen. **Cada fichero es una
+  fuente**, sin grosores ni cursivas que elegir: Carmen sube la que quiere usar y
+  el trabajo tipográfico lo hace fuera de Veta. Se listan como las de las
+  plantillas (el nombre escrito en su fuente), con «Renombrar» y «Borrar».
 - **Todo selector de fuente enseña cada nombre escrito en su fuente.** El `<select>`
   nativo no lo permite en móvil ni en Safari, así que es un componente propio
   (`np-selector-fuente`) que carga cada fuente al dibujar la lista.
@@ -378,6 +381,7 @@ paletas/{paletaId}
 fuentes/{fuenteId}                       // solo las subidas; familia CSS: 'veta-<id>'
   nombre: string
   ficheros: { <archivoId>: { peso, estilo: 'normal' | 'italic', url | null, fallido } }
+                                         // desde 2026-12-01, uno por fuente: 400 normal
                                          // url: WOFF2 en fuentes/web/<id>/<archivo>.woff2
 weddings/{id}.veta
   paleta: { id, nombre, colores } | null // la copia; los seis papeles van en theme.palette

@@ -3,7 +3,6 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { PUERTA_FUENTES, type FalloFuentes } from '../../../core/fuentes/fuentes-gateway';
 import {
   PRECARGADAS,
-  adivinarPesoYEstilo,
   extensionDeFuente,
   validarFuente,
   type FalloFuente,
@@ -52,7 +51,9 @@ export class FuentesStore {
   preparar(ficheros: readonly File[]): Pendiente[] {
     return ficheros.map((fichero) => ({
       fichero,
-      ...adivinarPesoYEstilo(fichero.name),
+      // Sin grosores ni cursivas: cada fichero es una fuente y se usa tal cual.
+      peso: 400,
+      estilo: 'normal' as const,
       fallo: validarFuente(fichero.name, fichero.size),
     }));
   }

@@ -9,7 +9,6 @@ import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.pr
 import { PUERTA_FUENTES, PuertaFuentesEnMemoria } from '../../../core/fuentes/fuentes-gateway';
 import { PRECARGADAS, type Fuente } from '../../../dominio/fuentes';
 import { PantallaFuentes } from './fuentes';
-import { FuentesStore } from './fuentes.store';
 import { SelectorFuente } from './selector-fuente';
 
 const ES = JSON.parse(readFileSync('public/i18n/es.json', 'utf8')) as Record<string, unknown>;
@@ -44,33 +43,41 @@ beforeEach(() => {
 });
 
 describe('las fuentes del estudio', () => {
-  it('sube varios ficheros como una fuente, con peso y estilo adivinados, y los ve convertirse', async () => {
+  it('cada fichero es una fuente, sin grosores ni estilos, y se ve prepararse', async () => {
     configurar();
     const fixture = TestBed.createComponent(PantallaFuentes);
     await asentar(fixture);
-    const store = fixture.debugElement.injector.get(FuentesStore);
-    const pendientes = store.preparar([
-      new File(['x'], 'Mia-Regular.ttf'),
-      new File(['x'], 'Mia-BoldItalic.otf'),
-      new File(['x'], 'Mia.zip'),
-    ]);
-    expect(pendientes.map((p) => [p.peso, p.estilo, p.fallo])).toEqual([
-      [400, 'normal', null],
-      [700, 'italic', null],
-      [400, 'normal', 'tipo'],
-    ]);
-    expect(await store.subir('Mía', pendientes)).toBe(true);
-    await asentar(fixture);
     const raiz = fixture.nativeElement as HTMLElement;
-    expect(raiz.textContent).toContain('Mía');
-    expect(raiz.textContent).toContain('Preparando…');
-    expect(puerta.fuentes[0]!.ficheros).toHaveLength(2);
+    const input = raiz.querySelector('input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', {
+      value: [new File(['x'], 'Mia-Regular.ttf'), new File(['x'], 'Otra-BoldItalic.otf')],
+    });
+    input.dispatchEvent(new Event('change'));
+    await asentar(fixture);
 
-    puerta.convertir(puerta.fuentes[0]!.id);
+    const dialogo = raiz.querySelector('np-modal')!;
+    // Un nombre por fichero, sin selectores de grosor ni de estilo.
+    expect(dialogo.querySelectorAll('select')).toHaveLength(0);
+    expect(dialogo.querySelectorAll('input[npInput]')).toHaveLength(2);
+    [...dialogo.querySelectorAll('button')].find((b) => b.textContent?.includes('Subir'))!.click();
+    await asentar(fixture);
+
+    expect(puerta.fuentes.map((f) => f.nombre).sort()).toEqual(['Mia', 'Otra']);
+    expect(puerta.fuentes.flatMap((f) => f.ficheros.map((x) => [x.peso, x.estilo]))).toEqual([
+      [400, 'normal'],
+      [400, 'normal'],
+    ]);
+    expect(raiz.textContent).toContain('Preparando…');
+    // Sin el nombre enorme ni la frase de ejemplo.
+    expect(raiz.textContent).not.toContain('18 de abril');
+
+    for (const f of puerta.fuentes) puerta.convertir(f.id);
     await asentar(fixture);
     expect(raiz.textContent).not.toContain('Preparando…');
-    expect(raiz.textContent).toContain('Lista');
-    // Las precargadas, abajo, cada una con su nombre.
+    // Las suyas con «Renombrar» y «Borrar»; las de las plantillas, abajo.
+    expect(raiz.querySelectorAll('.vf__subida')).toHaveLength(2);
+    expect(raiz.querySelector('.vf__subida')?.textContent).toContain('Renombrar');
+    expect(raiz.querySelector('.vf__subida')?.textContent).toContain('Borrar');
     expect(raiz.textContent).toContain(PRECARGADAS[0]!.nombre);
   });
 });

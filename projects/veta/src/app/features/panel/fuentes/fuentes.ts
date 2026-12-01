@@ -7,13 +7,7 @@ import { NpInput } from '@nupcialis/design-system/components/field/input';
 import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
-import {
-  PESOS,
-  PRECARGADAS,
-  nombreDeFuente,
-  type EstiloFuente,
-  type Fuente,
-} from '../../../dominio/fuentes';
+import { PRECARGADAS, nombreDeFuente, type Fuente } from '../../../dominio/fuentes';
 import type { UsoEnBoda } from '../../../dominio/usos';
 import { UsosEnBodas } from '../compartidos/usos-en-bodas';
 import { FuentesStore, type Pendiente } from './fuentes.store';
@@ -22,10 +16,12 @@ import { MuestrasDeFuente } from './muestras';
 /**
  * Las fuentes del estudio (REQUISITOS de Veta §6.4).
  *
- * Arriba, las subidas por Carmen: cada una con sus ficheros (un fichero por
- * peso y estilo), que pasan de «Convirtiendo» a listos cuando el servidor los
- * deja en WOFF2. Abajo, las precargadas de las plantillas. Todo nombre se ve
- * escrito en su fuente, con una frase de muestra.
+ * Arriba, las subidas por Carmen; abajo, las de las plantillas. Las dos en el
+ * mismo formato: el nombre escrito en su fuente. Las de Carmen, con «Renombrar»
+ * y «Borrar», y «Preparando…» mientras el servidor las pasa a WOFF2.
+ *
+ * Sin grosores ni cursivas (Gabriel, 2026-12-01): cada fichero que sube es una
+ * fuente, y se usa tal cual. El trabajo tipográfico lo hace fuera de Veta.
  */
 @Component({
   selector: 'veta-fuentes',
@@ -41,7 +37,7 @@ import { MuestrasDeFuente } from './muestras';
       }
 
       <div class="vf__barra">
-        <button npButton variant="primary" type="button" (click)="elegirFicheros(fichero, null)">
+        <button npButton variant="primary" type="button" (click)="fichero.click()">
           <np-icon name="upload-simple" />
           {{ t('subir') }}
         </button>
@@ -55,90 +51,47 @@ import { MuestrasDeFuente } from './muestras';
         />
       </div>
 
+      <!-- Las de Carmen, en el mismo formato que las de las plantillas, con sus botones. -->
       <section class="vf__grupo">
         <h2>{{ t('subidas') }}</h2>
-        @for (f of store.subidas(); track f.id) {
-          <article class="vf__fuente">
-            <header>
-              <p class="vf__muestra" [style.font-family]="f.pila">{{ f.nombre }}</p>
-              <p class="vf__frase" [style.font-family]="f.pila">{{ t('frase') }}</p>
-            </header>
-            <ul class="vf__ficheros">
-              @for (x of f.ficheros; track x.archivoId) {
-                <li>
-                  <select
-                    [attr.aria-label]="t('peso')"
-                    (change)="cambiar(f, x.archivoId, numero($event), x.estilo)"
-                  >
-                    @for (p of pesos; track p) {
-                      <option [value]="p" [selected]="p === x.peso">
-                        {{ p }} · {{ t('pesos.' + p) }}
-                      </option>
-                    }
-                  </select>
-                  <select
-                    [attr.aria-label]="t('estilo')"
-                    (change)="
-                      cambiar(
-                        f,
-                        x.archivoId,
-                        x.peso,
-                        texto($event) === 'italic' ? 'italic' : 'normal'
-                      )
-                    "
-                  >
-                    <option value="normal" [selected]="x.estilo === 'normal'">
-                      {{ t('normal') }}
-                    </option>
-                    <option value="italic" [selected]="x.estilo === 'italic'">
-                      {{ t('cursiva') }}
-                    </option>
-                  </select>
-                  @if (x.fallido) {
-                    <span class="vf__estado vf__estado--mal"
-                      ><np-icon name="warning" />{{ t('fallido') }}</span
-                    >
-                  } @else if (!x.url) {
+        @if (store.subidas().length > 0) {
+          <ul class="vf__precargadas">
+            @for (f of store.subidas(); track f.id) {
+              <li class="vf__subida">
+                <p class="vf__muestra" [style.font-family]="f.pila">{{ f.nombre }}</p>
+                @switch (estadoDe(f)) {
+                  @case ('mal') {
+                    <span class="vf__estado vf__estado--mal">
+                      <np-icon name="warning" />{{ t('fallido') }}
+                    </span>
+                  }
+                  @case ('preparando') {
                     <span class="vf__estado"
                       ><np-icon name="spinner-gap" />{{ t('convirtiendo') }}</span
                     >
-                  } @else {
-                    <span class="vf__estado vf__estado--bien"
-                      ><np-icon name="check-circle" />{{ t('lista') }}</span
-                    >
                   }
+                }
+                <div class="vf__acciones">
                   <button
+                    npButton
+                    size="sm"
+                    variant="ghost"
                     type="button"
-                    class="vf__quitar"
-                    [attr.aria-label]="t('quitarFichero')"
-                    (click)="store.puerta.quitarFichero(f.id, x.archivoId)"
+                    (click)="pedirRenombrar(f)"
                   >
-                    <np-icon name="x" />
+                    <np-icon name="pencil-simple" />
+                    {{ t('renombrar') }}
                   </button>
-                </li>
-              }
-            </ul>
-            <div class="vf__acciones">
-              <button
-                npButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                (click)="elegirFicheros(fichero, f)"
-              >
-                <np-icon name="plus" />
-                {{ t('anadir') }}
-              </button>
-              <button npButton size="sm" variant="ghost" type="button" (click)="pedirBorrar(f)">
-                <np-icon name="trash" />
-                {{ t('borrar') }}
-              </button>
-            </div>
-          </article>
-        } @empty {
-          @if (store.cargada()) {
-            <p class="vf__intro">{{ t('ningunaSubida') }}</p>
-          }
+                  <button npButton size="sm" variant="ghost" type="button" (click)="pedirBorrar(f)">
+                    <np-icon name="trash" />
+                    {{ t('borrar') }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else if (store.cargada()) {
+          <p class="vf__intro">{{ t('ningunaSubida') }}</p>
         }
       </section>
 
@@ -154,17 +107,8 @@ import { MuestrasDeFuente } from './muestras';
       </section>
 
       @if (pendientes().length > 0) {
-        <np-modal
-          [open]="true"
-          [heading]="destino() ? t('anadirA', { nombre: destino()!.nombre }) : t('nueva')"
-          (closed)="pendientes.set([])"
-        >
-          @if (!destino()) {
-            <label class="vf__nombre">
-              {{ t('nombre') }}
-              <input npInput [value]="nombre()" (input)="nombre.set(texto($event))" />
-            </label>
-          }
+        <np-modal [open]="true" [heading]="t('nueva')" (closed)="pendientes.set([])">
+          <!-- Cada fichero, una fuente con su nombre. Sin grosores ni estilos. -->
           <ul class="vf__ficheros">
             @for (p of pendientes(); track $index; let i = $index) {
               <li>
@@ -174,29 +118,10 @@ import { MuestrasDeFuente } from './muestras';
                     ><np-icon name="warning" />{{ t('falloFichero.' + p.fallo) }}</span
                   >
                 } @else {
-                  <select
-                    [attr.aria-label]="t('peso')"
-                    (change)="ajustar(i, { peso: numero($event) })"
-                  >
-                    @for (w of pesos; track w) {
-                      <option [value]="w" [selected]="w === p.peso">
-                        {{ w }} · {{ t('pesos.' + w) }}
-                      </option>
-                    }
-                  </select>
-                  <select
-                    [attr.aria-label]="t('estilo')"
-                    (change)="
-                      ajustar(i, { estilo: texto($event) === 'italic' ? 'italic' : 'normal' })
-                    "
-                  >
-                    <option value="normal" [selected]="p.estilo === 'normal'">
-                      {{ t('normal') }}
-                    </option>
-                    <option value="italic" [selected]="p.estilo === 'italic'">
-                      {{ t('cursiva') }}
-                    </option>
-                  </select>
+                  <label class="vf__nombre">
+                    {{ t('nombre') }}
+                    <input npInput [value]="nombres()[i]" (input)="ponerNombre(i, texto($event))" />
+                  </label>
                 }
               </li>
             }
@@ -215,6 +140,34 @@ import { MuestrasDeFuente } from './muestras';
               (click)="subir()"
             >
               {{ t('subirSi') }}
+            </button>
+          </div>
+        </np-modal>
+      }
+
+      @if (renombrando(); as f) {
+        <np-modal
+          [open]="true"
+          [heading]="t('renombrarTitulo', { nombre: f.nombre })"
+          (closed)="renombrando.set(null)"
+        >
+          <label class="vf__nombre">
+            {{ t('nombre') }}
+            <input npInput [value]="nuevoNombre()" (input)="nuevoNombre.set(texto($event))" />
+          </label>
+          <div np-modal-actions>
+            <button npButton variant="ghost" type="button" (click)="renombrando.set(null)">
+              {{ t('cancelar') }}
+            </button>
+            <button
+              npButton
+              variant="primary"
+              type="button"
+              [disabled]="nuevoNombre().trim() === ''"
+              (click)="renombrar(f)"
+            >
+              <np-icon name="check" />
+              {{ t('guardar') }}
             </button>
           </div>
         </np-modal>
@@ -278,13 +231,13 @@ import { MuestrasDeFuente } from './muestras';
     }
     .vf__muestra {
       margin: 0;
-      font-size: var(--np-text-2xl);
-      line-height: 1.2;
-    }
-    .vf__frase {
-      margin: 0;
-      color: var(--np-surface-text-muted);
       font-size: var(--np-text-lg);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .vf__subida {
+      display: grid;
+      gap: var(--np-space-2);
     }
     .vf__ficheros {
       display: grid;
@@ -368,14 +321,15 @@ export class PantallaFuentes {
   private readonly muestras = inject(MuestrasDeFuente);
 
   protected readonly precargadas = PRECARGADAS;
-  protected readonly pesos = PESOS;
 
   protected readonly pendientes = signal<readonly Pendiente[]>([]);
-  protected readonly destino = signal<Fuente | null>(null);
-  protected readonly nombre = signal('');
+  /** El nombre de cada fichero pendiente: cada uno será una fuente. */
+  protected readonly nombres = signal<readonly string[]>([]);
   protected readonly subiendo = signal(false);
   protected readonly borrando = signal<Fuente | null>(null);
   protected readonly usos = signal<readonly UsoEnBoda[] | null>(null);
+  protected readonly renombrando = signal<Fuente | null>(null);
+  protected readonly nuevoNombre = signal('');
 
   constructor() {
     for (const f of PRECARGADAS) this.muestras.cargar(f);
@@ -384,9 +338,11 @@ export class PantallaFuentes {
     });
   }
 
-  protected elegirFicheros(input: HTMLInputElement, destino: Fuente | null): void {
-    this.destino.set(destino);
-    input.click();
+  /** Si algún fichero falló, «mal»; si alguno aún se prepara, «preparando»; si no, nada que decir. */
+  protected estadoDe(f: Fuente): 'mal' | 'preparando' | null {
+    if (f.ficheros.some((x) => x.fallido)) return 'mal';
+    if (f.ficheros.some((x) => !x.url)) return 'preparando';
+    return null;
   }
 
   protected preparar(evento: Event): void {
@@ -394,34 +350,41 @@ export class PantallaFuentes {
     const ficheros = input.files ? [...input.files] : [];
     input.value = '';
     if (ficheros.length === 0) return;
-    this.nombre.set(nombreDeFuente(ficheros[0]!.name));
+    this.nombres.set(ficheros.map((f) => nombreDeFuente(f.name)));
     this.pendientes.set(this.store.preparar(ficheros));
   }
 
-  protected ajustar(i: number, cambio: Partial<Pick<Pendiente, 'peso' | 'estilo'>>): void {
-    this.pendientes.update((ps) => ps.map((p, j) => (j === i ? { ...p, ...cambio } : p)));
+  protected ponerNombre(i: number, nombre: string): void {
+    this.nombres.update((ns) => ns.map((n, j) => (j === i ? nombre : n)));
   }
 
   protected puedeSubir(): boolean {
-    return (
-      this.pendientes().some((p) => !p.fallo) &&
-      (this.destino() !== null || this.nombre().trim() !== '')
-    );
+    return this.pendientes().some((p, i) => !p.fallo && (this.nombres()[i] ?? '').trim() !== '');
   }
 
+  /** Cada fichero, una fuente: Carmen sube la que quiere usar, sin grosores ni estilos. */
   protected async subir(): Promise<void> {
     this.subiendo.set(true);
-    const ok = await this.store.subir(
-      this.nombre().trim().slice(0, 60),
-      this.pendientes(),
-      this.destino()?.id,
-    );
+    let todo = true;
+    for (const [i, p] of this.pendientes().entries()) {
+      const nombre = (this.nombres()[i] ?? '').trim().slice(0, 60);
+      if (p.fallo || !nombre) continue;
+      todo = (await this.store.subir(nombre, [p])) && todo;
+    }
     this.subiendo.set(false);
-    if (ok) this.pendientes.set([]);
+    if (todo) this.pendientes.set([]);
   }
 
-  protected cambiar(f: Fuente, archivoId: string, peso: number, estilo: EstiloFuente): void {
-    void this.store.puerta.cambiarFichero(f.id, archivoId, { peso, estilo });
+  protected pedirRenombrar(f: Fuente): void {
+    this.nuevoNombre.set(f.nombre);
+    this.renombrando.set(f);
+  }
+
+  protected async renombrar(f: Fuente): Promise<void> {
+    const nombre = this.nuevoNombre().trim().slice(0, 60);
+    if (!nombre) return;
+    const r = await this.store.puerta.renombrar(f.id, nombre);
+    if (r.ok) this.renombrando.set(null);
   }
 
   protected async pedirBorrar(f: Fuente): Promise<void> {
@@ -434,10 +397,6 @@ export class PantallaFuentes {
   protected async borrar(f: Fuente): Promise<void> {
     await this.store.puerta.borrar(f.id);
     this.borrando.set(null);
-  }
-
-  protected numero(e: Event): number {
-    return Number((e.target as HTMLSelectElement).value);
   }
 
   protected texto(e: Event): string {

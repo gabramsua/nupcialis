@@ -273,3 +273,9 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 
 - [x] Filtro de estado «En borrador y publicadas», por defecto. «Quitar filtros»
       vuelve a él. Orden por fecha de boda, ascendente (ya lo era; ahora con test).
+
+## Iteración: fuentes sencillas
+
+- [x] Cada fichero subido es una fuente (400 normal), sin grosores ni cursivas. Se
+      listan como las de las plantillas, con «Renombrar» y «Borrar»; fuera el
+      nombre enorme y la frase de muestra.
