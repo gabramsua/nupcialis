@@ -253,3 +253,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       ancho del marco y tan larga como la web; las portadas de «100dvh» se fijan al
       alto de una pantalla. Probado con las plantillas en móvil y ordenador
       (`/dev/web?…&pdf`).
+
+## Iteración: «Cómo llegar» bajo la iglesia y la hacienda
+
+- [x] Botón «Cómo llegar» (solo eso, con el icono) debajo del texto de la iglesia y
+      del de la hacienda; bajo la imagen solo si el sitio no tiene texto.
+- [x] El catálogo guarda la chincheta (`lugares/{id}.ubicacion`): las bodas nuevas
+      nacen con ella; en «Cómo llegar», «Usar la ubicación guardada» y «Guardar esta
+      ubicación en… para las próximas bodas».

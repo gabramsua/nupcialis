@@ -53,6 +53,17 @@ export interface Lugar {
    * boda lo copia al nacer y luego lo edita a su aire. Vacío si no hay.
    */
   readonly texto?: string;
+  /**
+   * Dónde está, para el botón «Cómo llegar»: las bodas nuevas nacen con la
+   * chincheta puesta. `null` o ausente si nadie la ha guardado aún.
+   */
+  readonly ubicacion?: UbicacionDeLugar | null;
+}
+
+export interface UbicacionDeLugar {
+  readonly lat: number;
+  readonly lng: number;
+  readonly direccion: string;
 }
 
 export type FalloBodas = 'slug-ocupado' | 'sin-permiso' | 'red' | 'error';
@@ -71,6 +82,8 @@ export interface PuertaBodas {
   crearLugar(tipo: TipoLugar, nombre: string): Promise<Resultado<string>>;
   /** El texto del sitio para las próximas bodas. No toca las que ya lo copiaron. */
   guardarTextoDeLugar(id: string, texto: string): Promise<Resultado>;
+  /** La chincheta del sitio para las próximas bodas. No toca las que ya la tienen. */
+  guardarUbicacionDeLugar(id: string, ubicacion: UbicacionDeLugar): Promise<Resultado>;
 }
 
 export const PUERTA_BODAS = new InjectionToken<PuertaBodas>('PUERTA_BODAS');
@@ -124,6 +137,10 @@ export function crearPuertaBodasEnMemoria(
     },
     async guardarTextoDeLugar(id, texto) {
       lugares = lugares.map((l) => (l.id === id ? { ...l, texto } : l));
+      return ok(undefined);
+    },
+    async guardarUbicacionDeLugar(id, ubicacion) {
+      lugares = lugares.map((l) => (l.id === id ? { ...l, ubicacion } : l));
       return ok(undefined);
     },
   };

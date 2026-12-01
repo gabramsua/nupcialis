@@ -8,6 +8,7 @@ import {
   type Lugar,
   type Resultado,
   type TipoLugar,
+  type UbicacionDeLugar,
 } from '../../../core/bodas/bodas-gateway';
 import type { EstadoBoda } from '../../../dominio/avisos';
 import {
@@ -106,6 +107,10 @@ export class BodasStore {
 
   async guardarTextoDeLugar(id: string, texto: string): Promise<Resultado> {
     return this.tras(await this.puerta.guardarTextoDeLugar(id, texto));
+  }
+
+  async guardarUbicacionDeLugar(id: string, ubicacion: UbicacionDeLugar): Promise<Resultado> {
+    return this.tras(await this.puerta.guardarUbicacionDeLugar(id, ubicacion));
   }
 
   lugar(id: string | null | undefined): Lugar | undefined {

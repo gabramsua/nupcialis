@@ -16,12 +16,14 @@ import {
 } from 'firebase/firestore';
 
 import { FIRESTORE } from '@nupcialis/core/firebase/firestore.providers';
+import { coordenadasValidas } from '@nupcialis/features/public-site/mapa/ubicaciones';
 
 import type {
   BodaGuardada,
   DatosAlta,
   FalloBodas,
   Lugar,
+  UbicacionDeLugar,
   PuertaBodas,
   Resultado,
   TipoLugar,
@@ -107,10 +109,12 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
             iglesia?.nombre ?? null,
             hacienda?.nombre ?? null,
           )) {
+            // La chincheta del catálogo, si la hay: el botón «Cómo llegar» sale ya.
+            const guardada = (id === 'ceremonia' ? iglesia : hacienda)?.ubicacion ?? null;
             tx.set(doc(ref, 'locations', id), {
               ...sitio,
-              address: '',
-              coords: null,
+              address: guardada?.direccion ?? '',
+              coords: guardada ? { lat: guardada.lat, lng: guardada.lng } : null,
               description: '',
               time: null,
               visibleToGuests: true,
@@ -180,6 +184,20 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
       });
     },
 
+    async guardarUbicacionDeLugar(id, ubicacion) {
+      return intentar(async () => {
+        if (!coordenadasValidas(ubicacion.lat, ubicacion.lng)) throw new Error('coordenadas');
+        await updateDoc(doc(db, 'lugares', id), {
+          ubicacion: {
+            lat: ubicacion.lat,
+            lng: ubicacion.lng,
+            direccion: ubicacion.direccion.slice(0, 300),
+          },
+          updatedAt: serverTimestamp(),
+        });
+      });
+    },
+
     async guardarTextoDeLugar(id, texto) {
       return intentar(async () => {
         await updateDoc(doc(db, 'lugares', id), {
@@ -226,7 +244,7 @@ async function leerLugar(
   db: Firestore,
   tx: Transaction,
   id: string | null,
-): Promise<{ nombre: string | null; texto: string } | null> {
+): Promise<{ nombre: string | null; texto: string; ubicacion: UbicacionDeLugar | null } | null> {
   if (!id) return null;
   const snap = await tx.get(doc(db, 'lugares', id));
   const nombre = snap.get('nombre') as unknown;
@@ -234,6 +252,19 @@ async function leerLugar(
   return {
     nombre: typeof nombre === 'string' && nombre !== '' ? nombre : null,
     texto: typeof texto === 'string' ? texto : '',
+    ubicacion: leerUbicacionDeLugar(snap.get('ubicacion')),
+  };
+}
+
+/** `lugares/{id}.ubicacion`, o `null` si falta o no son coordenadas de verdad. */
+function leerUbicacionDeLugar(valor: unknown): UbicacionDeLugar | null {
+  if (!valor || typeof valor !== 'object') return null;
+  const v = valor as Record<string, unknown>;
+  if (!coordenadasValidas(v['lat'], v['lng'])) return null;
+  return {
+    lat: v['lat'] as number,
+    lng: v['lng'] as number,
+    direccion: typeof v['direccion'] === 'string' ? v['direccion'].slice(0, 300) : '',
   };
 }
 
@@ -345,7 +376,13 @@ function aLugar(id: string, d: DocumentData): Lugar | null {
   const tipo = d['tipo'];
   const nombre = texto(d['nombre']);
   if ((tipo !== 'hacienda' && tipo !== 'iglesia') || !nombre) return null;
-  return { id, tipo: tipo as TipoLugar, nombre, texto: texto(d['texto']) };
+  return {
+    id,
+    tipo: tipo as TipoLugar,
+    nombre,
+    texto: texto(d['texto']),
+    ubicacion: leerUbicacionDeLugar(d['ubicacion']),
+  };
 }
 
 class Ocupado extends Error {}

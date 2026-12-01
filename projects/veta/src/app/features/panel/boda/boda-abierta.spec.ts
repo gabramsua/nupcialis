@@ -333,5 +333,17 @@ describe('el detalle de una boda de Veta', () => {
     );
     // La iglesia no tiene sitio del catálogo (boda civil): ni un botón del catálogo.
     expect(botones().filter((b) => b?.includes('Los Olivos'))).toHaveLength(2);
+
+    // La chincheta: la boda la tiene y el catálogo no; se guarda para las próximas.
+    const catalogo = raiz.querySelector('veta-ubicaciones-catalogo')!;
+    expect(catalogo.textContent).toContain('Hacienda Los Olivos');
+    const guardar = [...catalogo.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Guardar esta ubicación en Hacienda Los Olivos'),
+    )!;
+    guardar.click();
+    for (let i = 0; i < 6; i++) await esperar();
+    TestBed.inject(ApplicationRef).tick();
+    expect(TestBed.inject(BodasStore).lugar('h1')?.ubicacion?.lat).toBeCloseTo(40.9302);
+    expect(catalogo.textContent).not.toContain('Guardar esta ubicación');
   });
 });

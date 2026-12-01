@@ -277,6 +277,14 @@ Dos opciones:
 
 - **A. Una imagen PNG** que sube Veta. Debajo, **dos botones** a Google Maps
   (ceremonia y celebración) si la ceremonia es religiosa, o **uno** si es civil.
+
+**Botones «Cómo llegar»** (en las dos opciones): cada uno dice solo «Cómo llegar»
+junto al icono. El de la ceremonia va **debajo del texto de la iglesia** y el de la
+celebración **debajo del de la hacienda**; si ese sitio no tiene texto, va debajo de
+su imagen. Solo salen si el sitio tiene chincheta en el mapa, y la chincheta se
+guarda en el catálogo («Guardar esta ubicación en… para las próximas bodas»): las
+bodas nuevas con ese sitio nacen con ella.
+
 - **B. Una de cuatro plantillas fijas**, con las imágenes que sube Veta:
 
 | Plantilla | Composición                                                                   |

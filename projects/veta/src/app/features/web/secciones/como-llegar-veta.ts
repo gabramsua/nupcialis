@@ -20,6 +20,12 @@ import { DatosWeb } from './datos-web';
 /** Los sitios con botón, en este orden: primero se va a la ceremonia. */
 const CON_BOTON = ['ceremonia', 'banquete'] as const;
 
+/** Qué sitio del mapa es el de cada texto: la iglesia es la ceremonia; la hacienda, la celebración. */
+const SITIO_DE_TEXTO: Readonly<Record<string, (typeof CON_BOTON)[number] | undefined>> = {
+  iglesia: 'ceremonia',
+  hacienda: 'banquete',
+};
+
 /**
  * «Cómo llegar» de Veta (REQUISITOS de Veta §5.4).
  *
@@ -85,12 +91,15 @@ export const ANCHO_PARA_LA_V = 480;
                   />
                   @if (botonDeHueco(h); as b) {
                     <figcaption>
-                      <a class="cl__boton" [href]="b.enlace" target="_blank" rel="noopener">
+                      <a
+                        class="cl__boton"
+                        [href]="b.enlace"
+                        target="_blank"
+                        rel="noopener"
+                        [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
+                      >
                         <np-icon name="navigation-arrow" weight="fill" />
-                        <span>
-                          {{ t('llegarA.' + b.tipo) }}
-                          <small>{{ b.nombre }}</small>
-                        </span>
+                        {{ t('comoLlegar') }}
                       </a>
                     </figcaption>
                   }
@@ -100,15 +109,18 @@ export const ANCHO_PARA_LA_V = 480;
           }
         </div>
 
-        @if (c.modo === 'imagen' && botones().length > 0) {
+        @if (c.modo === 'imagen' && botonesSinTexto().length > 0) {
           <div class="cl__botones">
-            @for (b of botones(); track b.id) {
-              <a class="cl__boton" [href]="b.enlace" target="_blank" rel="noopener">
+            @for (b of botonesSinTexto(); track b.id) {
+              <a
+                class="cl__boton"
+                [href]="b.enlace"
+                target="_blank"
+                rel="noopener"
+                [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
+              >
                 <np-icon name="navigation-arrow" weight="fill" />
-                <span>
-                  {{ t('llegarA.' + b.tipo) }}
-                  <small>{{ b.nombre }}</small>
-                </span>
+                {{ t('comoLlegar') }}
               </a>
             }
           </div>
@@ -123,6 +135,19 @@ export const ANCHO_PARA_LA_V = 480;
             [style.font-size]="escala(l.texto.tamano)"
             [innerHTML]="l.texto.html"
           ></div>
+          <!-- Debajo del texto de la iglesia o de la hacienda, su «Cómo llegar». -->
+          @if (botonDeTexto(l.cual); as b) {
+            <a
+              class="cl__boton cl__boton--texto"
+              [href]="b.enlace"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
+            >
+              <np-icon name="navigation-arrow" weight="fill" />
+              {{ t('comoLlegar') }}
+            </a>
+          }
         }
 
         @if (c.autobus.mostrar && seccionBuses(); as id) {
@@ -180,6 +205,11 @@ export const ANCHO_PARA_LA_V = 480;
       margin-block-start: 0.6rem;
     }
     /* Debajo de una imagen hay menos sitio: algo más pequeño, para que quepa en una o dos líneas. */
+    .cl__boton--texto {
+      display: flex;
+      inline-size: max-content;
+      margin: 0.75rem auto 0;
+    }
     figure .cl__boton {
       gap: 0.45rem;
       padding: 0.45rem 0.85rem;
@@ -326,11 +356,36 @@ export class ComoLlegarVeta {
     });
   });
 
-  /** El botón que va debajo de cada imagen de una composición, en orden. */
+  /**
+   * El botón que va debajo de cada imagen de una composición, en orden. Si su
+   * sitio tiene texto, el botón va debajo del texto y no aquí.
+   */
   protected botonDeHueco(h: Hueco) {
     const i = (['a', 'b', 'c'] as const).indexOf(h as 'a' | 'b' | 'c');
-    return i >= 0 ? (this.botones()[i] ?? null) : null;
+    const b = i >= 0 ? (this.botones()[i] ?? null) : null;
+    return b && !this.conTexto().has(b.tipo) ? b : null;
   }
+
+  /** Los de debajo de la imagen única: los de los sitios que no tienen texto. */
+  protected readonly botonesSinTexto = computed(() =>
+    this.botones().filter((b) => !this.conTexto().has(b.tipo)),
+  );
+
+  /** El «Cómo llegar» del texto de la iglesia (ceremonia) o de la hacienda (celebración). */
+  protected botonDeTexto(cual: string) {
+    const tipo = SITIO_DE_TEXTO[cual];
+    return tipo ? (this.botones().find((b) => b.tipo === tipo) ?? null) : null;
+  }
+
+  /** Los sitios cuyo botón va debajo de su texto. */
+  private readonly conTexto = computed(
+    () =>
+      new Set(
+        this.textos()
+          .map((l) => SITIO_DE_TEXTO[l.cual])
+          .filter((t): t is (typeof CON_BOTON)[number] => !!t),
+      ),
+  );
 
   /**
    * El texto de «Cómo llegar» y los de la iglesia y la hacienda (§4.4), en ese

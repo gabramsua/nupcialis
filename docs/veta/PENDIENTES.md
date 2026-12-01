@@ -150,6 +150,10 @@ Debajo de cada imagen (Gabriel): bajo la primera, la ceremonia; bajo la segunda,
 celebración (en una civil, la primera es la celebración). Se agruparán si no queda
 bien.
 
+**Cambio, 2026-12-01 (Gabriel)**: debajo del texto de la iglesia y del de la
+hacienda; bajo la imagen solo si ese sitio no tiene texto. El botón dice solo «Cómo
+llegar».
+
 ### V-17 · Programa en imagen sin imagen — **cerrada**
 
 Un esqueleto con la forma de una acuarela (Gabriel), nunca el timeline. La proyección

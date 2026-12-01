@@ -16,6 +16,7 @@ import {
 } from '../../../dominio/web-veta';
 import { CampoImagen } from '../galeria/campo-imagen';
 import { TextoBoda } from './texto-boda';
+import { UbicacionesCatalogo } from './ubicaciones-catalogo';
 import { WebBodaStore } from './web-boda.store';
 
 /** Dónde va cada imagen en el esquema de cada plantilla (viewBox 0 0 60 45). */
@@ -49,7 +50,15 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
  */
 @Component({
   selector: 'veta-como-llegar-boda',
-  imports: [TranslocoDirective, NpAlert, NpInput, CampoImagen, PanelMapa, TextoBoda],
+  imports: [
+    TranslocoDirective,
+    NpAlert,
+    NpInput,
+    CampoImagen,
+    PanelMapa,
+    TextoBoda,
+    UbicacionesCatalogo,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">
@@ -149,6 +158,7 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
 
       <h3>{{ t('comoLlegar.ubicaciones') }}</h3>
       <p class="vb__ayuda">{{ t('comoLlegar.ubicacionesAyuda') }}</p>
+      <veta-ubicaciones-catalogo />
     </section>
     <np-panel-mapa />
   `,

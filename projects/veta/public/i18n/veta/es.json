@@ -639,5 +639,13 @@
   "formularioPrevia": {
     "titulo": "Vista previa del formulario",
     "ayuda": "Todas las preguntas, también las que solo salen según otra respuesta. Si cambias alguna, ciérralo y vuelve a abrirlo."
+  },
+  "ubicacionCatalogo": {
+    "conChincheta": "Con su chincheta en el mapa: en la web sale «Cómo llegar».",
+    "sinChincheta": "Sin chincheta en el mapa: en la web no sale «Cómo llegar».",
+    "usar": "Usar la ubicación guardada",
+    "guardar": "Guardar esta ubicación en {{ nombre }} para las próximas bodas",
+    "hecho": "Hecho.",
+    "fallo": "No se ha podido guardar. Prueba otra vez."
   }
 }
