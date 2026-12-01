@@ -16,7 +16,10 @@ import { WebBodaStore } from './web-boda.store';
   template: `
     <section *transloco="let t; prefix: 'veta.web'" class="vb">
       <h2>{{ t('portada.titulo') }}</h2>
-      <p class="vb__ayuda">{{ t('portada.ayuda') }}</p>
+      <p class="vb__ayuda">
+        {{ t('portada.ayuda') }} <br />
+        {{ t('portada.galeria') }}
+      </p>
       @if (web.fallo()) {
         <np-alert status="declined" [heading]="t('falloGuardar')" />
       }
@@ -28,10 +31,6 @@ import { WebBodaStore } from './web-boda.store';
         (cambio)="web.cambiar((w) => ({ ...w, portadaId: $event }))"
       />
       <veta-texto-boda cual="portada" />
-      <p class="vb__ayuda">
-        {{ t('portada.galeria') }}
-        <a routerLink="/webs/galeria">{{ t('portada.irGaleria') }}</a>
-      </p>
     </section>
   `,
   styleUrl: './web-boda.css',
