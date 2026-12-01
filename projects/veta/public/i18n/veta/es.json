@@ -623,7 +623,9 @@
     "movil": "Móvil",
     "ordenador": "Ordenador",
     "nota": "Así va quedando, con lo que hay ahora en el panel. Aún no se ha publicado nada.",
-    "cerrar": "Cerrar"
+    "cerrar": "Cerrar",
+    "exportar": "Exportar a PDF",
+    "exportando": "Preparando el PDF…"
   },
   "acuarelas": {
     "titulo": "Acuarelas de esta boda",

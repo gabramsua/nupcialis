@@ -225,7 +225,8 @@ copiándolo.
 
 **Vista previa**: desde la cabecera de la boda, Carmen ve la web tal como va
 (móvil u ordenador), con lo guardado hasta ese momento. Es solo para mirar: no se
-puede pulsar nada dentro.
+puede pulsar nada dentro. Con «Exportar a PDF», la web tal como se ve en el marco,
+en una sola hoja larga, desde el diálogo de imprimir del navegador.
 
 Los avisos de lo que bloquea la boda (p. ej. «faltan las confirmaciones por activar»)
 salen plegados: se abren al pulsar.

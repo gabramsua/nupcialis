@@ -252,6 +252,11 @@ describe('el detalle de una boda de Veta', () => {
     const dialogo = document.querySelector('veta-vista-previa [role="dialog"]');
     expect(dialogo).not.toBeNull();
     expect(dialogo?.querySelector('[inert]')).not.toBeNull();
+    // Y desde ella, a PDF (el diálogo de imprimir del navegador).
+    const pdf = [...(dialogo?.querySelectorAll('button') ?? [])].find((b) =>
+      b.textContent?.includes('Exportar a PDF'),
+    );
+    expect(pdf).toBeDefined();
   });
 
   it('con `?previa` (desde el listado) abre ya la vista previa', async () => {

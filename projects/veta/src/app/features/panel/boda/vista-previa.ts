@@ -29,6 +29,7 @@ import { FuentesWeb } from '../../web/secciones/fuentes-web';
 import { OPCIONES_WEB_VETA, sustitutosVeta } from '../../web/secciones/sustitutos-veta';
 import { PUERTA_CONFIRMACION_PUBLICA } from '../../../core/confirmaciones/confirmacion-publica-gateway';
 import { DatosDeLaPrevia, formularioDeLaPrevia, regalosDeLaPrevia } from './datos-de-la-previa';
+import { exportarAPdf } from './exportar-pdf';
 
 type Dispositivo = 'movil' | 'ordenador';
 
@@ -79,13 +80,24 @@ type Dispositivo = 'movil' | 'ordenador';
           }
         </div>
         <span class="vp__nota">{{ t('nota') }}</span>
+        <button
+          npButton
+          variant="secondary"
+          type="button"
+          [disabled]="exportando() || !plantilla()"
+          (click)="exportar()"
+        >
+          <np-icon name="file-pdf" />
+          {{ exportando() ? t('exportando') : t('exportar') }}
+        </button>
         <button #cerrarBoton npButton variant="secondary" type="button" (click)="cerrar.emit()">
           <np-icon name="x" />
           {{ t('cerrar') }}
         </button>
       </header>
-      <div class="vp__escenario">
+      <div class="vp__escenario" #escenario>
         <div
+          #marco
           class="vp__marco"
           [class.vp__marco--movil]="dispositivo() === 'movil'"
           [style]="estilo()"
@@ -180,6 +192,9 @@ export class VistaPrevia implements AfterViewInit {
   protected readonly dispositivo = signal<Dispositivo>('movil');
   protected readonly plantilla = signal<Type<unknown> | null>(null);
   private readonly cerrarBoton = viewChild<ElementRef<HTMLButtonElement>>('cerrarBoton');
+  private readonly marco = viewChild<ElementRef<HTMLElement>>('marco');
+  private readonly escenario = viewChild<ElementRef<HTMLElement>>('escenario');
+  protected readonly exportando = signal(false);
 
   protected readonly estilo = computed(() => ({
     ...variablesDeMarca(this.boda.boda()?.palette ?? null),
@@ -193,6 +208,26 @@ export class VistaPrevia implements AfterViewInit {
     const p = plantillaDe(this.boda.boda()?.templateId);
     this.fuentesPlantilla.cargar(p);
     void cargarPlantilla(p.id).then((c) => this.plantilla.set(c));
+  }
+
+  /**
+   * El diálogo de imprimir del navegador con la web tal como se ve en el
+   * marco (móvil u ordenador): ahí se elige «Guardar como PDF».
+   */
+  protected async exportar(): Promise<void> {
+    const marco = this.marco()?.nativeElement;
+    if (!marco || this.exportando()) return;
+    this.exportando.set(true);
+    try {
+      const pareja = this.boda.boda()?.pareja;
+      const novios = [pareja?.partnerA, pareja?.partnerB].filter(Boolean).join(' y ');
+      await exportarAPdf(marco, {
+        titulo: novios ? `Web de ${novios}` : 'Web de la boda',
+        escenario: this.escenario()?.nativeElement ?? null,
+      });
+    } finally {
+      this.exportando.set(false);
+    }
   }
 
   ngAfterViewInit(): void {

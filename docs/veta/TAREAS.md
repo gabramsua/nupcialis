@@ -245,3 +245,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Se puede enviar más de una respuesta: tras enviar, «Enviar otra respuesta».
 - [x] Vista previa del formulario completa (también las preguntas condicionadas) y sin
       el aviso de «vista previa».
+
+## Iteración: PDF de la vista previa
+
+- [x] «Exportar a PDF» en la vista previa: copia el marco (estilos, paleta, fuentes) a
+      un iframe y abre el diálogo de imprimir («Guardar como PDF»). Una sola hoja del
+      ancho del marco y tan larga como la web; las portadas de «100dvh» se fijan al
+      alto de una pantalla. Probado con las plantillas en móvil y ordenador
+      (`/dev/web?…&pdf`).

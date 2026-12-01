@@ -5,7 +5,9 @@ import {
   computed,
   inject,
   signal,
+  ElementRef,
   type Type,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
@@ -36,6 +38,7 @@ import type {
   ProgramaPublico,
 } from '../../dominio/web-veta';
 import { huecosDe } from '../../dominio/web-veta';
+import { exportarAPdf } from '../panel/boda/exportar-pdf';
 import { DatosWeb } from '../web/secciones/datos-web';
 import { DatosWebVeta } from '../web/secciones/datos-web-veta';
 import { FuentesWeb } from '../web/secciones/fuentes-web';
@@ -201,12 +204,27 @@ const TENANT_DE_MUESTRA = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (componente(); as cual) {
-      <div class="wm" [class.wm--marco]="marco" [style.inline-size.px]="marco" [style]="estilo()">
+      @if (conPdf) {
+        <button type="button" class="wm__pdf" (click)="pdf()">PDF</button>
+      }
+      <div
+        #raiz
+        class="wm"
+        [class.wm--marco]="marco"
+        [style.inline-size.px]="marco"
+        [style]="estilo()"
+      >
         <ng-container *ngComponentOutlet="cual; inputs: { datos: datos }" />
       </div>
     }
   `,
   styles: `
+    .wm__pdf {
+      position: fixed;
+      inset-block-start: 0.5rem;
+      inset-inline-end: 0.5rem;
+      z-index: 10;
+    }
     .wm--marco {
       margin: 1rem auto;
       outline: 1px solid #999;
@@ -219,6 +237,14 @@ export class WebDeMuestra {
   private readonly fuentes = inject(Fuentes);
   protected readonly componente = signal<Type<unknown> | null>(null);
   protected readonly marco = Number(this.consulta.get('marco')) || null;
+  /** `&pdf`: un botón para probar «Exportar a PDF» de la vista previa. */
+  protected readonly conPdf = this.consulta.has('pdf');
+  private readonly raiz = viewChild<ElementRef<HTMLElement>>('raiz');
+
+  protected pdf(): void {
+    const raiz = this.raiz()?.nativeElement;
+    if (raiz) void exportarAPdf(raiz, { titulo: 'Web de Juan y María' });
+  }
   private readonly plantilla = plantillaDe(this.consulta.get('plantilla'));
 
   protected readonly datos: DatosPortada = (() => {
