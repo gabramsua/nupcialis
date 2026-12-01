@@ -13,3 +13,10 @@ np-rsvp-llamada:has(> veta-confirmar-en-linea),
 np-cronologia-publica:has(> veta-programa) {
   align-self: stretch;
 }
+
+// El visor de «La web» (editor de secciones de Nupcialis) como contenedor: las
+// plantillas miden sus títulos en `cqi`, y así salen al ancho del visor y no al
+// de la pantalla, igual que en la «Vista previa».
+veta-web-de-la-boda .es__marco {
+  container-type: inline-size;
+}

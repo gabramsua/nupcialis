@@ -25,7 +25,6 @@ import { RegalosStore } from '@nupcialis/features/panel/regalos/regalos.store';
 import { PreguntasRsvp } from '@nupcialis/features/panel/rsvp/preguntas';
 import { PreguntasStore } from '@nupcialis/features/panel/rsvp/preguntas.store';
 import { VARIANTE_PANEL } from '@nupcialis/features/panel/variante';
-import { EditorSecciones } from '@nupcialis/features/panel/web/editor-secciones';
 
 import {
   accionesDeEstado,
@@ -41,6 +40,7 @@ import { AcuarelasBoda } from './acuarelas-boda';
 import { ComoLlegarBoda } from './como-llegar-boda';
 import { FormularioPrevia } from './formulario-previa';
 import { VistaPrevia } from './vista-previa';
+import { WebDeLaBoda } from './web-de-la-boda';
 import { DisenoBoda } from './diseno-boda';
 import { PortadaBoda } from './portada-boda';
 import { ProgramaBoda } from './programa-boda';
@@ -103,7 +103,6 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     NpStatusChip,
     NpIcon,
     DatosBoda,
-    EditorSecciones,
     SelectorPlantilla,
     PreguntasRsvp,
     PanelRegalos,
@@ -116,6 +115,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     DisenoBoda,
     AcuarelasBoda,
     VistaPrevia,
+    WebDeLaBoda,
     FormularioPrevia,
   ],
   providers: [
@@ -235,7 +235,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
               <np-datos-boda />
             }
             @case ('web') {
-              <np-editor-secciones />
+              <veta-web-de-la-boda />
             }
             @case ('diseno') {
               <np-selector-plantilla />

@@ -279,3 +279,10 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Cada fichero subido es una fuente (400 normal), sin grosores ni cursivas. Se
       listan como las de las plantillas, con «Renombrar» y «Borrar»; fuera el
       nombre enorme y la frase de muestra.
+
+## Iteración: el visor de «La web» y las fichas de «Cómo llegar»
+
+- [x] El visor de «La web» pinta lo de Veta (`PROVEEDORES_DE_LA_PREVIA`, común con la
+      «Vista previa»; `AJUSTE_DE_LA_PREVIA` en Nupcialis para el slug y una página).
+- [x] Ceremonia y celebración en fichas como las del mapa de Nupcialis, con el texto
+      de Carmen (o el nombre y la dirección del mapa) y su «Cómo llegar».

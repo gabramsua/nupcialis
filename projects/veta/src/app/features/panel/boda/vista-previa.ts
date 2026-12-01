@@ -3,7 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  computed,
   inject,
   output,
   signal,
@@ -13,22 +12,16 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-import { variablesDeMarca } from '@nupcialis/core/tenant/marca';
 import { NpButton } from '@nupcialis/design-system/components/button/button';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { BodaStore } from '@nupcialis/features/panel/boda.store';
 import { plantillaDe } from '@nupcialis/features/public-site/plantillas/catalogo';
 import { cargarPlantilla } from '@nupcialis/features/public-site/plantillas/cargador';
 import { Fuentes } from '@nupcialis/features/public-site/plantillas/fuentes';
-import { PUERTA_REGALOS_ABIERTOS } from '@nupcialis/core/regalos/regalos-abiertos-gateway';
-import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones-web';
-import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { DatosWeb } from '../../web/secciones/datos-web';
-import { FuentesWeb } from '../../web/secciones/fuentes-web';
-import { OPCIONES_WEB_VETA, sustitutosVeta } from '../../web/secciones/sustitutos-veta';
-import { PUERTA_CONFIRMACION_PUBLICA } from '../../../core/confirmaciones/confirmacion-publica-gateway';
-import { DatosDeLaPrevia, formularioDeLaPrevia, regalosDeLaPrevia } from './datos-de-la-previa';
+import type { DatosDeLaPrevia } from './datos-de-la-previa';
+import { PROVEEDORES_DE_LA_PREVIA, usarEstiloDeLaPrevia } from './previa-comun';
 import { exportarAPdf } from './exportar-pdf';
 
 type Dispositivo = 'movil' | 'ordenador';
@@ -47,14 +40,7 @@ type Dispositivo = 'movil' | 'ordenador';
 @Component({
   selector: 'veta-vista-previa',
   imports: [NgComponentOutlet, TranslocoDirective, NpButton, NpIcon],
-  providers: [
-    { provide: DatosWeb, useFactory: () => new DatosDeLaPrevia() },
-    FuentesWeb,
-    { provide: SUSTITUTOS_DE_SECCION, useFactory: sustitutosVeta },
-    { provide: OPCIONES_WEB, useValue: OPCIONES_WEB_VETA },
-    { provide: PUERTA_REGALOS_ABIERTOS, useFactory: regalosDeLaPrevia },
-    { provide: PUERTA_CONFIRMACION_PUBLICA, useFactory: formularioDeLaPrevia },
-  ],
+  providers: PROVEEDORES_DE_LA_PREVIA,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cerrar.emit()' },
   template: `
@@ -184,7 +170,6 @@ export class VistaPrevia implements AfterViewInit {
   protected readonly datos = inject(DatosWeb) as DatosDeLaPrevia;
   private readonly boda = inject(BodaStore);
   private readonly fuentesPlantilla = inject(Fuentes);
-  private readonly fuentesWeb = inject(FuentesWeb);
 
   readonly cerrar = output();
 
@@ -196,13 +181,7 @@ export class VistaPrevia implements AfterViewInit {
   private readonly escenario = viewChild<ElementRef<HTMLElement>>('escenario');
   protected readonly exportando = signal(false);
 
-  protected readonly estilo = computed(() => ({
-    ...variablesDeMarca(this.boda.boda()?.palette ?? null),
-    ...this.fuentesWeb.aplicar(
-      this.datos.fuentes(),
-      Object.values(this.datos.textos()).map((t) => t?.fuente ?? null),
-    ),
-  }));
+  protected readonly estilo = usarEstiloDeLaPrevia();
 
   constructor() {
     const p = plantillaDe(this.boda.boda()?.templateId);

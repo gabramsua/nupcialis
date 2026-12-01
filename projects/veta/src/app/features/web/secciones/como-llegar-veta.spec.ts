@@ -13,12 +13,15 @@ import { ComoLlegarVeta } from './como-llegar-veta';
 import { DatosWeb } from './datos-web';
 
 /**
- * Los botones «Cómo llegar» de Veta: debajo del texto de la iglesia y del de
- * la hacienda; debajo de su imagen solo si ese sitio no tiene texto. Y en
- * todos, solo «Cómo llegar» junto al icono.
+ * La ceremonia y la celebración de Veta, cada una en su ficha (como las del
+ * mapa de Nupcialis): el texto de Carmen o, si no hay, el nombre y la dirección
+ * del mapa; y su «Cómo llegar», que dice solo eso junto al icono.
  */
 
-const ES = { veta: JSON.parse(readFileSync('projects/veta/public/i18n/veta/es.json', 'utf8')) };
+const ES = {
+  ...(JSON.parse(readFileSync('public/i18n/es.json', 'utf8')) as Record<string, unknown>),
+  veta: JSON.parse(readFileSync('projects/veta/public/i18n/veta/es.json', 'utf8')),
+};
 
 const IMAGEN = { src: 'https://x/a.webp', srcset: '', ancho: 800, alto: 600 };
 
@@ -78,8 +81,8 @@ function montar(textos: Partial<TextosPublicos>, comoLlegar: ComoLlegarPublico) 
   const raiz = fixture.nativeElement as HTMLElement;
   return {
     raiz,
-    bajoImagenes: () => [...raiz.querySelectorAll('figure a, .cl__botones a')],
-    bajoTextos: () => [...raiz.querySelectorAll('a.cl__boton--texto')],
+    bajoImagenes: () => [...raiz.querySelectorAll('figure a')],
+    fichas: () => [...raiz.querySelectorAll('.cl__sitio')],
   };
 }
 
@@ -91,26 +94,25 @@ const COMPOSICION: ComoLlegarPublico = {
 };
 
 describe('«Cómo llegar» de Veta', () => {
-  it('el botón va debajo del texto de su sitio, y bajo la imagen solo si no tiene texto', () => {
+  it('una ficha por sitio: con el texto de Carmen, o con el nombre del mapa si no hay', () => {
     const p = montar({ iglesia: texto('<p>Iglesia de San Andrés</p>') }, COMPOSICION);
-    const [iglesia] = p.bajoTextos();
-    expect(p.bajoTextos()).toHaveLength(1);
-    expect(iglesia?.getAttribute('aria-label')).toContain('San Andrés');
-    // La hacienda no tiene texto: su botón sigue bajo la segunda imagen.
-    expect(p.bajoImagenes()).toHaveLength(1);
-    expect(p.bajoImagenes()[0]?.getAttribute('aria-label')).toContain('Los Olivos');
+    const [ceremonia, celebracion] = p.fichas();
+    expect(p.fichas()).toHaveLength(2);
+    expect(ceremonia?.textContent).toContain('Ceremonia');
+    expect(ceremonia?.querySelector('.cl__lugar')?.textContent).toContain('Iglesia de San Andrés');
+    expect(ceremonia?.querySelector('a')?.getAttribute('aria-label')).toContain('San Andrés');
+    expect(celebracion?.querySelector('.cl__nombre')?.textContent).toContain('Los Olivos');
+    // Debajo de las imágenes ya no hay botones: todos van en su ficha.
+    expect(p.bajoImagenes()).toHaveLength(0);
   });
 
-  it('los botones dicen solo «Cómo llegar» junto al icono', () => {
+  it('los botones dicen solo «Cómo llegar» y llevan a la ruta', () => {
     const p = montar(
       { iglesia: texto('<p>San Andrés</p>'), hacienda: texto('<p>Los Olivos</p>') },
       { ...COMPOSICION, modo: 'imagen', imagenes: { unica: IMAGEN } },
     );
-    expect(p.bajoImagenes()).toHaveLength(0);
-    expect(p.bajoTextos().map((a) => a.textContent?.trim())).toEqual([
-      'Cómo llegar',
-      'Cómo llegar',
-    ]);
-    expect(p.bajoTextos()[1]?.getAttribute('href')).toContain('destination=37.3,-5.9');
+    const botones = p.fichas().map((f) => f.querySelector('a.cl__boton'));
+    expect(botones.map((a) => a?.textContent?.trim())).toEqual(['Cómo llegar', 'Cómo llegar']);
+    expect(botones[1]?.getAttribute('href')).toContain('destination=37.3,-5.9');
   });
 });

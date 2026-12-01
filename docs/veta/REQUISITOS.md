@@ -229,6 +229,9 @@ Programa, Cómo llegar, Autobuses, Formulario, Regalos y Preguntas frecuentes**.
 novios con el enlace de su boda, para cuando esté publicada; por WhatsApp o
 copiándolo.
 
+El visor de «La web» (junto a la lista de secciones) pinta lo mismo que la vista
+previa: la plantilla con las piezas de Veta, no las de Nupcialis.
+
 **Vista previa**: desde la cabecera de la boda, Carmen ve la web tal como va
 (móvil u ordenador), con lo guardado hasta ese momento. Es solo para mirar: no se
 puede pulsar nada dentro. Con «Exportar a PDF», la web tal como se ve en el marco,
@@ -284,13 +287,15 @@ Dos opciones:
 - **A. Una imagen PNG** que sube Veta. Debajo, **dos botones** a Google Maps
   (ceremonia y celebración) si la ceremonia es religiosa, o **uno** si es civil.
 
-**Botones «Cómo llegar»** (en las dos opciones): cada uno dice solo «Cómo llegar»
-junto al icono. El de la ceremonia va **debajo del texto de la iglesia** y el de la
-celebración **debajo del de la hacienda**; si ese sitio no tiene texto, va debajo de
-su imagen. Solo salen si el sitio tiene chincheta en el mapa. La chincheta se guarda
-en el catálogo desde el propio popup de la ubicación, debajo del pin («Guardar esta
-ubicación en… para las próximas bodas»; «Usar la ubicación guardada de…» si la boda
-no tiene): las bodas nuevas con ese sitio nacen con ella.
+**La ceremonia y la celebración** (en las dos opciones), debajo del texto general:
+cada una en su **ficha, como las del mapa de Nupcialis** (icono, tipo, borde y fondo
+suaves). Dentro, el texto de Carmen de la iglesia o la hacienda, en su fuente y su
+tamaño; si no lo hay, el nombre y la dirección del mapa. Debajo, su botón, que dice
+solo «Cómo llegar» y sale si el sitio tiene chincheta. Bajo las imágenes no hay
+botones. La chincheta se guarda en el catálogo desde el propio popup de la
+ubicación, debajo del pin («Guardar esta ubicación en… para las próximas bodas»;
+«Usar la ubicación guardada de…» si la boda no tiene): las bodas nuevas con ese
+sitio nacen con ella.
 
 - **B. Una de cuatro plantillas fijas**, con las imágenes que sube Veta:
 

@@ -1,4 +1,4 @@
-import { ApplicationRef, signal } from '@angular/core';
+import { ApplicationRef, getDebugNode, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -29,6 +29,10 @@ import { BodasStore } from '../bodas/bodas.store';
 import { FuentesStore } from '../fuentes/fuentes.store';
 import { TextosBodaStore } from './textos-boda.store';
 import { WebBodaStore } from './web-boda.store';
+import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones-web';
+import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
+import { ConfirmarEnLinea } from '../../web/secciones/confirmar-en-linea';
+import { OPCIONES_WEB_VETA } from '../../web/secciones/sustitutos-veta';
 import { PreguntasStore } from '@nupcialis/features/panel/rsvp/preguntas.store';
 import { BodaAbierta, SECCIONES_DETALLE, type SeccionDetalle } from './boda-abierta';
 import { varianteVeta } from './variante-veta';
@@ -333,5 +337,18 @@ describe('el detalle de una boda de Veta', () => {
     );
     // La iglesia no tiene sitio del catálogo (boda civil): ni un botón del catálogo.
     expect(botones().filter((b) => b?.includes('Los Olivos'))).toHaveLength(2);
+  });
+
+  it('el visor de «La web» pinta lo de Veta, como la «Vista previa»', async () => {
+    const { raiz } = await abrir('web');
+    for (let i = 0; i < 8; i++) await esperar();
+    TestBed.inject(ApplicationRef).tick();
+    const marco = raiz.querySelector('veta-web-de-la-boda np-editor-secciones .es__marco');
+    expect(marco).not.toBeNull();
+    // La confirmación es la de Veta (el formulario en la página), no el cartel de Nupcialis.
+    // Lo que pinta la plantilla del visor ve las piezas de Veta.
+    const dentro = getDebugNode(marco!.querySelector('np-portada-extra')!)!.injector;
+    expect(dentro.get(OPCIONES_WEB)).toBe(OPCIONES_WEB_VETA);
+    expect(dentro.get(SUSTITUTOS_DE_SECCION)('rsvp')).toBe(ConfirmarEnLinea);
   });
 });

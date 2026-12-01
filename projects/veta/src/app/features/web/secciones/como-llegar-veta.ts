@@ -20,11 +20,11 @@ import { DatosWeb } from './datos-web';
 /** Los sitios con botón, en este orden: primero se va a la ceremonia. */
 const CON_BOTON = ['ceremonia', 'banquete'] as const;
 
-/** Qué sitio del mapa es el de cada texto: la iglesia es la ceremonia; la hacienda, la celebración. */
-const SITIO_DE_TEXTO: Readonly<Record<string, (typeof CON_BOTON)[number] | undefined>> = {
-  iglesia: 'ceremonia',
-  hacienda: 'banquete',
-};
+/** El texto de Carmen de cada sitio: la ceremonia es la iglesia; la celebración, la hacienda. */
+const TEXTO_DE_SITIO = { ceremonia: 'iglesia', banquete: 'hacienda' } as const;
+
+/** Los de las fichas del mapa de Nupcialis (`ESTILO_DE_TIPO`), sin traerse Leaflet. */
+const ICONO = { ceremonia: 'church', banquete: 'fork-knife' } as const;
 
 /**
  * «Cómo llegar» de Veta (REQUISITOS de Veta §5.4).
@@ -89,65 +89,62 @@ export const ANCHO_PARA_LA_V = 480;
                     loading="lazy"
                     decoding="async"
                   />
-                  @if (botonDeHueco(h); as b) {
-                    <figcaption>
-                      <a
-                        class="cl__boton"
-                        [href]="b.enlace"
-                        target="_blank"
-                        rel="noopener"
-                        [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
-                      >
-                        <np-icon name="navigation-arrow" weight="fill" />
-                        {{ t('comoLlegar') }}
-                      </a>
-                    </figcaption>
-                  }
                 </figure>
               }
             }
           }
         </div>
 
-        @if (c.modo === 'imagen' && botonesSinTexto().length > 0) {
-          <div class="cl__botones">
-            @for (b of botonesSinTexto(); track b.id) {
-              <a
-                class="cl__boton"
-                [href]="b.enlace"
-                target="_blank"
-                rel="noopener"
-                [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
-              >
-                <np-icon name="navigation-arrow" weight="fill" />
-                {{ t('comoLlegar') }}
-              </a>
-            }
-          </div>
-        }
-
-        <!-- Saneados en servidor; Angular los vuelve a sanear al pintarlos. -->
-        @for (l of textos(); track l.cual) {
+        <!-- Saneado en servidor; Angular lo vuelve a sanear al pintarlo. -->
+        @if (textoGeneral(); as g) {
           <div
             class="np-rico cl__texto"
-            [class.cl__lugar]="l.cual !== 'comoLlegar'"
-            [style.font-family]="l.texto.fuente?.pila"
-            [style.font-size]="escala(l.texto.tamano)"
-            [innerHTML]="l.texto.html"
+            [style.font-family]="g.fuente?.pila"
+            [style.font-size]="escala(g.tamano)"
+            [innerHTML]="g.html"
           ></div>
-          <!-- Debajo del texto de la iglesia o de la hacienda, su «Cómo llegar». -->
-          @if (botonDeTexto(l.cual); as b) {
-            <a
-              class="cl__boton cl__boton--texto"
-              [href]="b.enlace"
-              target="_blank"
-              rel="noopener"
-              [attr.aria-label]="t('llegarA.' + b.tipo) + ': ' + b.nombre"
-            >
-              <np-icon name="navigation-arrow" weight="fill" />
-              {{ t('comoLlegar') }}
-            </a>
-          }
+        }
+
+        <!--
+          La ceremonia y la celebración, cada una en su ficha (como en Nupcialis:
+          icono, tipo, borde y fondo suaves) con el texto de Carmen en su fuente
+          y su tamaño, o el nombre y la dirección del mapa si no hay texto, y su
+          «Cómo llegar» debajo.
+        -->
+        @if (sitios().length > 0) {
+          <ul class="cl__sitios" *transloco="let tn">
+            @for (s of sitios(); track s.tipo) {
+              <li class="cl__sitio">
+                <span class="cl__icono"><np-icon [name]="s.icono" weight="fill" /></span>
+                <p class="cl__tipo">{{ tn('publico.mapa.tipo.' + s.tipo) }}</p>
+                @if (s.texto; as texto) {
+                  <div
+                    class="np-rico cl__lugar"
+                    [style.font-family]="texto.fuente?.pila"
+                    [style.font-size]="escala(texto.tamano)"
+                    [innerHTML]="texto.html"
+                  ></div>
+                } @else {
+                  <p class="cl__nombre">{{ s.nombre }}</p>
+                  @if (s.direccion) {
+                    <p class="cl__direccion">{{ s.direccion }}</p>
+                  }
+                }
+                @if (s.enlace) {
+                  <a
+                    class="cl__boton"
+                    [href]="s.enlace"
+                    target="_blank"
+                    rel="noopener"
+                    [attr.aria-label]="t('llegarA.' + s.tipo) + ': ' + s.nombre"
+                  >
+                    <np-icon name="navigation-arrow" weight="fill" />
+                    {{ t('comoLlegar') }}
+                  </a>
+                }
+              </li>
+            }
+          </ul>
         }
 
         @if (c.autobus.mostrar && seccionBuses(); as id) {
@@ -192,30 +189,6 @@ export const ANCHO_PARA_LA_V = 480;
     .cl__c {
       position: relative;
       margin: 0;
-    }
-    /*
-     * Los botones, por encima de todas las imágenes: en las composiciones una
-     * imagen se monta sobre la anterior y taparía el botón de esa.
-     */
-    figure figcaption {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      margin-block-start: 0.6rem;
-    }
-    /* Debajo de una imagen hay menos sitio: algo más pequeño, para que quepa en una o dos líneas. */
-    .cl__boton--texto {
-      display: flex;
-      inline-size: max-content;
-      margin: 0.75rem auto 0;
-    }
-    figure .cl__boton {
-      gap: 0.45rem;
-      padding: 0.45rem 0.85rem;
-      background: var(--np-marca-background, #fff);
-      font-size: 0.875rem;
-      line-height: 1.3;
     }
     /* 1 y 2: dos en diagonal, la segunda montada sobre la primera. */
     .cl--p1,
@@ -277,40 +250,95 @@ export const ANCHO_PARA_LA_V = 480;
       grid-row: 3;
       margin-block-start: -12%;
     }
-    .cl__botones {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.75rem;
-      margin-block-start: 1rem;
-    }
-    .cl__boton,
     .cl__autobus {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 0.6rem;
+      inline-size: max-content;
       min-block-size: 3rem;
+      margin: 1.25rem auto 0;
       padding: 0.6rem 1.1rem;
       border: 1px solid currentColor;
-      /* Redondeado y no píldora: en el móvil el texto va en dos líneas y la píldora sería un óvalo. */
-      border-radius: 1.5rem;
+      border-radius: 999px;
       color: inherit;
       text-decoration: none;
     }
-    .cl__boton span {
+    /* Las fichas de la ceremonia y la celebración: las del mapa de Nupcialis. */
+    .cl__sitios {
       display: grid;
-      text-align: start;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0 0;
+      padding: 0;
+      list-style: none;
     }
-    .cl__boton small {
-      opacity: 0.75;
+    .cl__sitio {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 1.5rem 1.25rem 1.25rem;
+      border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+      border-radius: 1.25rem;
+      background: color-mix(in srgb, currentColor 5%, transparent);
+      text-align: center;
+    }
+    .cl__sitio p {
+      margin: 0;
+    }
+    .cl__icono {
+      display: grid;
+      place-items: center;
+      inline-size: 3rem;
+      block-size: 3rem;
+      margin-block-end: 0.35rem;
+      border-radius: 50%;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+      font-size: 1.4rem;
+    }
+    .cl__tipo {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.7;
+    }
+    .cl__nombre {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+    /* Lo de debajo del tipo, separado por una raya como en Nupcialis. */
+    .cl__lugar,
+    .cl__direccion {
+      inline-size: 100%;
+      margin-block: 0.4rem 0.65rem;
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      line-height: 1.4;
+    }
+    .cl__nombre + .cl__direccion {
+      margin-block-start: 0.4rem;
+    }
+    .cl__lugar > :first-child {
+      margin-block-start: 0;
+    }
+    .cl__lugar > :last-child {
+      margin-block-end: 0;
+    }
+    .cl__boton {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-block-start: auto;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      color: inherit;
+      text-decoration: none;
     }
     .cl__texto {
       max-inline-size: 40rem;
-      margin: 1.25rem auto 0;
-    }
-    .cl__autobus {
-      display: flex;
-      inline-size: max-content;
       margin: 1.25rem auto 0;
     }
   `,
@@ -348,54 +376,31 @@ export class ComoLlegarVeta {
     return [...huecos].sort((x, y) => Number(y === 'fondo') - Number(x === 'fondo'));
   });
 
-  protected readonly botones = computed(() => {
+  /** El texto general de «Cómo llegar», encima de las fichas. */
+  protected readonly textoGeneral = computed(() => this.datos.textos().comoLlegar);
+
+  /**
+   * Las fichas de la ceremonia (la iglesia) y la celebración (la hacienda), en
+   * ese orden. Sale ficha si hay texto de Carmen o ubicación en el mapa; el
+   * botón, solo con ubicación (sin chincheta no hay adónde llevar).
+   */
+  protected readonly sitios = computed(() => {
     const ubicaciones = this.datos.ubicaciones();
+    const textos = this.datos.textos();
     return CON_BOTON.flatMap((tipo) => {
       const u = ubicaciones.find((x) => x.type === tipo);
-      return u ? [{ id: u.id, tipo, nombre: u.name, enlace: enlaceParaLlegar(u) }] : [];
-    });
-  });
-
-  /**
-   * El botón que va debajo de cada imagen de una composición, en orden. Si su
-   * sitio tiene texto, el botón va debajo del texto y no aquí.
-   */
-  protected botonDeHueco(h: Hueco) {
-    const i = (['a', 'b', 'c'] as const).indexOf(h as 'a' | 'b' | 'c');
-    const b = i >= 0 ? (this.botones()[i] ?? null) : null;
-    return b && !this.conTexto().has(b.tipo) ? b : null;
-  }
-
-  /** Los de debajo de la imagen única: los de los sitios que no tienen texto. */
-  protected readonly botonesSinTexto = computed(() =>
-    this.botones().filter((b) => !this.conTexto().has(b.tipo)),
-  );
-
-  /** El «Cómo llegar» del texto de la iglesia (ceremonia) o de la hacienda (celebración). */
-  protected botonDeTexto(cual: string) {
-    const tipo = SITIO_DE_TEXTO[cual];
-    return tipo ? (this.botones().find((b) => b.tipo === tipo) ?? null) : null;
-  }
-
-  /** Los sitios cuyo botón va debajo de su texto. */
-  private readonly conTexto = computed(
-    () =>
-      new Set(
-        this.textos()
-          .map((l) => SITIO_DE_TEXTO[l.cual])
-          .filter((t): t is (typeof CON_BOTON)[number] => !!t),
-      ),
-  );
-
-  /**
-   * El texto de «Cómo llegar» y los de la iglesia y la hacienda (§4.4), en ese
-   * orden: primero se va a la ceremonia.
-   */
-  protected readonly textos = computed(() => {
-    const t = this.datos.textos();
-    return (['comoLlegar', 'iglesia', 'hacienda'] as const).flatMap((cual) => {
-      const texto = t[cual];
-      return texto ? [{ cual, texto }] : [];
+      const texto = textos[TEXTO_DE_SITIO[tipo]];
+      if (!u && !texto) return [];
+      return [
+        {
+          tipo,
+          icono: ICONO[tipo],
+          texto,
+          nombre: u?.name ?? '',
+          direccion: u?.address ?? '',
+          enlace: u ? enlaceParaLlegar(u) : null,
+        },
+      ];
     });
   });
 
