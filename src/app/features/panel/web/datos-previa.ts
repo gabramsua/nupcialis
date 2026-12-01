@@ -1,4 +1,4 @@
-import { computed, inject, type Signal } from '@angular/core';
+import { InjectionToken, computed, inject, type Signal } from '@angular/core';
 
 import { DRESS_CODE_VACIO } from '../../public-site/dress-code/dress-code';
 import { sanearAlojamientos } from '../../public-site/alojamientos/alojamientos';
@@ -96,3 +96,12 @@ export function seccionesDeLaBoda(store: BodaStore): readonly Seccion[] {
     boda.modulos ?? {};
   return conModulosActivos(boda.secciones, (m) => modulos[m]?.enabled === true);
 }
+
+/**
+ * Un retoque de otra app a los datos de la vista previa de «La web» (Veta: el
+ * slug y la web de una sola página, para que los regalos salgan dentro).
+ * Nupcialis no lo provee.
+ */
+export const AJUSTE_DE_LA_PREVIA = new InjectionToken<(datos: DatosPortada) => DatosPortada>(
+  'AJUSTE_DE_LA_PREVIA',
+);

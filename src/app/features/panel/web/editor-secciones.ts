@@ -14,7 +14,7 @@ import { NpAlert } from '../../../design-system/components/alert/alert';
 import { NpButton } from '../../../design-system/components/button/button';
 import { NpIcon } from '../../../design-system/icons/icon';
 import { NpCompartirWeb } from './compartir-web';
-import { usarDatosPrevia } from './datos-previa';
+import { AJUSTE_DE_LA_PREVIA, usarDatosPrevia } from './datos-previa';
 import { NpEditorRico } from './editor-rico';
 import { plantillaDe } from '../../public-site/plantillas/catalogo';
 import { cargarPlantilla } from '../../public-site/plantillas/cargador';
@@ -521,7 +521,11 @@ export class EditorSecciones {
   );
 
   /** Lo que ve la vista previa: ver `datos-previa.ts`. */
-  protected readonly datosPrevia = usarDatosPrevia(() => this.disponibles());
+  private readonly datosBase = usarDatosPrevia(() => this.disponibles());
+  private readonly ajuste = inject(AJUSTE_DE_LA_PREVIA, { optional: true });
+  protected readonly datosPrevia = computed(() =>
+    this.ajuste ? this.ajuste(this.datosBase()) : this.datosBase(),
+  );
 
   constructor() {
     // El borrador arranca de lo guardado, y se rehace si la boda se recarga.
