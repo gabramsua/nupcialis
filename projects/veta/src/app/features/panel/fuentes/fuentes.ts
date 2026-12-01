@@ -231,8 +231,8 @@ import { MuestrasDeFuente } from './muestras';
     }
     .vf__muestra {
       margin: 0;
-      font-size: var(--np-text-lg);
-      line-height: 1.3;
+      font-size: var(--np-text-2xl);
+      line-height: 1.2;
       overflow-wrap: anywhere;
     }
     .vf__subida {

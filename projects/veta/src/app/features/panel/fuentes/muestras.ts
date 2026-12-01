@@ -42,7 +42,11 @@ export class MuestrasDeFuente {
         },
       );
       fonts.add(cara);
-      void cara.load().catch(() => undefined);
+      void cara.load().catch((e: unknown) => {
+        // Casi siempre es el CORS del bucket: sin él el navegador no deja usar
+        // la fuente y sale en la de reserva, sin más aviso (PARA-GABRIEL §1e).
+        console.warn(`[veta] No se ha podido cargar la fuente «${fuente.nombre}» (${f.url}).`, e);
+      });
     }
   }
 }

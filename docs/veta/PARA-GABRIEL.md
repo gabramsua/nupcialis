@@ -96,6 +96,30 @@ Para probar la web en local entra por subdominio, como en Nupcialis:
 pero `/activar` ya funciona: genera el QR en el panel, ábrelo en el móvil o copia el
 enlace cambiando el dominio por `<slug>.localhost:4300`.
 
+## 1e. CORS del bucket: **ya**, no esperes al dominio
+
+Sin esto, las fuentes que sube Carmen no se pintan en su letra (ni en el panel ni en
+la web): el navegador descarga el WOFF2 de Storage, ve que el bucket no lo permite y
+usa la de reserva sin decir nada. En la consola del navegador sale un aviso
+`[veta] No se ha podido cargar la fuente…`.
+
+Una vez, en la carpeta del repo (con `gcloud` instalado y la sesión de la cuenta de
+Firebase):
+
+```bash
+gcloud storage buckets update gs://veta-webs.firebasestorage.app --cors-file=projects/veta/firebase/cors.json
+```
+
+Sin `gcloud` en el ordenador: en console.cloud.google.com, proyecto `veta-webs`, abre
+**Cloud Shell** (el icono `>_` de arriba a la derecha) y pega:
+
+```bash
+echo '[{"origin":["*"],"method":["GET","HEAD"],"responseHeader":["Content-Type","Cache-Control"],"maxAgeSeconds":3600}]' > cors.json
+gcloud storage buckets update gs://veta-webs.firebasestorage.app --cors-file=cors.json
+```
+
+Recarga la pantalla de Fuentes con Ctrl+Shift+R: sus nombres salen en su letra.
+
 ## 1d. Mirar la web sin Firebase: `/dev/web`
 
 Con `ng serve veta --port 4300`, `http://localhost:4300/dev/web` enseña la web de
