@@ -14,4 +14,10 @@ export const devRoutes: Routes = [
     providers: [provideTranslocoScope('veta'), provideIconSprite('public')],
     loadComponent: () => import('./web-de-muestra').then((m) => m.WebDeMuestra),
   },
+  {
+    // El explorador de respuestas de los novios, con respuestas inventadas.
+    path: 'respuestas',
+    providers: [provideTranslocoScope('veta'), provideIconSprite('panel')],
+    loadComponent: () => import('./respuestas-de-muestra').then((m) => m.RespuestasDeMuestra),
+  },
 ];

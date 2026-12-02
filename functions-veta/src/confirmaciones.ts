@@ -194,6 +194,9 @@ export const vetaLeerRespuestas = onCall<EntradaEnlace>(OPCIONES, async (peticio
       type: p.type,
       options: p.options,
       order: p.order,
+      // Qué papel tiene (asistencia, menú, autobús…): el explorador de los
+      // novios lo usa para destacarlas.
+      mapsTo: p.mapsTo ?? null,
     })),
     sobres: sobres.map((d) => ({
       id: d.id,

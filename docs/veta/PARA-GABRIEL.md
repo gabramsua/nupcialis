@@ -141,6 +141,9 @@ preguntas y regalos), sin Firebase. Solo existe en desarrollo. Parámetros:
 Abre las herramientas del navegador en modo móvil (360–430 px) para lo que verán
 los invitados.
 
+`http://localhost:4300/dev/respuestas` enseña la página de respuestas de los novios
+con cuarenta respuestas inventadas (también sin Firebase).
+
 ## 2. Vercel: Veta y Nupcialis, sin pisarse (V-13)
 
 La regla: **un cambio en Nupcialis no despliega Veta, y uno en Veta no despliega

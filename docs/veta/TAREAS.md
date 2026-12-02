@@ -304,3 +304,17 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       regla de cada función está en `dominio/estado-para-los-novios.ts`, con test.
 - [ ] Gabriel: `npm run deploy:veta:functions` y volver a escanear el mismo QR (no
       se gastó: el servidor lo rechazaba antes de mirarlo).
+
+## Iteración: el explorador de respuestas de los novios
+
+- [x] `/respuestas` rehecha: cifras que filtran (vienen, no vienen, autobús,
+      alojamiento, alergias), buscador sobre todas las respuestas, filtros por
+      cualquier pregunta con recuento, lista de personas (tarjetas en el móvil, tabla
+      con todas las preguntas en el ordenador), resumen donde cada número se abre en
+      sus nombres, copiar nombres y Excel de lo filtrado. Quien contesta dos veces
+      cuenta una (la última), con aviso para ver también las anteriores.
+- [x] `vetaLeerRespuestas` manda `mapsTo`; sin él, el papel de cada pregunta se
+      deduce por su tipo y etiqueta.
+- [x] `/dev/respuestas`: el explorador con cuarenta respuestas inventadas.
+- [ ] Gabriel: `npm run deploy:veta:functions` (por `mapsTo`) y probarlo con la boda
+      de prueba.

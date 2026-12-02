@@ -57,7 +57,7 @@ export function crearPuertaConfirmacionPublicaFirebase(): PuertaConfirmacionPubl
           clavePublica,
           clavePrivadaEnvuelta,
           activadoEn: typeof r['activadoEn'] === 'string' ? r['activadoEn'] : null,
-          preguntas: (Array.isArray(r['preguntas']) ? r['preguntas'] : []).flatMap(aPregunta),
+          preguntas: (Array.isArray(r['preguntas']) ? r['preguntas'] : []).flatMap(conCampo),
           sobres: (Array.isArray(r['sobres']) ? r['sobres'] : []).flatMap(aSobreGuardado),
         };
       }),
@@ -94,4 +94,15 @@ export function traducirPublico(error: unknown): FalloPublico {
     default:
       return 'error';
   }
+}
+
+/** `aPregunta` de Nupcialis, más el `mapsTo` que manda `vetaLeerRespuestas`. */
+function conCampo(cruda: unknown) {
+  const mapsTo =
+    cruda !== null &&
+    typeof cruda === 'object' &&
+    typeof (cruda as { mapsTo?: unknown }).mapsTo === 'string'
+      ? (cruda as { mapsTo: string }).mapsTo
+      : null;
+  return aPregunta(cruda).map((p) => ({ ...p, mapsTo }));
 }

@@ -225,7 +225,7 @@ describe('las confirmaciones de Veta, de punta a punta', () => {
     const novios = abrirRespuestas(enlace);
     await novios.asentar();
     expect(novios.raiz.textContent).toContain('2');
-    expect(novios.raiz.textContent).toContain('respuestas recibidas');
+    expect(novios.raiz.textContent).toContain('2 personas');
     expect(novios.raiz.textContent).toContain('Ana López');
     expect(novios.raiz.textContent).toContain('Pescado');
 

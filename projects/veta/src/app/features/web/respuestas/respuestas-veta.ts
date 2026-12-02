@@ -7,11 +7,9 @@ import {
   signal,
   type OnInit,
 } from '@angular/core';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
-import type { Pregunta } from '@nupcialis/core/rsvp/rsvp-gateway';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
-import { descargarXlsx } from '@nupcialis/features/panel/invitados/exportar-xlsx';
 
 import {
   PUERTA_CONFIRMACION_PUBLICA,
@@ -27,16 +25,9 @@ import {
   textoAEnlace,
   type EnlaceNovios,
 } from '../../../dominio/cifrado';
-import {
-  fechaHora,
-  hojaDeRespuestas,
-  leerContenido,
-  resumenes,
-  valorLegible,
-  type RespuestaAbierta,
-  type Textos,
-} from '../../../dominio/respuestas';
+import { leerContenido, type RespuestaAbierta } from '../../../dominio/respuestas';
 import { HOJA } from '../compartidos/hoja';
+import { ExploradorRespuestas } from './explorador-respuestas';
 import { QrEnlace } from '../compartidos/qr-enlace';
 import { olvidar, recordado, recordar } from '../compartidos/recuerdo';
 import { slugDelHost } from '../compartidos/slug';
@@ -58,10 +49,14 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
  */
 @Component({
   selector: 'veta-respuestas',
-  imports: [TranslocoDirective, NpIcon, QrEnlace],
+  imports: [TranslocoDirective, NpIcon, QrEnlace, ExploradorRespuestas],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="vh vr" *transloco="let t; prefix: 'veta.respuestas'">
+    <main
+      class="vh vr"
+      [class.vr--ancho]="estado() === 'listo'"
+      *transloco="let t; prefix: 'veta.respuestas'"
+    >
       <p class="vh__antetitulo">{{ t('antetitulo') }}</p>
       <h1>{{ t('titulo') }}</h1>
       @switch (estado()) {
@@ -88,10 +83,6 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
           <button type="button" class="vh__boton" (click)="cargar()">{{ t('reintentar') }}</button>
         }
         @case ('listo') {
-          <p class="vr__total">
-            <strong>{{ abiertas().length }}</strong>
-            {{ t(abiertas().length === 1 ? 'una' : 'varias') }}
-          </p>
           <p class="vh__ayuda vr__privado">
             <np-icon name="lock-simple" />
             {{ t('privado') }}
@@ -104,81 +95,24 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
           }
 
           @if (abiertas().length > 0) {
-            <div class="vh__acciones">
-              <button type="button" class="vh__boton" (click)="excel()">
-                <np-icon name="download-simple" />
-                {{ t('excel') }}
-              </button>
-            </div>
-            @if (sinExcel()) {
-              <div class="vh__aviso vh__aviso--mal" role="alert">
-                <np-icon name="warning" weight="fill" />
-                <p>{{ t('sinExcel') }}</p>
-              </div>
-            }
-
-            <section class="vh__bloque">
-              <h2>{{ t('porPregunta') }}</h2>
-              @for (r of resumen(); track r.pregunta.id) {
-                <details class="vr__pregunta" [open]="r.tipo !== 'textos'">
-                  <summary>
-                    {{ r.pregunta.label }}
-                    <np-icon class="vr__caret" name="caret-down" />
-                  </summary>
-                  @switch (r.tipo) {
-                    @case ('opciones') {
-                      <ul class="vr__cuentas">
-                        @for (c of r.cuentas; track c.etiqueta) {
-                          <li>
-                            <span>{{ c.etiqueta }}</span>
-                            <strong>{{ c.n }}</strong>
-                          </li>
-                        }
-                      </ul>
-                    }
-                    @case ('suma') {
-                      <p class="vr__suma">{{ t('suma', { total: r.total, n: r.n }) }}</p>
-                    }
-                    @case ('textos') {
-                      <ul class="vr__textos">
-                        @for (v of r.valores; track $index) {
-                          <li>{{ v }}</li>
-                        }
-                      </ul>
-                    }
-                  }
-                </details>
-              }
-            </section>
-
-            <section class="vh__bloque">
-              <h2>{{ t('unaAUna') }}</h2>
-              @for (a of abiertasRecientes(); track a.id) {
-                <details class="vr__pregunta">
-                  <summary>
-                    {{ primera(a) }}
-                    @if (a.recibida) {
-                      <small>{{ fecha(a.recibida) }}</small>
-                    }
-                    <np-icon class="vr__caret" name="caret-down" />
-                  </summary>
-                  <dl class="vr__una">
-                    @for (p of preguntasOrdenadas(); track p.id) {
-                      @if (a.respuestas[p.id] !== undefined) {
-                        <dt>{{ p.label }}</dt>
-                        <dd>{{ legible(p, a.respuestas[p.id]) }}</dd>
-                      }
-                    }
-                  </dl>
-                </details>
-              }
-            </section>
+            <veta-explorador-respuestas
+              [preguntas]="preguntasOrdenadas()"
+              [abiertas]="abiertas()"
+              [slug]="slug"
+            />
           } @else {
-            <p>{{ t('ninguna') }}</p>
+            <div class="vh__aviso" role="status">
+              <np-icon name="tray" />
+              <p>{{ t('ninguna') }}</p>
+            </div>
           }
 
-          <section class="vh__bloque">
-            <h2>{{ t('regenerar.titulo') }}</h2>
+          <details class="vh__bloque vr__enlace">
+            <summary>
+              <np-icon name="link-simple" />
+              {{ t('regenerar.titulo') }}
+              <np-icon class="vr__caret" name="caret-down" />
+            </summary>
             @if (nuevo(); as enlaceNuevo) {
               <div class="vh__aviso vh__aviso--si" role="status">
                 <np-icon name="check-circle" weight="fill" />
@@ -225,7 +159,7 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
                 {{ t('regenerar.boton') }}
               </button>
             }
-          </section>
+          </details>
         }
       }
     </main>
@@ -233,80 +167,36 @@ type Estado = 'cargando' | 'listo' | 'no-vale' | 'sin-enlace' | 'error';
   styles: [
     HOJA,
     `
-      .vr__total {
-        margin-block-end: var(--np-space-2);
-        font-size: var(--np-text-lg);
-      }
-      .vr__total strong {
-        font-size: var(--np-text-2xl);
+      .vr--ancho {
+        inline-size: min(80rem, 100%);
       }
       .vr__privado {
         display: flex;
         align-items: center;
         gap: var(--np-space-2);
       }
-      .vr__pregunta {
-        margin-block-end: var(--np-space-2);
-        padding: var(--np-space-3) var(--np-space-4);
-        border: 1px solid var(--np-surface-border, currentColor);
-        border-radius: var(--np-radius-md);
+      .vr__enlace {
+        margin-block-start: var(--np-space-8);
+        padding-block-start: var(--np-space-4);
+        border-block-start: 1px solid var(--np-surface-border);
       }
-      .vr__pregunta summary {
+      .vr__enlace summary {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
+        align-items: center;
         gap: var(--np-space-2);
+        margin-block-end: var(--np-space-3);
         font-weight: var(--np-weight-medium);
         cursor: pointer;
+        list-style: none;
       }
-      .vr__pregunta summary::-webkit-details-marker {
+      .vr__enlace summary::-webkit-details-marker {
         display: none;
       }
       .vr__caret {
-        margin-inline-start: auto;
         transition: transform 0.15s;
       }
-      .vr__pregunta[open] .vr__caret {
+      .vr__enlace[open] .vr__caret {
         transform: rotate(180deg);
-      }
-      .vr__pregunta summary small {
-        margin-inline-start: auto;
-        font-weight: normal;
-        opacity: 0.7;
-      }
-      .vr__cuentas,
-      .vr__textos {
-        display: grid;
-        gap: var(--np-space-1);
-        margin: var(--np-space-3) 0 0;
-        padding: 0;
-        list-style: none;
-      }
-      .vr__cuentas li {
-        display: flex;
-        justify-content: space-between;
-        gap: var(--np-space-3);
-      }
-      .vr__textos li {
-        padding-block: var(--np-space-1);
-        border-block-end: 1px solid var(--np-surface-border, transparent);
-        white-space: pre-line;
-      }
-      .vr__suma {
-        margin: var(--np-space-3) 0 0;
-      }
-      .vr__una {
-        display: grid;
-        gap: var(--np-space-1);
-        margin: var(--np-space-3) 0 0;
-      }
-      .vr__una dt {
-        font-size: var(--np-text-sm);
-        opacity: 0.7;
-      }
-      .vr__una dd {
-        margin: 0 0 var(--np-space-2);
-        white-space: pre-line;
       }
     `,
   ],
@@ -315,7 +205,6 @@ export class RespuestasVeta implements OnInit {
   private readonly puerta = inject(PUERTA_CONFIRMACION_PUBLICA);
   private readonly documento = inject(DOCUMENT);
   private readonly ubicacion = inject(UBICACION);
-  private readonly transloco = inject(TranslocoService);
 
   protected readonly slug = slugDelHost(this.ubicacion.hostname) ?? '';
   /**
@@ -332,7 +221,6 @@ export class RespuestasVeta implements OnInit {
   private readonly datos = signal<RespuestasCifradas | null>(null);
   protected readonly abiertas = signal<readonly RespuestaAbierta[]>([]);
   protected readonly ilegibles = signal(0);
-  protected readonly sinExcel = signal(false);
 
   protected readonly confirmando = signal(false);
   protected readonly regenerando = signal(false);
@@ -342,10 +230,6 @@ export class RespuestasVeta implements OnInit {
   protected readonly preguntasOrdenadas = computed(() =>
     [...(this.datos()?.preguntas ?? [])].sort((a, b) => a.order - b.order),
   );
-  protected readonly resumen = computed(() =>
-    resumenes(this.preguntasOrdenadas(), this.abiertas(), this.textos()),
-  );
-  protected readonly abiertasRecientes = computed(() => [...this.abiertas()].reverse());
 
   ngOnInit(): void {
     void this.cargar();
@@ -408,17 +292,6 @@ export class RespuestasVeta implements OnInit {
     this.estado.set('listo');
   }
 
-  protected async excel(): Promise<void> {
-    const t = (k: string) => this.transloco.translate(`veta.respuestas.${k}`);
-    const hoja = hojaDeRespuestas(
-      this.preguntasOrdenadas(),
-      this.abiertas(),
-      this.textos(),
-      t('hoja'),
-    );
-    this.sinExcel.set(!(await descargarXlsx([hoja], `respuestas-${this.slug}.xlsx`)));
-  }
-
   protected async regenerar(): Promise<void> {
     const viejo = this.enlace;
     const datos = this.datos();
@@ -455,23 +328,5 @@ export class RespuestasVeta implements OnInit {
     } finally {
       this.regenerando.set(false);
     }
-  }
-
-  protected primera(a: RespuestaAbierta): string {
-    const p = this.preguntasOrdenadas().find((x) => a.respuestas[x.id] !== undefined);
-    return p ? String(this.legible(p, a.respuestas[p.id]) ?? '') : '';
-  }
-
-  protected legible(p: Pregunta, valor: unknown): string {
-    return String(valorLegible(p, valor, this.textos()) ?? '');
-  }
-
-  protected fecha(d: Date): string {
-    return fechaHora(d);
-  }
-
-  private textos(): Textos {
-    const t = (k: string) => this.transloco.translate(`veta.respuestas.${k}`);
-    return { si: t('si'), no: t('no'), recibida: t('recibida') };
   }
 }

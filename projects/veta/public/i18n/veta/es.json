@@ -394,20 +394,13 @@
     "cargando": "Abriendo las respuestas…",
     "reintentar": "Volver a intentarlo",
     "noVale": "Este enlace no vale. Puede que esté incompleto o que lo hayáis cambiado por uno nuevo. Usad el último que creasteis.",
-    "una": "respuesta recibida",
-    "varias": "respuestas recibidas",
     "privado": "Se abren aquí, en vuestro navegador. Nadie más puede leerlas.",
     "ilegibles": "Hay {{ n }} respuestas que no se han podido abrir. Puede que llegaran estropeadas.",
     "ninguna": "Todavía no ha contestado nadie. Cuando lo hagan, aparecerán aquí.",
-    "excel": "Descargar Excel",
-    "sinExcel": "No se ha podido preparar el Excel. Revisa la conexión y prueba otra vez.",
     "hoja": "Respuestas",
     "recibida": "Recibida",
     "si": "Sí",
     "no": "No",
-    "porPregunta": "Por pregunta",
-    "unaAUna": "Una a una",
-    "suma": "{{ total }} en total ({{ n }} lo han contestado)",
     "fallo": {
       "demasiadas": "Demasiadas peticiones. Espera unos minutos y vuelve a probar.",
       "sin-verificar": "No hemos podido verificar el navegador. Recarga la página.",
@@ -425,7 +418,88 @@
       "cancelar": "Cancelar",
       "hecho": "Enlace nuevo creado. Guardadlo: el anterior ya no funciona."
     },
-    "sinEnlace": "Este móvil no tiene guardado vuestro enlace privado. Abridlo desde donde lo guardasteis (el WhatsApp, favoritos o el QR) y a partir de ahí este móvil lo recordará."
+    "sinEnlace": "Este móvil no tiene guardado vuestro enlace privado. Abridlo desde donde lo guardasteis (el WhatsApp, favoritos o el QR) y a partir de ahí este móvil lo recordará.",
+    "ex": {
+      "cifras": {
+        "aria": "Cifras de las respuestas. Pulsa una para ver quiénes son.",
+        "personas": "Han contestado",
+        "vienen": "Vienen",
+        "noVienen": "No vienen",
+        "autobus": "Necesitan autobús",
+        "alojamiento": "Necesitan alojamiento",
+        "alergias": "Con alergias"
+      },
+      "repetidas": {
+        "contando": "Hay personas que han contestado más de una vez ({{ n }}). Contamos solo su última respuesta.",
+        "todas": "Estás viendo todas las respuestas, también las repetidas ({{ n }} personas).",
+        "verTodas": "Ver también las anteriores",
+        "soloUltima": "Contar solo la última"
+      },
+      "buscar": {
+        "etiqueta": "Buscar",
+        "placeholder": "Buscar un nombre o cualquier respuesta",
+        "borrar": "Borrar la búsqueda"
+      },
+      "filtros": {
+        "abrir": "Filtros",
+        "titulo": "Filtrar",
+        "cerrar": "Cerrar los filtros",
+        "puestos": "Filtros puestos",
+        "quitarUno": "Quitar el filtro {{ filtro }}",
+        "quitarTodos": "Quitar filtros",
+        "ver": "Ver {{ n }} personas"
+      },
+      "cuantos": {
+        "todos": "{{ n }} personas",
+        "algunos": "{{ n }} de {{ total }} personas"
+      },
+      "vista": {
+        "aria": "Cómo verlas",
+        "lista": "Lista",
+        "resumen": "Resumen"
+      },
+      "orden": {
+        "etiqueta": "Ordenar",
+        "nombre": "Por nombre",
+        "recientes": "Las últimas primero",
+        "antiguas": "Las primeras primero"
+      },
+      "copiar": {
+        "boton": "Copiar nombres ({{ n }})",
+        "hecho": "Nombres copiados"
+      },
+      "excel": "Excel ({{ n }})",
+      "sinExcel": "No se ha podido preparar el Excel. Revisa la conexión y prueba otra vez.",
+      "hoja": "Respuestas",
+      "vacio": "Nadie cumple estos filtros.",
+      "tabla": "Tabla de respuestas",
+      "columnas": {
+        "nombre": "Nombre",
+        "recibida": "Recibida",
+        "asistencia": "Asistencia",
+        "menu": "Menú",
+        "alergias": "Alergias",
+        "autobus": "Autobús",
+        "alojamiento": "Alojamiento"
+      },
+      "estado": {
+        "si": "Viene",
+        "no": "No viene"
+      },
+      "sinNombre": "Sin nombre",
+      "sinContestar": "Sin contestar",
+      "conRespuesta": "La han contestado",
+      "conAlergias": "Tienen alguna",
+      "alergias": "Alergias:",
+      "verTodo": "Ver todas sus respuestas",
+      "repetida": "Contestó {{ n }} veces",
+      "resumen": {
+        "verEnLista": "Ver en la lista",
+        "suma": "{{ total }} en total",
+        "nadie": "Nadie la ha contestado."
+      },
+      "sinAlergias": "No han puesto ninguna"
+    }
   },
   "galeria": {
     "titulo": "Galería",
