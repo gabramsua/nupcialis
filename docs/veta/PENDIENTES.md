@@ -25,6 +25,7 @@ se marca aquí como cerrada.
 | V-17 | Programa en imagen sin imagen elegida       | Cerrada: esqueleto            |
 | V-18 | Dónde salen los textos de iglesia/hacienda  | Cerrada: en «Cómo llegar»     |
 | V-19 | Llave de emergencia de las respuestas       | **Abierta**: decide Gabriel   |
+| V-20 | Qué acuarelas salen al filtrar por lugar    | **Esperando a Carmen**        |
 
 ---
 
@@ -177,3 +178,22 @@ tercero que dé las dos cosas:
    llave de recuperación que custodias tú, fuera de internet (un fichero en un USB).
    Si los novios lo pierden todo, tú puedes recuperarla. A cambio, **tú podrías leer
    las respuestas**, lo que hoy no es posible y contradice «ni Carmen ni yo».
+
+### V-20 · Qué acuarelas salen al filtrar la galería por lugar — **esperando a Carmen**
+
+Hoy (2026-12-02), filtrar la galería por una hacienda o una iglesia enseña **todas**
+las imágenes de las carpetas de las bodas celebradas allí: también las del programa
+del día, los mapas o los QR, que casi nunca se reutilizan. Lo que se busca de verdad
+es la acuarela **del lugar** (la fachada de la iglesia, la hacienda).
+
+Gabriel lo pregunta a Carmen. Caminos posibles, de menos a más trabajo:
+
+1. **Solo las que se usaron en «Cómo llegar»** de esas bodas: las de la ficha de la
+   iglesia o la hacienda. No pide nada a Carmen; se deduce de dónde se usó cada imagen.
+2. **Marcar la imagen** al subirla o después: «iglesia», «hacienda», «programa»,
+   «otra». Exacto, pero es un paso más para Carmen.
+3. **Guardar la acuarela en el catálogo del lugar** (como ya se guardan su texto y su
+   ubicación): «Usar la acuarela guardada de San Andrés». La más directa al crear una
+   boda, pero solo guarda una por lugar.
+
+Mientras tanto se queda como está.

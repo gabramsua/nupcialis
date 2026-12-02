@@ -15,7 +15,8 @@ import { Autocompletar, type OpcionAutocompletar } from '../compartidos/autocomp
 /**
  * Buscar en la galería: texto libre, hacienda e iglesia. Los mismos campos
  * que el listado de bodas, para que Carmen no tenga que aprender otros. Solo
- * ofrece los lugares que tienen alguna imagen, con cuántas.
+ * ofrece los lugares que tienen alguna imagen. La iglesia va primero (Gabriel,
+ * 2026-12-02).
  */
 @Component({
   selector: 'veta-buscador-galeria',
@@ -38,16 +39,6 @@ import { Autocompletar, type OpcionAutocompletar } from '../compartidos/autocomp
           (input)="cambiar({ texto: valor($event) })"
         />
       </label>
-      @if (haciendas().length > 0) {
-        <veta-autocompletar
-          class="vb__lugar"
-          [etiqueta]="t('hacienda')"
-          [placeholder]="t('todasHaciendas')"
-          [opciones]="opcionesHacienda()"
-          [valor]="filtro().haciendaId"
-          (cambio)="cambiar({ haciendaId: $event })"
-        />
-      }
       @if (iglesias().length > 0) {
         <veta-autocompletar
           class="vb__lugar"
@@ -56,6 +47,16 @@ import { Autocompletar, type OpcionAutocompletar } from '../compartidos/autocomp
           [opciones]="opcionesIglesia()"
           [valor]="filtro().iglesiaId"
           (cambio)="cambiar({ iglesiaId: $event })"
+        />
+      }
+      @if (haciendas().length > 0) {
+        <veta-autocompletar
+          class="vb__lugar"
+          [etiqueta]="t('hacienda')"
+          [placeholder]="t('todasHaciendas')"
+          [opciones]="opcionesHacienda()"
+          [valor]="filtro().haciendaId"
+          (cambio)="cambiar({ haciendaId: $event })"
         />
       }
       @if (puesto()) {
@@ -115,8 +116,8 @@ export class BuscadorGaleria {
 
   protected readonly sinFiltro = SIN_FILTRO_GALERIA;
   protected readonly puesto = computed(() => filtroGaleriaPuesto(this.filtro()));
-  protected readonly opcionesHacienda = computed(() => conCuenta(this.haciendas()));
-  protected readonly opcionesIglesia = computed(() => conCuenta(this.iglesias()));
+  protected readonly opcionesHacienda = computed(() => opciones(this.haciendas()));
+  protected readonly opcionesIglesia = computed(() => opciones(this.iglesias()));
 
   protected cambiar(cambio: Partial<FiltroGaleria>): void {
     this.filtro.update((f) => ({ ...f, ...cambio }));
@@ -127,6 +128,6 @@ export class BuscadorGaleria {
   }
 }
 
-function conCuenta(lugares: readonly LugarConImagenes[]): readonly OpcionAutocompletar[] {
-  return lugares.map((l) => ({ id: l.id, nombre: `${l.nombre} · ${l.n}` }));
+function opciones(lugares: readonly LugarConImagenes[]): readonly OpcionAutocompletar[] {
+  return lugares.map((l) => ({ id: l.id, nombre: l.nombre }));
 }

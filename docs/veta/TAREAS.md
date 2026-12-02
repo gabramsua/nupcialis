@@ -328,3 +328,13 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       hacienda e iglesia, y «Abrir la carpeta».
 - [x] En «Elegir», atajos a las acuarelas de la hacienda y la iglesia de esa boda.
 - [x] `/dev/galeria`: galería y selector con carpetas y acuarelas inventadas.
+
+## Iteración: retoques de la galería y las respuestas
+
+- [x] Fechas de las respuestas como `11:54 02/12/2026` (pantalla y Excel).
+- [x] Buscador de la galería: sin número tras cada lugar, y la iglesia antes que la
+      hacienda (también en los atajos de «Elegir»).
+- [x] Los textos (`/i18n/`) y los iconos se revalidan en cada visita: con una hora de
+      caché, tras un despliegue el navegador seguía con el fichero viejo y salían las
+      claves en vez de los textos.
+- [ ] V-20: qué acuarelas salen al filtrar por lugar (Carmen).

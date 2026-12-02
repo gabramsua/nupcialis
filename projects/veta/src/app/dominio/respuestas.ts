@@ -104,17 +104,22 @@ export function hojaDeRespuestas(
   };
 }
 
-/** `2026-04-18 17:05`, en la hora de Madrid: es la de la boda. */
+/** `17:05 18/04/2026`, en la hora de Madrid: es la de la boda. */
 export function fechaHora(fecha: Date): string {
-  const partes = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'Europe/Madrid',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(fecha);
-  return partes.replace(',', '');
+  const partes = Object.fromEntries(
+    new Intl.DateTimeFormat('es-ES', {
+      timeZone: 'Europe/Madrid',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(fecha)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${partes['hour']}:${partes['minute']} ${partes['day']}/${partes['month']}/${partes['year']}`;
 }
 
 /** El resumen de una pregunta: cuántos eligieron cada cosa, o cuánto suman. */

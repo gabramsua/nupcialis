@@ -370,17 +370,6 @@ export class CampoImagen {
     const hacienda = de(this.haciendas(), boda.haciendaId);
     const iglesia = de(this.iglesias(), boda.iglesiaId);
     return [
-      ...(hacienda
-        ? [
-            {
-              clave: 'h',
-              icono: 'tent' as const,
-              nombre: hacienda.nombre,
-              n: hacienda.n,
-              filtro: { ...SIN_FILTRO_GALERIA, haciendaId: hacienda.id },
-            },
-          ]
-        : []),
       ...(iglesia
         ? [
             {
@@ -389,6 +378,17 @@ export class CampoImagen {
               nombre: iglesia.nombre,
               n: iglesia.n,
               filtro: { ...SIN_FILTRO_GALERIA, iglesiaId: iglesia.id },
+            },
+          ]
+        : []),
+      ...(hacienda
+        ? [
+            {
+              clave: 'h',
+              icono: 'tent' as const,
+              nombre: hacienda.nombre,
+              n: hacienda.n,
+              filtro: { ...SIN_FILTRO_GALERIA, haciendaId: hacienda.id },
             },
           ]
         : []),

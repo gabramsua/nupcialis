@@ -108,7 +108,7 @@ describe('hojaDeRespuestas', () => {
       '¿Cuántos?',
     ]);
     expect(hoja.filas).toEqual([
-      ['2026-04-01 12:30', 'Ana', 'Sí', 'Carne', 'Gluten, Lactosa', 2],
+      ['12:30 01/04/2026', 'Ana', 'Sí', 'Carne', 'Gluten, Lactosa', 2],
       [null, 'Luis', 'No', null, null, 1],
     ]);
   });
@@ -138,6 +138,6 @@ describe('resumenes', () => {
 
 describe('fechaHora', () => {
   it('en la hora de Madrid', () => {
-    expect(fechaHora(new Date('2026-08-01T22:15:00Z'))).toBe('2026-08-02 00:15');
+    expect(fechaHora(new Date('2026-08-01T22:15:00Z'))).toBe('00:15 02/08/2026');
   });
 });
