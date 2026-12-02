@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +15,17 @@ import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
+import {
+  SIN_FILTRO_GALERIA,
+  bodasDeCarpetas,
+  buscarEnGaleria,
+  filtroGaleriaPuesto,
+  lugaresConImagenes,
+  type FiltroGaleria,
+} from '../../../dominio/busqueda-galeria';
 import { lista } from '../../../dominio/galeria';
+import { BodasStore } from '../bodas/bodas.store';
+import { BuscadorGaleria } from './buscador-galeria';
 import { Miniatura } from './miniatura';
 import { Subidas } from './subidas';
 
@@ -28,7 +39,16 @@ import { Subidas } from './subidas';
  */
 @Component({
   selector: 'veta-campo-imagen',
-  imports: [TranslocoDirective, NpButton, NpModal, NpIcon, Miniatura, Subidas],
+  imports: [
+    TranslocoDirective,
+    NpButton,
+    NpModal,
+    NpIcon,
+    Miniatura,
+    Subidas,
+    BuscadorGaleria,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t; prefix: 'veta.galeria'">
@@ -61,37 +81,78 @@ import { Subidas } from './subidas';
           [heading]="t('elegirTitulo', { que: etiqueta() })"
           (closed)="abierto.set(false)"
         >
-          <div class="vc__carpetas" role="tablist">
-            @for (c of carpetas(); track c.id) {
-              <button
-                type="button"
-                role="tab"
-                [attr.aria-selected]="carpeta() === c.id"
-                (click)="elegida.set(c.id)"
-              >
-                {{ c.nombre }}
-              </button>
-            }
-          </div>
+          <veta-buscador-galeria
+            [(filtro)]="filtro"
+            [haciendas]="haciendas()"
+            [iglesias]="iglesias()"
+          />
+          @if (!buscando() && atajos().length > 0) {
+            <!-- Lo más probable: una acuarela de la misma hacienda o iglesia. -->
+            <div class="vc__atajos">
+              @for (a of atajos(); track a.clave) {
+                <button type="button" (click)="filtro.set(a.filtro)">
+                  <np-icon [name]="a.icono" />
+                  {{ t('buscar.atajo', { lugar: a.nombre, n: a.n }) }}
+                </button>
+              }
+            </div>
+          }
           <veta-subidas />
-          <ul class="vc__rejilla">
-            @for (img of enCarpeta(); track img.id) {
-              <li>
+          @if (buscando()) {
+            @for (g of encontradas(); track g.carpeta.id) {
+              <section class="vc__grupo">
+                <h3>
+                  {{ g.carpeta.nombre || t('sinCarpeta') }}
+                  @if (g.boda; as b) {
+                    <small>
+                      {{ [b.haciendaNombre, b.iglesiaNombre].filter(conTexto).join(' · ') }}
+                    </small>
+                  }
+                </h3>
+                <ul class="vc__rejilla">
+                  @for (img of g.imagenes; track img.id) {
+                    <li>
+                      <ng-container *ngTemplateOutlet="opcion; context: { $implicit: img }" />
+                    </li>
+                  }
+                </ul>
+              </section>
+            } @empty {
+              <p class="vc__nada">{{ t('buscar.nada') }}</p>
+            }
+          } @else {
+            <div class="vc__carpetas" role="tablist">
+              @for (c of carpetas(); track c.id) {
                 <button
                   type="button"
-                  class="vc__opcion"
-                  [disabled]="!preparada(img.id)"
-                  [attr.aria-pressed]="img.id === imagenId()"
-                  (click)="elegir(img.id)"
+                  role="tab"
+                  [attr.aria-selected]="carpeta() === c.id"
+                  (click)="elegida.set(c.id)"
                 >
-                  <veta-miniatura [imagen]="img" />
-                  <span>{{ img.nombre }}</span>
+                  {{ c.nombre }}
                 </button>
-              </li>
-            } @empty {
-              <li class="vc__nada">{{ t('carpetaVacia') }}</li>
-            }
-          </ul>
+              }
+            </div>
+            <ul class="vc__rejilla">
+              @for (img of enCarpeta(); track img.id) {
+                <li><ng-container *ngTemplateOutlet="opcion; context: { $implicit: img }" /></li>
+              } @empty {
+                <li class="vc__nada">{{ t('carpetaVacia') }}</li>
+              }
+            </ul>
+          }
+          <ng-template #opcion let-img>
+            <button
+              type="button"
+              class="vc__opcion"
+              [disabled]="!preparada(img.id)"
+              [attr.aria-pressed]="img.id === imagenId()"
+              (click)="elegir(img.id)"
+            >
+              <veta-miniatura [imagen]="img" />
+              <span>{{ img.nombre }}</span>
+            </button>
+          </ng-template>
           <div np-modal-actions>
             <input
               #fichero
@@ -155,6 +216,42 @@ import { Subidas } from './subidas';
       font: inherit;
       font-size: var(--np-text-sm);
       cursor: pointer;
+    }
+    veta-buscador-galeria {
+      display: block;
+      margin-block-end: var(--np-space-3);
+    }
+    .vc__atajos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--np-space-2);
+      margin-block-end: var(--np-space-3);
+    }
+    .vc__atajos button {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      min-block-size: var(--np-tap-target);
+      padding-inline: var(--np-space-3);
+      border: 1px dashed var(--np-surface-text-muted);
+      border-radius: var(--np-radius-full);
+      background: var(--np-surface-surface-alt);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .vc__grupo h3 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--np-space-2);
+      margin: var(--np-space-4) 0 0;
+      font-size: var(--np-text-base);
+    }
+    .vc__grupo h3 small {
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
+      font-weight: var(--np-weight-normal);
     }
     .vc__carpetas {
       display: flex;
@@ -222,6 +319,7 @@ import { Subidas } from './subidas';
 })
 export class CampoImagen {
   private readonly store = inject(GaleriaStore);
+  private readonly bodas = inject(BodasStore, { optional: true });
 
   readonly etiqueta = input.required<string>();
   readonly imagenId = input<string | null>(null);
@@ -232,6 +330,70 @@ export class CampoImagen {
   readonly obligatoria = input(false);
 
   readonly cambio = output<string | null>();
+
+  protected readonly filtro = signal<FiltroGaleria>(SIN_FILTRO_GALERIA);
+  protected readonly buscando = computed(() => filtroGaleriaPuesto(this.filtro()));
+  private readonly bodasPorCarpeta = computed(() => bodasDeCarpetas(this.bodas?.bodas() ?? []));
+  protected readonly haciendas = computed(() =>
+    lugaresConImagenes(
+      this.store.carpetas(),
+      this.store.imagenes(),
+      this.bodasPorCarpeta(),
+      'hacienda',
+    ),
+  );
+  protected readonly iglesias = computed(() =>
+    lugaresConImagenes(
+      this.store.carpetas(),
+      this.store.imagenes(),
+      this.bodasPorCarpeta(),
+      'iglesia',
+    ),
+  );
+  protected readonly encontradas = computed(() =>
+    this.buscando()
+      ? buscarEnGaleria(
+          this.store.carpetas(),
+          this.store.imagenes(),
+          this.bodasPorCarpeta(),
+          this.filtro(),
+        )
+      : [],
+  );
+
+  /** «Acuarelas de la Hacienda X»: la hacienda y la iglesia de esta boda, si tienen. */
+  protected readonly atajos = computed(() => {
+    const boda = this.bodasPorCarpeta().get(this.carpetaBoda());
+    if (!boda) return [];
+    const de = (lista: readonly { id: string; nombre: string; n: number }[], id: string | null) =>
+      id ? lista.find((l) => l.id === id) : undefined;
+    const hacienda = de(this.haciendas(), boda.haciendaId);
+    const iglesia = de(this.iglesias(), boda.iglesiaId);
+    return [
+      ...(hacienda
+        ? [
+            {
+              clave: 'h',
+              icono: 'tent' as const,
+              nombre: hacienda.nombre,
+              n: hacienda.n,
+              filtro: { ...SIN_FILTRO_GALERIA, haciendaId: hacienda.id },
+            },
+          ]
+        : []),
+      ...(iglesia
+        ? [
+            {
+              clave: 'i',
+              icono: 'church' as const,
+              nombre: iglesia.nombre,
+              n: iglesia.n,
+              filtro: { ...SIN_FILTRO_GALERIA, iglesiaId: iglesia.id },
+            },
+          ]
+        : []),
+    ];
+  });
 
   protected readonly abierto = signal(false);
   protected readonly elegida = signal<string | null>(null);
@@ -259,8 +421,13 @@ export class CampoImagen {
     return c ? this.store.enCarpeta(c) : [];
   });
 
+  protected conTexto(v: string | null): boolean {
+    return !!v;
+  }
+
   protected abrir(): void {
     this.elegida.set(null);
+    this.filtro.set(SIN_FILTRO_GALERIA);
     this.abierto.set(true);
   }
 
@@ -283,6 +450,7 @@ export class CampoImagen {
     const carpeta = await this.store.carpetaDeBoda(this.weddingId(), this.nombreBoda());
     if (!carpeta) return;
     this.elegida.set(carpeta);
+    this.filtro.set(SIN_FILTRO_GALERIA);
     // No se elige sola: hay que esperar a que el servidor la procese, y se ve
     // en la rejilla cómo pasa de «Procesando» a lista.
     await this.store.subir(ficheros, carpeta);

@@ -555,7 +555,26 @@
     "terminando": "Terminando…",
     "tarda": "Está tardando demasiado",
     "reintentar": "Reintentar",
-    "reintentando": "Reintentando…"
+    "reintentando": "Reintentando…",
+    "buscar": {
+      "titulo": "Buscar en la galería",
+      "texto": "Buscar por novios, carpeta o nombre",
+      "hacienda": "Hacienda",
+      "iglesia": "Iglesia",
+      "todasHaciendas": "Todas las haciendas",
+      "todasIglesias": "Todas las iglesias",
+      "quitar": "Quitar filtros",
+      "resultado": {
+        "una": "1 imagen",
+        "varias": "{{ n }} imágenes",
+        "enUna": "en 1 carpeta",
+        "enVarias": "en {{ n }} carpetas"
+      },
+      "abrirCarpeta": "Abrir la carpeta",
+      "nada": "No hay ninguna imagen que encaje",
+      "nadaTexto": "Prueba con otra hacienda o iglesia, o escribe otra cosa. Solo se encuentran por lugar las imágenes de las carpetas de cada boda.",
+      "atajo": "Acuarelas de {{ lugar }} ({{ n }})"
+    }
   },
   "publico": {
     "programa": "Programa de la boda",

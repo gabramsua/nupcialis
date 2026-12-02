@@ -164,4 +164,19 @@ describe('la galería de Carmen', () => {
     await asentar();
     expect(puerta.reprocesadas.length).toBe(1);
   });
+
+  it('el buscador encuentra imágenes de todas las carpetas y lleva a la suya', async () => {
+    const { raiz, asentar, boton } = await montar();
+    const caja = raiz.querySelector<HTMLInputElement>('veta-buscador-galeria input[type=search]');
+    if (!caja) throw new Error('sin buscador');
+    caja.value = 'telmo';
+    caja.dispatchEvent(new Event('input'));
+    await asentar();
+    expect(raiz.textContent?.replace(/\s+/g, ' ')).toContain('1 imagen en 1 carpeta');
+    expect(raiz.querySelectorAll('[role="tab"]')).toHaveLength(0);
+    boton('Abrir la carpeta')?.click();
+    await asentar();
+    expect(raiz.querySelectorAll('[role="tab"]').length).toBeGreaterThan(0);
+    expect(caja.isConnected ? caja.value : '').toBe('');
+  });
 });

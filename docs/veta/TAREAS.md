@@ -318,3 +318,13 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] `/dev/respuestas`: el explorador con cuarenta respuestas inventadas.
 - [ ] Gabriel: `npm run deploy:veta:functions` (por `mapsTo`) y probarlo con la boda
       de prueba.
+
+## Iteración: buscar acuarelas en la galería
+
+- [x] Buscador en la Galería y en el selector «Elegir» de cada boda: texto libre
+      (novios, carpeta, nombre de la imagen, lugares), hacienda e iglesia. El lugar
+      sale de la boda de cada carpeta (`boda-<id>`); solo se ofrecen los lugares con
+      imágenes, con cuántas. Los resultados van agrupados por carpeta con su fecha,
+      hacienda e iglesia, y «Abrir la carpeta».
+- [x] En «Elegir», atajos a las acuarelas de la hacienda y la iglesia de esa boda.
+- [x] `/dev/galeria`: galería y selector con carpetas y acuarelas inventadas.

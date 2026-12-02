@@ -20,4 +20,10 @@ export const devRoutes: Routes = [
     providers: [provideTranslocoScope('veta'), provideIconSprite('panel')],
     loadComponent: () => import('./respuestas-de-muestra').then((m) => m.RespuestasDeMuestra),
   },
+  {
+    // La galería de Carmen con su buscador, con carpetas y acuarelas inventadas.
+    path: 'galeria',
+    providers: [provideTranslocoScope('veta'), provideIconSprite('panel')],
+    loadComponent: () => import('./galeria-de-muestra').then((m) => m.GaleriaDeMuestra),
+  },
 ];

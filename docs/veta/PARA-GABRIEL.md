@@ -142,7 +142,8 @@ Abre las herramientas del navegador en modo móvil (360–430 px) para lo que ve
 los invitados.
 
 `http://localhost:4300/dev/respuestas` enseña la página de respuestas de los novios
-con cuarenta respuestas inventadas (también sin Firebase).
+con cuarenta respuestas inventadas (también sin Firebase). Y `/dev/galeria`, la galería con
+su buscador y el selector «Elegir» de una boda.
 
 ## 2. Vercel: Veta y Nupcialis, sin pisarse (V-13)
 

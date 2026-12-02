@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -9,9 +10,19 @@ import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
+import {
+  SIN_FILTRO_GALERIA,
+  bodasDeCarpetas,
+  buscarEnGaleria,
+  filtroGaleriaPuesto,
+  lugaresConImagenes,
+  type FiltroGaleria,
+} from '../../../dominio/busqueda-galeria';
 import { nombreDeCarpeta, type Imagen, type UsoDeImagen } from '../../../dominio/galeria';
 import { fechaLarga } from '../bodas/lista-bodas';
+import { BodasStore } from '../bodas/bodas.store';
 import { UsosEnBodas } from '../compartidos/usos-en-bodas';
+import { BuscadorGaleria } from './buscador-galeria';
 import { Miniatura } from './miniatura';
 import { Subidas } from './subidas';
 
@@ -39,6 +50,8 @@ export const SIN_CARPETA = '';
     Miniatura,
     Subidas,
     UsosEnBodas,
+    BuscadorGaleria,
+    NgTemplateOutlet,
   ],
   providers: [GaleriaStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,181 +64,258 @@ export const SIN_CARPETA = '';
         <np-alert status="declined" [heading]="t('fallo.' + f)" />
       }
 
-      <div class="vg__carpetas" role="tablist" [attr.aria-label]="t('carpetas')">
-        @for (c of pestanas(); track c.id) {
-          <button
-            type="button"
-            role="tab"
-            class="vg__carpeta"
-            [attr.aria-selected]="carpeta() === c.id"
-            (click)="elegir(c.id)"
-          >
-            <np-icon name="folder-simple" [weight]="carpeta() === c.id ? 'fill' : 'regular'" />
-            {{ c.nombre || t('sinCarpeta') }}
-            <small>{{ store.enCarpeta(c.id).length }}</small>
-          </button>
-        }
-        @if (creando()) {
-          <form class="vg__nueva" (submit)="$event.preventDefault(); crearCarpeta()">
-            <input
-              npInput
-              [value]="nombreNueva()"
-              (input)="nombreNueva.set(valor($event))"
-              [placeholder]="t('nombreCarpeta')"
-              [attr.aria-label]="t('nombreCarpeta')"
-            />
-            <button npButton size="sm" type="submit" [disabled]="!nombreValido()">
-              {{ t('crear') }}
-            </button>
-            <button npButton size="sm" variant="ghost" type="button" (click)="creando.set(false)">
-              {{ t('cancelar') }}
-            </button>
-          </form>
-        } @else {
-          <button npButton size="sm" variant="ghost" type="button" (click)="creando.set(true)">
-            <np-icon name="plus" />
-            {{ t('nuevaCarpeta') }}
-          </button>
-        }
-      </div>
+      @if (store.imagenes().length > 0) {
+        <veta-buscador-galeria
+          [(filtro)]="filtro"
+          [haciendas]="haciendas()"
+          [iglesias]="iglesias()"
+        />
+      }
 
-      @if (carpetaActual(); as c) {
-        <div class="vg__barra">
-          @if (renombrandoCarpeta()) {
-            <form class="vg__nueva" (submit)="$event.preventDefault(); renombrarCarpeta()">
-              <input
-                npInput
-                [value]="nombreNueva()"
-                (input)="nombreNueva.set(valor($event))"
-                [attr.aria-label]="t('nombreCarpeta')"
-              />
-              <button npButton size="sm" type="submit" [disabled]="!nombreValido()">
-                {{ t('guardar') }}
-              </button>
+      @if (buscando()) {
+        <p class="vg__cuantas" aria-live="polite">
+          {{
+            t(totalEncontradas() === 1 ? 'buscar.resultado.una' : 'buscar.resultado.varias', {
+              n: totalEncontradas(),
+            })
+          }}
+          {{
+            t(encontradas().length === 1 ? 'buscar.resultado.enUna' : 'buscar.resultado.enVarias', {
+              n: encontradas().length,
+            })
+          }}
+        </p>
+        @for (g of encontradas(); track g.carpeta.id) {
+          <section class="vg__grupo">
+            <header class="vg__grupo-cabecera">
+              <div>
+                <h2>
+                  <np-icon name="folder-simple" />
+                  {{ g.carpeta.nombre || t('sinCarpeta') }}
+                </h2>
+                @if (g.boda; as b) {
+                  <p class="vg__grupo-datos">
+                    @if (b.fecha) {
+                      <span><np-icon name="calendar" /> {{ fecha(b.fecha) }}</span>
+                    }
+                    @if (b.haciendaNombre) {
+                      <span><np-icon name="tent" /> {{ b.haciendaNombre }}</span>
+                    }
+                    @if (b.iglesiaNombre) {
+                      <span><np-icon name="church" /> {{ b.iglesiaNombre }}</span>
+                    }
+                  </p>
+                }
+              </div>
               <button
                 npButton
                 size="sm"
                 variant="ghost"
                 type="button"
-                (click)="renombrandoCarpeta.set(false)"
+                (click)="abrirCarpeta(g.carpeta.id)"
               >
+                {{ t('buscar.abrirCarpeta') }}
+                <np-icon name="arrow-right" />
+              </button>
+            </header>
+            <ul class="vg__rejilla">
+              @for (img of g.imagenes; track img.id) {
+                <li class="vg__tarjeta">
+                  <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: img }" />
+                </li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <np-empty-state
+            icon="magnifying-glass"
+            [title]="t('buscar.nada')"
+            [description]="t('buscar.nadaTexto')"
+          />
+        }
+      } @else {
+        <div class="vg__carpetas" role="tablist" [attr.aria-label]="t('carpetas')">
+          @for (c of pestanas(); track c.id) {
+            <button
+              type="button"
+              role="tab"
+              class="vg__carpeta"
+              [attr.aria-selected]="carpeta() === c.id"
+              (click)="elegir(c.id)"
+            >
+              <np-icon name="folder-simple" [weight]="carpeta() === c.id ? 'fill' : 'regular'" />
+              {{ c.nombre || t('sinCarpeta') }}
+              <small>{{ store.enCarpeta(c.id).length }}</small>
+            </button>
+          }
+          @if (creando()) {
+            <form class="vg__nueva" (submit)="$event.preventDefault(); crearCarpeta()">
+              <input
+                npInput
+                [value]="nombreNueva()"
+                (input)="nombreNueva.set(valor($event))"
+                [placeholder]="t('nombreCarpeta')"
+                [attr.aria-label]="t('nombreCarpeta')"
+              />
+              <button npButton size="sm" type="submit" [disabled]="!nombreValido()">
+                {{ t('crear') }}
+              </button>
+              <button npButton size="sm" variant="ghost" type="button" (click)="creando.set(false)">
                 {{ t('cancelar') }}
               </button>
             </form>
           } @else {
-            <button npButton variant="primary" type="button" (click)="fichero.click()">
-              <np-icon name="upload-simple" />
-              {{ t('subir') }}
-            </button>
-            <button
-              npButton
-              variant="ghost"
-              size="sm"
-              type="button"
-              (click)="empezarRenombrarCarpeta(c.nombre)"
-            >
-              <np-icon name="pencil-simple" />
-              {{ t('renombrarCarpeta') }}
-            </button>
-            <button
-              npButton
-              variant="ghost"
-              size="sm"
-              type="button"
-              [disabled]="imagenesActuales().length > 0"
-              [attr.title]="imagenesActuales().length > 0 ? t('borrarCarpetaLlena') : null"
-              (click)="borrarCarpeta(c.id)"
-            >
-              <np-icon name="trash" />
-              {{ t('borrarCarpeta') }}
+            <button npButton size="sm" variant="ghost" type="button" (click)="creando.set(true)">
+              <np-icon name="plus" />
+              {{ t('nuevaCarpeta') }}
             </button>
           }
-          <input
-            #fichero
-            type="file"
-            accept="image/png,image/jpeg"
-            multiple
-            hidden
-            (change)="subirDesde($event)"
-          />
         </div>
-        <p class="vg__pista">{{ t('pista') }}</p>
+
+        @if (carpetaActual(); as c) {
+          <div class="vg__barra">
+            @if (renombrandoCarpeta()) {
+              <form class="vg__nueva" (submit)="$event.preventDefault(); renombrarCarpeta()">
+                <input
+                  npInput
+                  [value]="nombreNueva()"
+                  (input)="nombreNueva.set(valor($event))"
+                  [attr.aria-label]="t('nombreCarpeta')"
+                />
+                <button npButton size="sm" type="submit" [disabled]="!nombreValido()">
+                  {{ t('guardar') }}
+                </button>
+                <button
+                  npButton
+                  size="sm"
+                  variant="ghost"
+                  type="button"
+                  (click)="renombrandoCarpeta.set(false)"
+                >
+                  {{ t('cancelar') }}
+                </button>
+              </form>
+            } @else {
+              <button npButton variant="primary" type="button" (click)="fichero.click()">
+                <np-icon name="upload-simple" />
+                {{ t('subir') }}
+              </button>
+              <button
+                npButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                (click)="empezarRenombrarCarpeta(c.nombre)"
+              >
+                <np-icon name="pencil-simple" />
+                {{ t('renombrarCarpeta') }}
+              </button>
+              <button
+                npButton
+                variant="ghost"
+                size="sm"
+                type="button"
+                [disabled]="imagenesActuales().length > 0"
+                [attr.title]="imagenesActuales().length > 0 ? t('borrarCarpetaLlena') : null"
+                (click)="borrarCarpeta(c.id)"
+              >
+                <np-icon name="trash" />
+                {{ t('borrarCarpeta') }}
+              </button>
+            }
+            <input
+              #fichero
+              type="file"
+              accept="image/png,image/jpeg"
+              multiple
+              hidden
+              (change)="subirDesde($event)"
+            />
+          </div>
+          <p class="vg__pista">{{ t('pista') }}</p>
+        }
+
+        <veta-subidas />
+
+        <div
+          class="vg__zona"
+          [class.vg__zona--encima]="encima()"
+          (dragover)="$event.preventDefault(); encima.set(!!carpetaActual())"
+          (dragleave)="encima.set(false)"
+          (drop)="soltar($event)"
+        >
+          @if (store.cargada() && pestanas().length === 0) {
+            <np-empty-state icon="images" [title]="t('vacia')" [description]="t('vaciaTexto')" />
+          } @else if (store.cargada() && imagenesActuales().length === 0) {
+            <np-empty-state
+              icon="images"
+              [title]="t('carpetaVacia')"
+              [description]="t('arrastra')"
+            />
+          }
+          <ul class="vg__rejilla">
+            @for (img of imagenesActuales(); track img.id) {
+              <li class="vg__tarjeta">
+                <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: img }" />
+              </li>
+            }
+          </ul>
+        </div>
       }
 
-      <veta-subidas />
-
-      <div
-        class="vg__zona"
-        [class.vg__zona--encima]="encima()"
-        (dragover)="$event.preventDefault(); encima.set(!!carpetaActual())"
-        (dragleave)="encima.set(false)"
-        (drop)="soltar($event)"
-      >
-        @if (store.cargada() && pestanas().length === 0) {
-          <np-empty-state icon="images" [title]="t('vacia')" [description]="t('vaciaTexto')" />
-        } @else if (store.cargada() && imagenesActuales().length === 0) {
-          <np-empty-state icon="images" [title]="t('carpetaVacia')" [description]="t('arrastra')" />
-        }
-        <ul class="vg__rejilla">
-          @for (img of imagenesActuales(); track img.id) {
-            <li class="vg__tarjeta">
-              <veta-miniatura [imagen]="img" />
-              @if (renombrando() === img.id) {
-                <form class="vg__nueva" (submit)="$event.preventDefault(); renombrar(img)">
-                  <input
-                    npInput
-                    [value]="nombreNueva()"
-                    (input)="nombreNueva.set(valor($event))"
-                    [attr.aria-label]="t('nombreImagen')"
-                  />
-                  <button npButton size="sm" type="submit" [disabled]="nombreNueva().trim() === ''">
-                    {{ t('guardar') }}
-                  </button>
-                </form>
-              } @else {
-                <p class="vg__nombre" [title]="img.nombre">{{ img.nombre }}</p>
-                @if (img.ancho && img.alto) {
-                  <p class="vg__datos">
-                    {{ img.ancho }} × {{ img.alto }} · {{ megas(img.bytes) }} MB
-                  </p>
-                }
-              }
-              <div class="vg__acciones">
-                <button
-                  type="button"
-                  (click)="renombrando.set(img.id); nombreNueva.set(img.nombre)"
-                  [attr.aria-label]="t('renombrar', { nombre: img.nombre })"
-                >
-                  <np-icon name="pencil-simple" />
-                </button>
-                @if (store.carpetas().length > 1) {
-                  <label class="vg__mover">
-                    <np-icon name="folder-simple" />
-                    <select
-                      [attr.aria-label]="t('mover', { nombre: img.nombre })"
-                      (change)="mover(img, valor($event))"
-                    >
-                      <option value="" disabled selected>{{ t('moverA') }}</option>
-                      @for (c of store.carpetas(); track c.id) {
-                        @if (c.id !== img.carpetaId) {
-                          <option [value]="c.id">{{ c.nombre }}</option>
-                        }
-                      }
-                    </select>
-                  </label>
-                }
-                <button
-                  type="button"
-                  (click)="pedirBorrar(img)"
-                  [attr.aria-label]="t('borrar', { nombre: img.nombre })"
-                >
-                  <np-icon name="trash" />
-                </button>
-              </div>
-            </li>
+      <ng-template #tarjeta let-img>
+        <veta-miniatura [imagen]="img" />
+        @if (renombrando() === img.id) {
+          <form class="vg__nueva" (submit)="$event.preventDefault(); renombrar(img)">
+            <input
+              npInput
+              [value]="nombreNueva()"
+              (input)="nombreNueva.set(valor($event))"
+              [attr.aria-label]="t('nombreImagen')"
+            />
+            <button npButton size="sm" type="submit" [disabled]="nombreNueva().trim() === ''">
+              {{ t('guardar') }}
+            </button>
+          </form>
+        } @else {
+          <p class="vg__nombre" [title]="img.nombre">{{ img.nombre }}</p>
+          @if (img.ancho && img.alto) {
+            <p class="vg__datos">{{ img.ancho }} × {{ img.alto }} · {{ megas(img.bytes) }} MB</p>
           }
-        </ul>
-      </div>
+        }
+        <div class="vg__acciones">
+          <button
+            type="button"
+            (click)="renombrando.set(img.id); nombreNueva.set(img.nombre)"
+            [attr.aria-label]="t('renombrar', { nombre: img.nombre })"
+          >
+            <np-icon name="pencil-simple" />
+          </button>
+          @if (store.carpetas().length > 1) {
+            <label class="vg__mover">
+              <np-icon name="folder-simple" />
+              <select
+                [attr.aria-label]="t('mover', { nombre: img.nombre })"
+                (change)="mover(img, valor($event))"
+              >
+                <option value="" disabled selected>{{ t('moverA') }}</option>
+                @for (c of store.carpetas(); track c.id) {
+                  @if (c.id !== img.carpetaId) {
+                    <option [value]="c.id">{{ c.nombre }}</option>
+                  }
+                }
+              </select>
+            </label>
+          }
+          <button
+            type="button"
+            (click)="pedirBorrar(img)"
+            [attr.aria-label]="t('borrar', { nombre: img.nombre })"
+          >
+            <np-icon name="trash" />
+          </button>
+        </div>
+      </ng-template>
 
       @if (borrando(); as img) {
         <np-modal
@@ -300,6 +390,43 @@ export const SIN_CARPETA = '';
     .vg__carpeta small {
       color: var(--np-surface-text-muted);
     }
+    .vg__cuantas {
+      margin: 0;
+      font-weight: var(--np-weight-medium);
+    }
+    .vg__grupo {
+      display: grid;
+      gap: var(--np-space-3);
+      padding-block-start: var(--np-space-4);
+      border-block-start: 1px solid var(--np-surface-border);
+    }
+    .vg__grupo-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--np-space-2);
+    }
+    .vg__grupo-cabecera h2 {
+      display: flex;
+      align-items: center;
+      gap: var(--np-space-2);
+      margin: 0;
+      font-size: var(--np-text-lg);
+    }
+    .vg__grupo-datos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--np-space-1) var(--np-space-3);
+      margin: var(--np-space-1) 0 0;
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
+    }
+    .vg__grupo-datos span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--np-space-1);
+    }
     .vg__zona {
       min-block-size: 12rem;
       padding: var(--np-space-2);
@@ -372,6 +499,41 @@ export const SIN_CARPETA = '';
 })
 export class PantallaGaleria {
   protected readonly store = inject(GaleriaStore);
+  /** Opcional: sin ella (las pruebas) se busca solo por texto. */
+  private readonly bodas = inject(BodasStore, { optional: true });
+
+  protected readonly filtro = signal<FiltroGaleria>(SIN_FILTRO_GALERIA);
+  protected readonly buscando = computed(() => filtroGaleriaPuesto(this.filtro()));
+  private readonly bodasPorCarpeta = computed(() => bodasDeCarpetas(this.bodas?.bodas() ?? []));
+  protected readonly haciendas = computed(() =>
+    lugaresConImagenes(
+      this.store.carpetas(),
+      this.store.imagenes(),
+      this.bodasPorCarpeta(),
+      'hacienda',
+    ),
+  );
+  protected readonly iglesias = computed(() =>
+    lugaresConImagenes(
+      this.store.carpetas(),
+      this.store.imagenes(),
+      this.bodasPorCarpeta(),
+      'iglesia',
+    ),
+  );
+  protected readonly encontradas = computed(() =>
+    this.buscando()
+      ? buscarEnGaleria(
+          this.store.carpetas(),
+          this.store.imagenes(),
+          this.bodasPorCarpeta(),
+          this.filtro(),
+        )
+      : [],
+  );
+  protected readonly totalEncontradas = computed(() =>
+    this.encontradas().reduce((n, g) => n + g.imagenes.length, 0),
+  );
 
   protected readonly elegida = signal<string | null>(null);
   protected readonly creando = signal(false);
@@ -413,6 +575,12 @@ export class PantallaGaleria {
   });
 
   protected readonly nombreValido = computed(() => nombreDeCarpeta(this.nombreNueva()) !== null);
+
+  /** De los resultados a la carpeta, sin filtro: ahí se sube, se mueve y se borra igual. */
+  protected abrirCarpeta(id: string): void {
+    this.filtro.set(SIN_FILTRO_GALERIA);
+    this.elegir(id);
+  }
 
   protected elegir(id: string): void {
     this.elegida.set(id);
