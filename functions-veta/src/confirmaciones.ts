@@ -40,6 +40,10 @@ import {
   leerToken,
 } from '../../projects/veta/src/app/dominio/forma-cifrado';
 import {
+  estadoAdmite,
+  type UsoPublico,
+} from '../../projects/veta/src/app/dominio/estado-para-los-novios';
+import {
   LIMITES,
   decidir,
   leerVentana,
@@ -123,7 +127,7 @@ interface EntradaActivar {
 }
 
 export const vetaActivarRespuestas = onCall<EntradaActivar>(OPCIONES, async (peticion) => {
-  const boda = await bodaDelSlug(peticion.data?.slug);
+  const boda = await bodaDelSlug(peticion.data?.slug, 'activar');
   await limitar(peticion, boda, 'activar', LIMITES.activar);
 
   const codigo = leerToken(peticion.data?.codigo);
@@ -165,7 +169,7 @@ interface EntradaEnlace {
 }
 
 export const vetaLeerRespuestas = onCall<EntradaEnlace>(OPCIONES, async (peticion) => {
-  const boda = await bodaDelSlug(peticion.data?.slug, { tambienBorrador: true });
+  const boda = await bodaDelSlug(peticion.data?.slug, 'leer');
   await limitar(peticion, boda, 'leer', LIMITES.leer);
   const { datos: llaves } = await llavesSiElIdVale(boda, peticion.data?.id);
   const generacion = generacionDe(llaves);
@@ -204,7 +208,7 @@ interface EntradaRegenerar extends EntradaEnlace {
 }
 
 export const vetaRegenerarEnlace = onCall<EntradaRegenerar>(OPCIONES, async (peticion) => {
-  const boda = await bodaDelSlug(peticion.data?.slug, { tambienBorrador: true });
+  const boda = await bodaDelSlug(peticion.data?.slug, 'leer');
   await limitar(peticion, boda, 'leer', LIMITES.leer);
   const { ref } = await llavesSiElIdVale(boda, peticion.data?.id);
 
@@ -227,7 +231,7 @@ interface EntradaFormulario {
 }
 
 export const vetaFormularioAbierto = onCall<EntradaFormulario>(OPCIONES, async (peticion) => {
-  const boda = await bodaDelSlug(peticion.data?.slug);
+  const boda = await bodaDelSlug(peticion.data?.slug, 'invitados');
   const respuestas = await boda.collection('privado').doc('respuestas').get();
   if (!respuestas.exists) return { abierto: false, preguntas: [], clavePublica: null };
 
@@ -254,7 +258,7 @@ interface EntradaEnviar {
 }
 
 export const vetaEnviarRespuesta = onCall<EntradaEnviar>(OPCIONES, async (peticion) => {
-  const boda = await bodaDelSlug(peticion.data?.slug);
+  const boda = await bodaDelSlug(peticion.data?.slug, 'invitados');
   await limitar(peticion, boda, 'enviar', LIMITES.enviar);
 
   const sobre = leerSobre(peticion.data?.sobre);
@@ -293,10 +297,7 @@ function exigirEstudio(peticion: CallableRequest<unknown>): void {
  * novios sí pueden leer y activar antes de publicar (la activación es
  * justamente lo que permite publicar).
  */
-async function bodaDelSlug(
-  valor: unknown,
-  opciones: { tambienBorrador?: boolean } = {},
-): Promise<DocumentReference> {
+async function bodaDelSlug(valor: unknown, uso: UsoPublico): Promise<DocumentReference> {
   const slug = typeof valor === 'string' ? valor.trim().toLowerCase() : '';
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) throw noVale();
 
@@ -305,9 +306,7 @@ async function bodaDelSlug(
   if (typeof weddingId !== 'string') throw noVale();
 
   const boda = db().collection('weddings').doc(weddingId);
-  const status = (await boda.get()).get('status') as unknown;
-  const vale = status === 'active' || (opciones.tambienBorrador === true && status !== undefined);
-  if (!vale) throw noVale();
+  if (!estadoAdmite((await boda.get()).get('status'), uso)) throw noVale();
   return boda;
 }
 

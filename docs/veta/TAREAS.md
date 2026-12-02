@@ -295,3 +295,12 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Fuera el `RouterLink` que sobraba en `portada-boda.ts`.
 - [ ] Gabriel: «No hemos podido verificar el navegador» en local es App Check del
       subdominio de la boda (PARA-GABRIEL §1, paso 3).
+
+## Iteración: el QR no activaba nunca
+
+- [x] `vetaActivarRespuestas` exigía la boda publicada, pero con la confirmación
+      visible no se puede publicar sin activar (V-14): el QR respondía siempre «Este
+      código ya no vale». Ahora activa en borrador o publicada (no archivada). La
+      regla de cada función está en `dominio/estado-para-los-novios.ts`, con test.
+- [ ] Gabriel: `npm run deploy:veta:functions` y volver a escanear el mismo QR (no
+      se gastó: el servidor lo rechazaba antes de mirarlo).
