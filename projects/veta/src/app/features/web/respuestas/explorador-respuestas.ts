@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   computed,
-  effect,
   inject,
   input,
   signal,
@@ -13,6 +12,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import type { Pregunta } from '@nupcialis/core/rsvp/rsvp-gateway';
 import type { NpIconName } from '@nupcialis/design-system/icons/icon-name.generated';
+import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { descargarXlsx } from '@nupcialis/features/panel/invitados/exportar-xlsx';
 
@@ -22,18 +22,12 @@ import {
   SI,
   SIN_FILTROS,
   SIN_RESPUESTA,
-  alternar,
-  atajo,
-  atajoPuesto,
   construirTabla,
-  cuantosFiltros,
-  facetas,
   filtrar,
   normalizar,
   ordenar,
   resumir,
   type Columna,
-  type Faceta,
   type Fila,
   type Filtros,
   type Orden,
@@ -58,49 +52,51 @@ const ICONO_DE_ROL: Readonly<Record<Rol, NpIconName>> = {
 type Tono = 'neutro' | 'si' | 'no' | 'ojo';
 
 interface Cifra {
-  readonly clave: 'personas' | 'vienen' | 'noVienen' | 'autobus' | 'alojamiento' | 'alergias';
+  /** `personas`, `vienen`, `noVienen`, `autobus`, `alojamiento`, `alergias` o `menu:<opción>`. */
+  readonly clave: string;
+  readonly texto: string;
   readonly n: number;
   readonly icono: NpIconName;
   readonly tono: Tono;
-  /** El filtro que pone al pulsarla. `null`: quita todos. */
+  /** El filtro que pone. `null`: todas. */
   readonly filtro: { readonly id: string; readonly valores: readonly string[] } | null;
 }
 
 /**
  * Lo que ven los novios al abrir su enlace: **quién**, no solo cuántos.
  *
- * Arriba, las cifras que importan (vienen, no vienen, autobús, alergias) y
- * cada una es un atajo que filtra la lista. Debajo, un buscador que mira todas
- * las respuestas, filtros por cualquier pregunta con lo que quedaría al
- * elegir cada opción, y la lista de personas. En el resumen, cada número se
+ * Arriba, un botón por grupo —vienen, no vienen, autobús, alojamiento,
+ * alergias y cada menú—, uno cada vez: no hay filtros que combinar (Gabriel,
+ * 2026-12-03). Un buscador para encontrar a alguien. Debajo, la lista: tabla
+ * con todas las preguntas en el ordenador, tarjetas en el móvil. Tocar un
+ * nombre abre todas sus respuestas en un popup. En el resumen, cada número se
  * abre en los nombres que hay detrás.
- *
- * En el móvil los filtros se abren en una hoja a pantalla completa; en el
- * ordenador van a la izquierda, siempre a la vista, y la lista es una tabla
- * con todas las preguntas.
  */
 @Component({
   selector: 'veta-explorador-respuestas',
-  imports: [TranslocoDirective, NpIcon, NgTemplateOutlet],
+  imports: [TranslocoDirective, NpIcon, NgTemplateOutlet, NpModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'hoja.set(false)' },
   template: `
     <section class="ex" *transloco="let t; prefix: 'veta.respuestas.ex'">
-      <!-- Las cifras: cada una filtra la lista. -->
+      <!--
+        Botones, uno cada vez: quiénes vienen, quiénes no, quiénes van en
+        autobús… Nada de combinar filtros (Gabriel, 2026-12-03): los novios no
+        son expertos, y por eso piden a otros que les hagan la web.
+      -->
       <div class="ex__cifras" role="group" [attr.aria-label]="t('cifras.aria')">
         @for (c of cifras(); track c.clave) {
           <button
             type="button"
             class="ex__cifra"
             [class]="'ex__cifra--' + c.tono"
-            [attr.aria-pressed]="cifraPuesta(c)"
-            (click)="pulsarCifra(c)"
+            [attr.aria-pressed]="elegida() === c.clave"
+            (click)="elegir(c.clave)"
           >
             <span class="ex__cifra-icono">
-              <np-icon [name]="c.icono" [weight]="cifraPuesta(c) ? 'fill' : 'regular'" />
+              <np-icon [name]="c.icono" [weight]="elegida() === c.clave ? 'fill' : 'regular'" />
             </span>
             <strong class="ex__cifra-n">{{ c.n }}</strong>
-            <span class="ex__cifra-texto">{{ t('cifras.' + c.clave, { n: c.n }) }}</span>
+            <span class="ex__cifra-texto">{{ c.texto }}</span>
           </button>
         }
       </div>
@@ -119,7 +115,7 @@ interface Cifra {
         </div>
       }
 
-      <!-- Buscador y botón de filtros (este, solo en el móvil). -->
+      <!-- Para encontrar a alguien por su nombre o por lo que contestó. -->
       <div class="ex__barra">
         <label class="ex__buscar">
           <np-icon name="magnifying-glass" />
@@ -143,100 +139,9 @@ interface Cifra {
             </button>
           }
         </label>
-        @if (!ancho()) {
-          <button type="button" class="ex__boton ex__boton--filtros" (click)="hoja.set(true)">
-            <np-icon name="sliders-horizontal" />
-            {{ t('filtros.abrir') }}
-            @if (nFiltros() > 0) {
-              <span class="ex__insignia">{{ nFiltros() }}</span>
-            }
-          </button>
-        }
       </div>
 
-      <!-- Los filtros puestos, para quitarlos de uno en uno. -->
-      @if (puestos().length > 0) {
-        <ul class="ex__puestos" [attr.aria-label]="t('filtros.puestos')">
-          @for (p of puestos(); track p.id + p.valor) {
-            <li>
-              <button
-                type="button"
-                class="ex__puesto"
-                [attr.aria-label]="t('filtros.quitarUno', { filtro: p.texto })"
-                (click)="quitar(p.id, p.valor)"
-              >
-                {{ p.texto }}
-                <np-icon name="x" />
-              </button>
-            </li>
-          }
-          <li>
-            <button type="button" class="ex__enlace" (click)="limpiar()">
-              {{ t('filtros.quitarTodos') }}
-            </button>
-          </li>
-        </ul>
-      }
-
       <div class="ex__cuerpo">
-        <!-- Filtros: columna en el ordenador, hoja en el móvil. -->
-        @if (ancho() || hoja()) {
-          <aside
-            class="ex__filtros"
-            [class.ex__filtros--hoja]="!ancho()"
-            [attr.role]="ancho() ? null : 'dialog'"
-            [attr.aria-modal]="ancho() ? null : 'true'"
-            [attr.aria-label]="t('filtros.titulo')"
-          >
-            <header class="ex__filtros-cabecera">
-              <h2>{{ t('filtros.titulo') }}</h2>
-              @if (nFiltros() > 0) {
-                <button type="button" class="ex__enlace" (click)="limpiar()">
-                  {{ t('filtros.quitarTodos') }}
-                </button>
-              }
-              @if (!ancho()) {
-                <button
-                  type="button"
-                  class="ex__cerrar"
-                  [attr.aria-label]="t('filtros.cerrar')"
-                  (click)="hoja.set(false)"
-                >
-                  <np-icon name="x" />
-                </button>
-              }
-            </header>
-            <div class="ex__grupos">
-              @for (g of grupos(); track g.columna.id) {
-                <fieldset class="ex__grupo">
-                  <legend>
-                    <np-icon [name]="icono(g.columna)" />
-                    {{ titulo(g.columna) }}
-                  </legend>
-                  @for (f of g.facetas; track f.valor) {
-                    <label class="ex__opcion" [class.ex__opcion--cero]="f.n === 0 && !f.elegida">
-                      <input
-                        type="checkbox"
-                        [checked]="f.elegida"
-                        (change)="alternarValor(g.columna.id, f.valor)"
-                      />
-                      <span class="ex__opcion-texto">{{ etiqueta(g.columna, f) }}</span>
-                      <span class="ex__n">{{ f.n }}</span>
-                    </label>
-                  }
-                </fieldset>
-              }
-            </div>
-            @if (!ancho()) {
-              <footer class="ex__filtros-pie">
-                <button type="button" class="ex__boton ex__boton--lleno" (click)="hoja.set(false)">
-                  {{ t('filtros.ver', { n: visibles().length }) }}
-                </button>
-              </footer>
-            }
-          </aside>
-        }
-
         <div class="ex__resultado">
           <div class="ex__cabecera">
             <p class="ex__cuantos" aria-live="polite">
@@ -312,7 +217,7 @@ interface Cifra {
               <np-icon name="magnifying-glass" />
               <p>{{ t('vacio') }}</p>
               <button type="button" class="ex__boton" (click)="limpiar()">
-                {{ t('filtros.quitarTodos') }}
+                {{ t('verTodos') }}
               </button>
             </div>
           } @else if (vista() === 'resumen') {
@@ -341,16 +246,13 @@ interface Cifra {
                         @if (o.filas.length > 0) {
                           <ul class="ex__nombres">
                             @for (f of o.filas; track f.id) {
-                              <li>{{ f.nombre || t('sinNombre') }}</li>
+                              <li>
+                                <button type="button" class="ex__persona" (click)="abierta.set(f)">
+                                  {{ f.nombre || t('sinNombre') }}
+                                </button>
+                              </li>
                             }
                           </ul>
-                          <button
-                            type="button"
-                            class="ex__enlace"
-                            (click)="verEnLista(r.columna.id, o.valor)"
-                          >
-                            {{ t('resumen.verEnLista') }}
-                          </button>
                         }
                       </details>
                     }
@@ -411,7 +313,9 @@ interface Cifra {
                   @for (f of visibles(); track f.id) {
                     <tr [class.ex__fila--no]="f.asiste === false">
                       <th scope="row">
-                        {{ f.nombre || t('sinNombre') }}
+                        <button type="button" class="ex__persona" (click)="abierta.set(f)">
+                          {{ f.nombre || t('sinNombre') }}
+                        </button>
                         @if (f.repeticiones > 1) {
                           <span class="ex__repetida">{{
                             t('repetida', { n: f.repeticiones })
@@ -459,7 +363,11 @@ interface Cifra {
               @for (f of visibles(); track f.id) {
                 <li class="ex__tarjeta" [class.ex__tarjeta--no]="f.asiste === false">
                   <div class="ex__tarjeta-cabecera">
-                    <h3 class="ex__nombre">{{ f.nombre || t('sinNombre') }}</h3>
+                    <h3 class="ex__nombre">
+                      <button type="button" class="ex__persona" (click)="abierta.set(f)">
+                        {{ f.nombre || t('sinNombre') }}
+                      </button>
+                    </h3>
                     <ng-container *ngTemplateOutlet="estado; context: { $implicit: f }" />
                   </div>
                   @let chips = destacados(f);
@@ -478,35 +386,49 @@ interface Cifra {
                       >
                     </p>
                   }
-                  <details class="ex__mas">
-                    <summary>
-                      {{ t('verTodo') }}
-                      <np-icon class="ex__caret" name="caret-down" />
-                    </summary>
-                    <dl>
-                      @for (c of columnasTabla(); track c.id) {
-                        @if (f.textos[c.id]; as texto) {
-                          <div>
-                            <dt>{{ c.pregunta.label }}</dt>
-                            <dd>{{ texto }}</dd>
-                          </div>
-                        }
-                      }
-                      <div>
-                        <dt>{{ t('columnas.recibida') }}</dt>
-                        <dd>{{ fecha(f.recibida) }}</dd>
-                      </div>
-                    </dl>
-                    @if (f.repeticiones > 1) {
-                      <p class="ex__repetida">{{ t('repetida', { n: f.repeticiones }) }}</p>
-                    }
-                  </details>
                 </li>
               }
             </ul>
           }
         </div>
       </div>
+
+      <!-- Todas las respuestas de una persona, de un vistazo. -->
+      @if (abierta(); as f) {
+        <np-modal [open]="true" [heading]="f.nombre || t('sinNombre')" (closed)="abierta.set(null)">
+          <div class="ex__ficha">
+            <ng-container *ngTemplateOutlet="estado; context: { $implicit: f }" />
+            @if (f.repeticiones > 1) {
+              <span class="ex__repetida">{{ t('repetida', { n: f.repeticiones }) }}</span>
+            }
+          </div>
+          <dl class="ex__todas">
+            @for (c of columnasTabla(); track c.id) {
+              @if (c.rol !== 'asistencia') {
+                <div [class.ex__todas-alergia]="c.rol === 'alergias' && f.textos[c.id]">
+                  <dt>{{ c.pregunta.label }}</dt>
+                  <dd>
+                    @if (f.textos[c.id]; as texto) {
+                      {{ texto }}
+                    } @else {
+                      <span class="ex__guion">{{ t('sinContestar') }}</span>
+                    }
+                  </dd>
+                </div>
+              }
+            }
+            <div>
+              <dt>{{ t('columnas.recibida') }}</dt>
+              <dd>{{ fecha(f.recibida) }}</dd>
+            </div>
+          </dl>
+          <div np-modal-actions>
+            <button type="button" class="ex__boton" (click)="abierta.set(null)">
+              {{ t('cerrar') }}
+            </button>
+          </div>
+        </np-modal>
+      }
 
       <ng-template #estado let-f>
         @switch (f.asiste) {
@@ -536,10 +458,14 @@ export class ExploradorRespuestas {
   readonly abiertas = input.required<readonly RespuestaAbierta[]>();
   readonly slug = input('');
 
-  protected readonly filtros = signal<Filtros>(SIN_FILTROS);
+  /** El botón elegido: uno cada vez. */
+  protected readonly elegida = signal('personas');
+  protected readonly texto = signal('');
+  protected readonly soloUltima = signal(true);
   protected readonly orden = signal<Orden>('nombre');
   protected readonly vista = signal<'lista' | 'resumen'>('lista');
-  protected readonly hoja = signal(false);
+  /** La persona cuyas respuestas se ven en el popup. */
+  protected readonly abierta = signal<Fila | null>(null);
   protected readonly copiado = signal(false);
   protected readonly sinExcel = signal(false);
   protected readonly ancho = signal(false);
@@ -549,13 +475,22 @@ export class ExploradorRespuestas {
   );
   /** Personas: una por nombre si se cuenta solo la última. */
   private readonly personas = computed(() =>
-    filtrar(this.tabla().filas, { ...SIN_FILTROS, soloUltima: this.filtros().soloUltima }),
+    filtrar(this.tabla().filas, { ...SIN_FILTROS, soloUltima: this.soloUltima() }),
   );
   protected readonly total = computed(() => this.personas().length);
+
+  /** El botón elegido, el buscador y las repetidas, juntos. */
+  protected readonly filtros = computed((): Filtros => {
+    const cifra = this.cifras().find((c) => c.clave === this.elegida());
+    return {
+      texto: this.texto(),
+      soloUltima: this.soloUltima(),
+      seleccion: cifra?.filtro ? { [cifra.filtro.id]: cifra.filtro.valores } : {},
+    };
+  });
   protected readonly visibles = computed(() =>
     ordenar(filtrar(this.tabla().filas, this.filtros()), this.orden()),
   );
-  protected readonly nFiltros = computed(() => cuantosFiltros(this.filtros()));
   protected readonly repetidas = computed(
     () =>
       new Set(
@@ -564,17 +499,6 @@ export class ExploradorRespuestas {
           .map((f) => normalizar(f.nombre)),
       ).size,
   );
-
-  /** Las columnas que se filtran: todas menos el nombre, que va por el buscador. */
-  protected readonly grupos = computed(() => {
-    const textos = this.textosDeFiltro();
-    return this.tabla()
-      .columnas.filter((c) => c.rol !== 'nombre')
-      .map((columna) => ({
-        columna,
-        facetas: facetas(columna, this.tabla().filas, this.filtros(), textos),
-      }));
-  });
 
   protected readonly columnasTabla = computed(() =>
     this.tabla().columnas.filter((c) => c.rol !== 'nombre'),
@@ -585,72 +509,55 @@ export class ExploradorRespuestas {
   protected readonly cifras = computed((): readonly Cifra[] => {
     const { porRol } = this.tabla();
     const personas = this.personas();
-    const lista: Cifra[] = [
-      { clave: 'personas', n: personas.length, icono: 'users', tono: 'neutro', filtro: null },
-    ];
     const contar = (c: Columna, valor: string) =>
       personas.filter((f) => (f.valores[c.id] ?? []).includes(valor)).length;
-    if (porRol.asistencia) {
-      const id = porRol.asistencia.id;
-      lista.push(
-        {
-          clave: 'vienen',
-          n: contar(porRol.asistencia, SI),
-          icono: 'check-circle',
-          tono: 'si',
-          filtro: { id, valores: [SI] },
-        },
-        {
-          clave: 'noVienen',
-          n: contar(porRol.asistencia, NO),
-          icono: 'x-circle',
-          tono: 'no',
-          filtro: { id, valores: [NO] },
-        },
-      );
-    }
-    if (porRol.autobus) {
-      lista.push({
-        clave: 'autobus',
-        n: contar(porRol.autobus, SI),
-        icono: 'bus',
+    const cifra = (
+      clave: string,
+      icono: NpIconName,
+      tono: Tono,
+      columna: Columna | undefined,
+      valor: string,
+      texto = this.t(`cifras.${clave}`),
+    ): Cifra[] =>
+      columna
+        ? [
+            {
+              clave,
+              texto,
+              n: contar(columna, valor),
+              icono,
+              tono,
+              filtro: { id: columna.id, valores: [valor] },
+            },
+          ]
+        : [];
+    const menu = porRol.menu;
+    return [
+      {
+        clave: 'personas',
+        texto: this.t('cifras.personas'),
+        n: personas.length,
+        icono: 'users',
         tono: 'neutro',
-        filtro: { id: porRol.autobus.id, valores: [SI] },
-      });
-    }
-    if (porRol.alojamiento) {
-      lista.push({
-        clave: 'alojamiento',
-        n: contar(porRol.alojamiento, SI),
-        icono: 'bed',
-        tono: 'neutro',
-        filtro: { id: porRol.alojamiento.id, valores: [SI] },
-      });
-    }
-    if (porRol.alergias) {
-      lista.push({
-        clave: 'alergias',
-        n: contar(porRol.alergias, CON_RESPUESTA),
-        icono: 'warning',
-        tono: 'ojo',
-        filtro: { id: porRol.alergias.id, valores: [CON_RESPUESTA] },
-      });
-    }
-    return lista;
-  });
-
-  /** Los filtros puestos, con su texto: «Menú: Vegano». */
-  protected readonly puestos = computed(() => {
-    const columnas = this.tabla().columnas;
-    return Object.entries(this.filtros().seleccion).flatMap(([id, valores]) => {
-      const c = columnas.find((x) => x.id === id);
-      if (!c) return [];
-      return valores.map((valor) => ({
-        id,
-        valor,
-        texto: `${this.titulo(c)}: ${this.etiquetaValor(c, valor, c.opciones.find((o) => o.valor === valor)?.etiqueta ?? valor)}`,
-      }));
-    });
+        filtro: null,
+      },
+      ...cifra('vienen', 'check-circle', 'si', porRol.asistencia, SI),
+      ...cifra('noVienen', 'x-circle', 'no', porRol.asistencia, NO),
+      ...cifra('autobus', 'bus', 'neutro', porRol.autobus, SI),
+      ...cifra('alojamiento', 'bed', 'neutro', porRol.alojamiento, SI),
+      ...cifra('alergias', 'warning', 'ojo', porRol.alergias, CON_RESPUESTA),
+      // Un botón por menú: cuántos de cada para el catering.
+      ...(menu?.opciones ?? []).flatMap((o) =>
+        cifra(
+          `menu:${o.valor}`,
+          'fork-knife',
+          'neutro',
+          menu,
+          o.valor,
+          this.t('cifras.menu', { menu: o.etiqueta }),
+        ),
+      ),
+    ];
   });
 
   constructor() {
@@ -658,64 +565,35 @@ export class ExploradorRespuestas {
     const consulta = ventana?.matchMedia?.('(min-width: 60rem)');
     if (consulta) {
       this.ancho.set(consulta.matches);
-      const cambio = (e: MediaQueryListEvent) => {
-        this.ancho.set(e.matches);
-        if (e.matches) this.hoja.set(false);
-      };
+      const cambio = (e: MediaQueryListEvent) => this.ancho.set(e.matches);
       consulta.addEventListener('change', cambio);
       inject(DestroyRef).onDestroy(() => consulta.removeEventListener('change', cambio));
     }
-    // Con la hoja de filtros abierta, la página de detrás no se mueve.
-    effect(() => {
-      this.documento.body.style.overflow = this.hoja() ? 'hidden' : '';
-    });
   }
 
   // ── Acciones ──────────────────────────────────────────────────────────────
 
   protected buscar(texto: string): void {
-    this.filtros.update((f) => ({ ...f, texto }));
+    this.texto.set(texto);
   }
 
-  protected alternarValor(id: string, valor: string): void {
-    this.filtros.update((f) => alternar(f, id, valor));
-  }
-
-  protected quitar(id: string, valor: string): void {
-    this.alternarValor(id, valor);
+  /** Elige un botón; pulsarlo otra vez vuelve a «todas». */
+  protected elegir(clave: string): void {
+    this.elegida.set(this.elegida() === clave ? 'personas' : clave);
+    this.vista.set('lista');
   }
 
   protected limpiar(): void {
-    this.filtros.update((f) => ({ ...SIN_FILTROS, soloUltima: f.soloUltima }));
+    this.elegida.set('personas');
+    this.texto.set('');
   }
 
   protected alternarRepetidas(): void {
-    this.filtros.update((f) => ({ ...f, soloUltima: !f.soloUltima }));
+    this.soloUltima.update((v) => !v);
   }
 
   protected ordenarPor(valor: string): void {
     if (valor === 'nombre' || valor === 'recientes' || valor === 'antiguas') this.orden.set(valor);
-  }
-
-  protected cifraPuesta(c: Cifra): boolean {
-    return c.filtro
-      ? atajoPuesto(this.filtros(), c.filtro.id, c.filtro.valores)
-      : this.nFiltros() === 0 && this.filtros().texto === '';
-  }
-
-  protected pulsarCifra(c: Cifra): void {
-    const { filtro } = c;
-    if (!filtro) {
-      this.limpiar();
-    } else {
-      this.filtros.update((f) => atajo(f, filtro.id, filtro.valores));
-    }
-    this.vista.set('lista');
-  }
-
-  protected verEnLista(id: string, valor: string): void {
-    this.filtros.update((f) => ({ ...f, seleccion: { ...f.seleccion, [id]: [valor] } }));
-    this.vista.set('lista');
   }
 
   protected async copiar(): Promise<void> {
@@ -751,10 +629,6 @@ export class ExploradorRespuestas {
   /** El nombre corto de la columna: «Autobús» en vez de «¿Necesitas autobús?». */
   protected titulo(c: Columna): string {
     return c.rol && c.rol !== 'nombre' ? this.t(`columnas.${c.rol}`) : c.pregunta.label;
-  }
-
-  protected etiqueta(c: Columna, f: Faceta): string {
-    return this.etiquetaValor(c, f.valor, f.etiqueta);
   }
 
   /** «Viene» en vez de «Sí» para la asistencia; «Sin contestar» para el vacío. */
@@ -801,9 +675,5 @@ export class ExploradorRespuestas {
   private textos(): Textos {
     const t = (k: string) => this.transloco.translate(`veta.respuestas.${k}`);
     return { si: t('si'), no: t('no'), recibida: t('recibida') };
-  }
-
-  private textosDeFiltro() {
-    return { sinRespuesta: this.t('sinContestar'), conRespuesta: this.t('conRespuesta') };
   }
 }

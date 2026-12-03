@@ -96,4 +96,32 @@ describe('ExploradorRespuestas', () => {
     f.detectChanges();
     expect(nombres(raiz)).toEqual(['Lucía Gómez']);
   });
+
+  it('un botón cada vez: elegir otro quita el anterior', () => {
+    const f = montar();
+    const raiz = f.nativeElement as HTMLElement;
+    const boton = (texto: string) =>
+      [...raiz.querySelectorAll<HTMLButtonElement>('.ex__cifra')].find((b) =>
+        b.textContent?.includes(texto),
+      )!;
+    boton('No vienen').click();
+    f.detectChanges();
+    boton('Necesitan autobús').click();
+    f.detectChanges();
+    expect(nombres(raiz)).toEqual(['Lucía Gómez']);
+    expect(boton('No vienen').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('tocar un nombre abre todas sus respuestas', () => {
+    const f = montar();
+    const raiz = f.nativeElement as HTMLElement;
+    const lucia = [...raiz.querySelectorAll<HTMLButtonElement>('.ex__persona')].find((b) =>
+      b.textContent?.includes('Lucía'),
+    )!;
+    lucia.click();
+    f.detectChanges();
+    const popup = raiz.querySelector('np-modal');
+    expect(popup?.textContent).toContain('¿Necesitas autobús?');
+    expect(popup?.textContent).toContain('Viene');
+  });
 });

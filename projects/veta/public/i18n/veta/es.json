@@ -443,13 +443,14 @@
     "sinEnlace": "Este móvil no tiene guardado vuestro enlace privado. Abridlo desde donde lo guardasteis (el WhatsApp, favoritos o el QR) y a partir de ahí este móvil lo recordará.",
     "ex": {
       "cifras": {
-        "aria": "Cifras de las respuestas. Pulsa una para ver quiénes son.",
-        "personas": "Han contestado",
+        "aria": "Elige a quién ver",
+        "personas": "Todas",
         "vienen": "Vienen",
         "noVienen": "No vienen",
         "autobus": "Necesitan autobús",
         "alojamiento": "Necesitan alojamiento",
-        "alergias": "Con alergias"
+        "alergias": "Con alergias",
+        "menu": "Menú {{ menu }}"
       },
       "repetidas": {
         "contando": "Hay personas que han contestado más de una vez ({{ n }}). Contamos solo su última respuesta.",
@@ -459,17 +460,8 @@
       },
       "buscar": {
         "etiqueta": "Buscar",
-        "placeholder": "Buscar un nombre o cualquier respuesta",
+        "placeholder": "Buscar a alguien por su nombre",
         "borrar": "Borrar la búsqueda"
-      },
-      "filtros": {
-        "abrir": "Filtros",
-        "titulo": "Filtrar",
-        "cerrar": "Cerrar los filtros",
-        "puestos": "Filtros puestos",
-        "quitarUno": "Quitar el filtro {{ filtro }}",
-        "quitarTodos": "Quitar filtros",
-        "ver": "Ver {{ n }} personas"
       },
       "cuantos": {
         "todos": "{{ n }} personas",
@@ -493,7 +485,7 @@
       "excel": "Excel ({{ n }})",
       "sinExcel": "No se ha podido preparar el Excel. Revisa la conexión y prueba otra vez.",
       "hoja": "Respuestas",
-      "vacio": "Nadie cumple estos filtros.",
+      "vacio": "Nadie en este grupo.",
       "tabla": "Tabla de respuestas",
       "columnas": {
         "nombre": "Nombre",
@@ -520,7 +512,9 @@
         "suma": "{{ total }} en total",
         "nadie": "Nadie la ha contestado."
       },
-      "sinAlergias": "No han puesto ninguna"
+      "sinAlergias": "No han puesto ninguna",
+      "verTodos": "Ver todas",
+      "cerrar": "Cerrar"
     }
   },
   "galeria": {

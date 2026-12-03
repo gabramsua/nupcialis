@@ -352,3 +352,14 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Popup al cambiar la dirección de una boda ya creada.
 - [x] Popup al publicar sin «Tenemos toda la información»: esperar, publicar sin
       marcar, o marcar y publicar.
+
+## Iteración: tras la reunión con Carmen (2026-12-03)
+
+- [x] V-20 opción C retirada.
+- [x] Las webs no salen nunca en Google (V-04 cambiada).
+- [x] «Vista previa» en otra pestaña (listado y detalle); «Ver la web publicada» en el
+      detalle de una boda publicada.
+- [x] Autobuses: reloj y hora a la derecha.
+- [x] Respuestas: sin filtros combinados. Un botón por grupo, uno cada vez (todas,
+      vienen, no vienen, autobús, alojamiento, alergias y cada menú) y el buscador.
+      Tocar un nombre abre todas sus respuestas en un popup.
