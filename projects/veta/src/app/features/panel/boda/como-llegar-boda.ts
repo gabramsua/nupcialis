@@ -17,6 +17,7 @@ import {
 } from '../../../dominio/web-veta';
 import { CampoImagen } from '../galeria/campo-imagen';
 import { TextoBoda } from './texto-boda';
+import { AcuarelaDelLugar } from './acuarela-del-lugar';
 import { PinDelCatalogo } from './pin-del-catalogo';
 import { WebBodaStore } from './web-boda.store';
 
@@ -51,7 +52,15 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
  */
 @Component({
   selector: 'veta-como-llegar-boda',
-  imports: [TranslocoDirective, NpAlert, NpInput, CampoImagen, PanelMapa, TextoBoda],
+  imports: [
+    TranslocoDirective,
+    NpAlert,
+    NpInput,
+    CampoImagen,
+    PanelMapa,
+    TextoBoda,
+    AcuarelaDelLugar,
+  ],
   providers: [{ provide: EXTRA_DEL_PIN, useValue: PinDelCatalogo }],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -148,7 +157,9 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
       <p class="vb__ayuda">{{ t('comoLlegar.autobusAyuda') }}</p>
 
       <veta-texto-boda cual="iglesia" />
+      <veta-acuarela-del-lugar tipo="iglesia" />
       <veta-texto-boda cual="hacienda" />
+      <veta-acuarela-del-lugar tipo="hacienda" />
     </section>
     <np-panel-mapa />
   `,

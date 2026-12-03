@@ -343,3 +343,14 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       `strict-origin-when-cross-origin`, como Nupcialis.
 - [x] Icono: el monograma de Veta (el `favicon.png` de la web de Carmen) en 32, 180
       y 192 px, en `/marca-webs/`. Vale para el panel y para las webs de los novios.
+
+## Iteración: decisiones de Carmen y Gabriel (2026-12-03)
+
+- [x] V-05 y V-10 cerradas sin cambios de código.
+- [x] V-20, opción C: `lugares/{id}.imagenId`. «La acuarela de <sitio>» en «Cómo
+      llegar»; en la galería, al buscar un sitio sale primero su acuarela y las demás
+      plegadas; en «Elegir», «Usar la acuarela de <sitio>»; la tarjeta de la imagen
+      dice de qué sitio es.
+- [x] Popup al cambiar la dirección de una boda ya creada.
+- [x] Popup al publicar sin «Tenemos toda la información»: esperar, publicar sin
+      marcar, o marcar y publicar.

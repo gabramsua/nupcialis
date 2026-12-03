@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { BODA_ACTIVA } from '@nupcialis/core/boda-activa/boda-activa';
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 import { NpButton } from '@nupcialis/design-system/components/button/button';
+import { NpModal } from '@nupcialis/design-system/components/modal/modal';
 import { NpStatusChip } from '@nupcialis/design-system/components/status-chip/status-chip';
 import type { NpIconName } from '@nupcialis/design-system/icons/icon-name.generated';
 import { NpIcon } from '@nupcialis/design-system/icons/icon';
@@ -33,6 +34,7 @@ import {
   estadoTrasAccion,
   type AccionEstado,
 } from '../../../dominio/publicacion';
+import type { BodaGuardada, DatosAlta } from '../../../core/bodas/bodas-gateway';
 import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
@@ -117,6 +119,7 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
     VistaPrevia,
     WebDeLaBoda,
     FormularioPrevia,
+    NpModal,
   ],
   providers: [
     {
@@ -187,6 +190,48 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
         </header>
         @if (previa()) {
           <veta-vista-previa (cerrar)="cerrarPrevia()" />
+        }
+
+        <!--
+          Publicar sin «Tenemos toda la información»: no lo impide, pero lo
+          pregunta (Gabriel, 2026-12-03). Si ya está todo, se marca de paso.
+        -->
+        @if (preguntandoInfo()) {
+          <np-modal
+            [open]="true"
+            [heading]="t('infoIncompleta.titulo')"
+            (closed)="preguntandoInfo.set(false)"
+          >
+            <p>{{ t('infoIncompleta.texto') }}</p>
+            <p>{{ t('infoIncompleta.siEsta') }}</p>
+            @if (falloMarcar()) {
+              <np-alert status="declined" [heading]="t('infoIncompleta.fallo')" />
+            }
+            <div np-modal-actions>
+              <button npButton variant="ghost" type="button" (click)="preguntandoInfo.set(false)">
+                {{ t('infoIncompleta.esperar') }}
+              </button>
+              <button
+                npButton
+                variant="secondary"
+                type="button"
+                [disabled]="cambiando()"
+                (click)="publicarIgualmente()"
+              >
+                {{ t('infoIncompleta.igualmente') }}
+              </button>
+              <button
+                npButton
+                variant="primary"
+                type="button"
+                [loading]="cambiando()"
+                (click)="marcarYPublicar()"
+              >
+                <np-icon name="check" />
+                {{ t('infoIncompleta.marcar') }}
+              </button>
+            </div>
+          </np-modal>
         }
 
         <div class="veta-boda__estado">
@@ -443,14 +488,56 @@ export class BodaAbierta {
     return bloqueoDe(accion, this.paraPublicar());
   }
 
-  protected async cambiar(accion: AccionEstado): Promise<void> {
+  protected readonly preguntandoInfo = signal(false);
+  protected readonly falloMarcar = signal(false);
+
+  protected async cambiar(accion: AccionEstado, sinPreguntar = false): Promise<void> {
     const id = this.boda.boda()?.weddingId;
     if (!id || this.bloqueo(accion)) return;
+    if (accion === 'publicar' && !sinPreguntar && this.bodas.guardada(id)?.infoCompleta !== true) {
+      this.falloMarcar.set(false);
+      this.preguntandoInfo.set(true);
+      return;
+    }
     this.cambiando.set(true);
     const resultado = await this.bodas.cambiarEstado(id, estadoTrasAccion(accion));
     if (resultado.ok) await this.boda.recargar();
     this.cambiando.set(false);
   }
+
+  protected async publicarIgualmente(): Promise<void> {
+    this.preguntandoInfo.set(false);
+    await this.cambiar('publicar', true);
+  }
+
+  /** Marca «Tenemos toda la información» y publica. */
+  protected async marcarYPublicar(): Promise<void> {
+    const id = this.boda.boda()?.weddingId;
+    const guardada = id ? this.bodas.guardada(id) : undefined;
+    if (!id || !guardada) return;
+    this.cambiando.set(true);
+    const marcada = await this.bodas.actualizar(id, { ...datosDe(guardada), infoCompleta: true });
+    this.cambiando.set(false);
+    if (!marcada.ok) {
+      this.falloMarcar.set(true);
+      return;
+    }
+    this.preguntandoInfo.set(false);
+    await this.cambiar('publicar', true);
+  }
+}
+
+function datosDe(b: BodaGuardada): DatosAlta {
+  return {
+    novio: b.novio,
+    novia: b.novia,
+    fecha: b.fecha,
+    lanzamiento: b.lanzamiento,
+    haciendaId: b.haciendaId,
+    iglesiaId: b.iglesiaId,
+    infoCompleta: b.infoCompleta,
+    slug: b.slug,
+  };
 }
 
 function comoSeccion(valor: string | null): SeccionDetalle {

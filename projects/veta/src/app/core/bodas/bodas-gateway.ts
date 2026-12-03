@@ -58,6 +58,12 @@ export interface Lugar {
    * chincheta puesta. `null` o ausente si nadie la ha guardado aún.
    */
   readonly ubicacion?: UbicacionDeLugar | null;
+  /**
+   * La acuarela del sitio (V-20, opción C): una imagen de la galería. Es la que
+   * sale al buscar por este sitio y la que «Usar la acuarela de…» pone en las
+   * bodas siguientes. `null` o ausente si no hay.
+   */
+  readonly imagenId?: string | null;
 }
 
 export interface UbicacionDeLugar {
@@ -89,6 +95,8 @@ export interface PuertaBodas {
   borrarLugar(id: string): Promise<Resultado>;
   /** La chincheta del sitio para las próximas bodas. No toca las que ya la tienen. */
   guardarUbicacionDeLugar(id: string, ubicacion: UbicacionDeLugar): Promise<Resultado>;
+  /** Asocia una acuarela de la galería al sitio, o la quita con `null`. */
+  guardarImagenDeLugar(id: string, imagenId: string | null): Promise<Resultado>;
 }
 
 export const PUERTA_BODAS = new InjectionToken<PuertaBodas>('PUERTA_BODAS');
@@ -146,6 +154,10 @@ export function crearPuertaBodasEnMemoria(
     },
     async guardarUbicacionDeLugar(id, ubicacion) {
       lugares = lugares.map((l) => (l.id === id ? { ...l, ubicacion } : l));
+      return ok(undefined);
+    },
+    async guardarImagenDeLugar(id, imagenId) {
+      lugares = lugares.map((l) => (l.id === id ? { ...l, imagenId } : l));
       return ok(undefined);
     },
     async borrarLugar(id) {

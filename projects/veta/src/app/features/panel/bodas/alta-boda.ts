@@ -12,6 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
 import { NpButton } from '@nupcialis/design-system/components/button/button';
 import { NpField } from '@nupcialis/design-system/components/field/field';
 import { NpInput } from '@nupcialis/design-system/components/field/input';
@@ -53,6 +54,7 @@ const NINGUNO = '';
     NpInput,
     NpModal,
     NpIcon,
+    NpAlert,
     Autocompletar,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -164,6 +166,48 @@ const NINGUNO = '';
         </div>
       </np-modal>
 
+      <!-- Cambiar la dirección de una boda ya creada: los enlaces viejos dejan de ir. -->
+      @if (cambioDeDireccion(); as c) {
+        <np-modal
+          [open]="true"
+          [heading]="t('cambioSlug.titulo')"
+          (closed)="cambioDeDireccion.set(null)"
+        >
+          <p class="veta-alta__direcciones">
+            <span
+              ><del>{{ c.antes }}</del></span
+            >
+            <np-icon name="arrow-right" />
+            <strong>{{ c.despues }}</strong>
+          </p>
+          @if (c.enUso) {
+            <np-alert status="declined" [heading]="t('cambioSlug.enUso')" />
+          }
+          <p>{{ t('cambioSlug.intro') }}</p>
+          <ul class="veta-alta__riesgos">
+            <li>{{ t('cambioSlug.vieja') }}</li>
+            <li>{{ t('cambioSlug.impresas') }}</li>
+            <li>{{ t('cambioSlug.privado') }}</li>
+            <li>{{ t('cambioSlug.qr') }}</li>
+          </ul>
+          <p>{{ t('cambioSlug.nadaSePierde') }}</p>
+          <div np-modal-actions>
+            <button npButton variant="ghost" type="button" (click)="cambioDeDireccion.set(null)">
+              {{ t('cambioSlug.no') }}
+            </button>
+            <button
+              npButton
+              variant="primary"
+              type="button"
+              [loading]="guardando()"
+              (click)="confirmarCambioDeDireccion()"
+            >
+              {{ t('cambioSlug.si') }}
+            </button>
+          </div>
+        </np-modal>
+      }
+
       @if (borrandoLugar(); as l) {
         <np-modal
           [open]="true"
@@ -231,6 +275,24 @@ const NINGUNO = '';
       display: flex;
       gap: var(--np-space-2);
       align-items: flex-start;
+    }
+    .veta-alta__direcciones {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--np-space-2);
+      font-family: var(--np-font-mono, monospace);
+      font-size: var(--np-text-sm);
+      overflow-wrap: anywhere;
+    }
+    .veta-alta__direcciones del {
+      color: var(--np-surface-text-muted);
+    }
+    .veta-alta__riesgos {
+      display: grid;
+      gap: var(--np-space-2);
+      margin: 0;
+      padding-inline-start: var(--np-space-5);
     }
     .veta-alta__casilla input {
       inline-size: 1.25rem;
@@ -374,8 +436,19 @@ export class AltaBoda implements OnInit {
       slug: v.slug,
     };
 
-    this.guardando.set(true);
     const existente = this.boda();
+    // Una boda ya creada que cambia de dirección: primero se confirma.
+    if (existente && datos.slug !== existente.slug && !this.direccionConfirmada) {
+      this.cambioDeDireccion.set({
+        antes: `${existente.slug}.${environment.rootDomain}`,
+        despues: `${datos.slug}.${environment.rootDomain}`,
+        enUso: existente.status !== 'draft' || existente.respuestasActivadas,
+      });
+      return;
+    }
+    this.direccionConfirmada = false;
+
+    this.guardando.set(true);
     const resultado = existente
       ? await this.store.actualizar(existente.id, datos)
       : await this.store.crear(datos);
@@ -386,6 +459,21 @@ export class AltaBoda implements OnInit {
     } else if (resultado.fallo === 'slug-ocupado') {
       this.slugOcupado.set(true);
     }
+  }
+
+  /** El cambio de dirección que se está confirmando, si hay uno. */
+  protected readonly cambioDeDireccion = signal<{
+    antes: string;
+    despues: string;
+    /** Publicada, archivada o con las confirmaciones activadas: ya hay enlaces repartidos. */
+    enUso: boolean;
+  } | null>(null);
+  private direccionConfirmada = false;
+
+  protected async confirmarCambioDeDireccion(): Promise<void> {
+    this.direccionConfirmada = true;
+    this.cambioDeDireccion.set(null);
+    await this.guardar(new Event('submit'));
   }
 
   protected marcarLanzamientoTocado(): void {

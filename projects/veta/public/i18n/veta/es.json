@@ -120,6 +120,12 @@
       "autobusAyuda": "La casilla se recuerda para la próxima boda que crees.",
       "ubicaciones": "Ubicaciones",
       "ubicacionesAyuda": "De aquí salen los botones a Google Maps: la ceremonia y la celebración."
+    },
+    "acuarelaLugar": {
+      "titulo": "La acuarela de {{ lugar }}",
+      "ayuda": "Guárdala aquí para no tener que buscarla la próxima vez: es la que sale primero al buscar {{ lugar }} en la galería, y en «Elegir» de las próximas bodas aparece «Usar la acuarela de {{ lugar }}». No cambia la web de esta boda.",
+      "etiqueta": "Acuarela de {{ lugar }}",
+      "fallo": "No se ha podido guardar. Revisa la conexión y prueba otra vez."
     }
   },
   "bodas": {
@@ -215,6 +221,18 @@
         "texto": "Deja de salir para elegir en las bodas. Las bodas que la tienen conservan su texto y su ubicación, pero ya no apuntan a ella. No se puede deshacer.",
         "si": "Borrar del catálogo",
         "fallo": "No se ha podido borrar. Prueba otra vez."
+      },
+      "cambioSlug": {
+        "titulo": "¿Cambiar la dirección de la web?",
+        "enUso": "Esta web ya está publicada o los novios ya han activado sus confirmaciones: es probable que el enlace esté repartido.",
+        "intro": "Se puede cambiar, pero en cuanto guardes:",
+        "vieja": "La dirección antigua deja de funcionar al momento y no lleva a la nueva: quien entre por ella verá que la web no existe.",
+        "impresas": "Si ya está en invitaciones impresas, en un QR o en mensajes de WhatsApp, esos enlaces se rompen y no se pueden arreglar.",
+        "privado": "El enlace privado de los novios para ver las respuestas cambia de dirección: tendrán que abrirlo una vez con la nueva (lo que va detrás del # sigue valiendo).",
+        "qr": "Si el QR de activación no se ha usado aún, hay que generar uno nuevo.",
+        "nadaSePierde": "No se pierde nada de la boda: ni las respuestas, ni las imágenes, ni los textos.",
+        "no": "No, dejar la que estaba",
+        "si": "Sí, cambiar la dirección"
       }
     },
     "borrado": {
@@ -288,7 +306,16 @@
       "regalos": "Regalos",
       "preguntas": "Preguntas frecuentes"
     },
-    "vistaPrevia": "Vista previa"
+    "vistaPrevia": "Vista previa",
+    "infoIncompleta": {
+      "titulo": "¿Tenéis toda la información?",
+      "texto": "Esta boda no está marcada como «Tenemos toda la información para el lanzamiento». Si todavía falta algo de los novios, mejor esperar antes de publicar.",
+      "siEsta": "Si ya está todo, márcala al publicar y dejará de salir en el filtro de bodas con información pendiente.",
+      "esperar": "Esperar",
+      "igualmente": "Publicar sin marcar",
+      "marcar": "Está todo: marcar y publicar",
+      "fallo": "No se ha podido marcar. Revisa la conexión y prueba otra vez."
+    }
   },
   "qr": {
     "titulo": "Activación de las confirmaciones",
@@ -573,7 +600,11 @@
       "abrirCarpeta": "Abrir la carpeta",
       "nada": "No hay ninguna imagen que encaje",
       "nadaTexto": "Prueba con otra hacienda o iglesia, o escribe otra cosa. Solo se encuentran por lugar las imágenes de las carpetas de cada boda.",
-      "atajo": "Acuarelas de {{ lugar }} ({{ n }})"
+      "usarAcuarela": "Usar la acuarela de {{ lugar }}",
+      "acuarelaDe": "La acuarela de {{ lugar }}",
+      "sinAcuarela": "{{ lugar }} todavía no tiene acuarela guardada. Se guarda desde «Cómo llegar» de una boda en {{ lugar }}.",
+      "otras": "Otras imágenes de bodas en este sitio ({{ n }})",
+      "asociada": "Acuarela de {{ lugar }}"
     }
   },
   "publico": {

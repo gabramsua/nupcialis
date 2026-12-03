@@ -115,6 +115,10 @@ export class BodasStore {
     return this.tras(await this.puerta.guardarUbicacionDeLugar(id, ubicacion));
   }
 
+  async guardarImagenDeLugar(id: string, imagenId: string | null): Promise<Resultado> {
+    return this.tras(await this.puerta.guardarImagenDeLugar(id, imagenId));
+  }
+
   async borrarLugar(id: string): Promise<Resultado> {
     return this.tras(await this.puerta.borrarLugar(id));
   }

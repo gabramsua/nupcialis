@@ -339,6 +339,33 @@ describe('el detalle de una boda de Veta', () => {
     expect(botones().filter((b) => b?.includes('Los Olivos'))).toHaveLength(2);
   });
 
+  it('en «Cómo llegar» se guarda la acuarela de la hacienda para las próximas bodas (V-20)', async () => {
+    const puerta = crearPuertaBodasEnMemoria(
+      [
+        {
+          id: 'muestra',
+          slug: 'muestra',
+          novio: 'Juan',
+          novia: 'María',
+          fecha: '2027-06-12',
+          lanzamiento: null,
+          haciendaId: 'h1',
+          iglesiaId: null,
+          status: 'draft',
+          infoCompleta: false,
+          confirmacionVisible: true,
+          respuestasActivadas: false,
+        },
+      ],
+      [{ id: 'h1', tipo: 'hacienda', nombre: 'Hacienda Los Olivos' }],
+    );
+    const { raiz } = await abrir('comoLlegar', '', puerta);
+    const bloques = [...raiz.querySelectorAll('veta-acuarela-del-lugar section')];
+    // Solo la hacienda: esta boda no tiene iglesia del catálogo.
+    expect(bloques).toHaveLength(1);
+    expect(bloques[0]?.textContent).toContain('La acuarela de Hacienda Los Olivos');
+  });
+
   it('el visor de «La web» pinta lo de Veta, como la «Vista previa»', async () => {
     const { raiz } = await abrir('web');
     for (let i = 0; i < 8; i++) await esperar();

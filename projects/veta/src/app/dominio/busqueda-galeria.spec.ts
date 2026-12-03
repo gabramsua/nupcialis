@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { BodaDelListado } from './bodas';
 import {
   SIN_FILTRO_GALERIA,
+  acuarelasDeLosLugares,
   bodasDeCarpetas,
   buscarEnGaleria,
   lugaresConImagenes,
@@ -117,5 +118,32 @@ describe('lugaresConImagenes', () => {
     expect(lugaresConImagenes(CARPETAS, IMAGENES, BODAS, 'iglesia')).toEqual([
       { id: 'i1', nombre: 'San Andrés', n: 2 },
     ]);
+  });
+});
+
+describe('la acuarela de cada sitio (V-20, opción C)', () => {
+  const CATALOGO = [
+    { id: 'i1', tipo: 'iglesia' as const, nombre: 'San Andrés', imagenId: 'San Telmo' },
+    { id: 'h1', tipo: 'hacienda' as const, nombre: 'Hacienda Los Olivos', imagenId: 'borrada' },
+    { id: 'h2', tipo: 'hacienda' as const, nombre: 'Hacienda El Quinto', imagenId: 'Rosas' },
+  ];
+
+  it('al filtrar por un sitio, su acuarela; si se borró de la galería, ninguna', () => {
+    const r = acuarelasDeLosLugares(
+      { ...SIN_FILTRO_GALERIA, iglesiaId: 'i1', haciendaId: 'h1' },
+      CATALOGO,
+      IMAGENES,
+    );
+    expect(r.map((a) => [a.lugar.nombre, a.imagen?.nombre ?? null])).toEqual([
+      ['San Andrés', 'San Telmo'],
+      ['Hacienda Los Olivos', null],
+    ]);
+  });
+
+  it('un sitio con acuarela se ofrece en el filtro aunque no tenga bodas con imágenes', () => {
+    const conRosas = [...IMAGENES, imagen('Rosas', 'iglesias')];
+    expect(
+      lugaresConImagenes(CARPETAS, conRosas, BODAS, 'hacienda', CATALOGO).map((l) => l.nombre),
+    ).toEqual(['Hacienda El Quinto', 'Hacienda Los Olivos']);
   });
 });

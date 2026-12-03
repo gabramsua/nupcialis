@@ -317,6 +317,38 @@ describe('el listado', () => {
     expect(p.parejas()).toEqual(['Luis y Carmen']);
   });
 
+  it('cambiar la dirección de una boda creada pide confirmación y explica qué se rompe', async () => {
+    const p = await montar(BODAS);
+    const tarjeta = () =>
+      [...p.raiz.querySelectorAll('.veta-bodas__tarjeta')].find((t) =>
+        t.textContent?.includes('Pablo'),
+      )!;
+    await p.pulsar('Editar', tarjeta());
+    await p.escribir(p.campo('slug'), 'pabloyana2027');
+    await p.enviar();
+
+    expect(p.texto()).toContain('¿Cambiar la dirección de la web?');
+    expect(p.texto()).toContain('pabloyana2027');
+    // Sin confirmar, no se ha guardado.
+    expect(TestBed.inject(BodasStore).guardada('b1')?.slug).toBe('pabloyana');
+
+    const modal = [...p.raiz.querySelectorAll('dialog[open]')].at(-1) as HTMLElement;
+    await p.pulsar('Sí, cambiar la dirección', modal);
+    expect(TestBed.inject(BodasStore).guardada('b1')?.slug).toBe('pabloyana2027');
+  });
+
+  it('editar sin tocar la dirección guarda sin preguntar', async () => {
+    const p = await montar(BODAS);
+    const tarjeta = [...p.raiz.querySelectorAll('.veta-bodas__tarjeta')].find((t) =>
+      t.textContent?.includes('Pablo'),
+    )!;
+    await p.pulsar('Editar', tarjeta);
+    await p.escribir(p.campo('novio'), 'Pablo José');
+    await p.enviar();
+    expect(p.texto()).not.toContain('¿Cambiar la dirección de la web?');
+    expect(TestBed.inject(BodasStore).guardada('b1')?.novio).toBe('Pablo José');
+  });
+
   it('cada boda lleva a revisarla: la web si está publicada, la vista previa si no', async () => {
     const p = await montar([
       boda({ id: 'b1', slug: 'pabloyana', novio: 'Pablo', novia: 'Ana', status: 'active' }),

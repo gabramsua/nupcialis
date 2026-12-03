@@ -158,7 +158,9 @@ mismos valores que Nupcialis.
   inexistente.
 - Publicar y volver a borrador: botón en el detalle. No exige la casilla de info
   completa, pero **sí que las confirmaciones estén activadas** por los novios si la
-  sección Confirmación está visible (§7.2).
+  sección Confirmación está visible (§7.2). Si la casilla no está marcada, publicar
+  pregunta antes: esperar, publicar sin marcarla, o «Está todo: marcar y publicar»
+  (Gabriel, 2026-12-03).
 - **Archivar**: botón en el detalle, y aviso cuando toca (§8). No borra ninguna
   imagen, texto ni dato.
 - **Una archivada dice «Esta boda ya se celebró»** con los nombres. Es distinto de
@@ -177,7 +179,8 @@ lugares/{lugarId}
   direccion: string
   coords: { lat, lng } | null      // para el botón de Google Maps
   texto: string                    // HTML de Jodit, saneado en servidor
-  imagenes: string[]               // ids de la galería (sus acuarelas)
+  ubicacion: { lat, lng, direccion } | null
+  imagenId: string | null          // su acuarela en la galería (V-20, opción C)
 ```
 
 Y en cada boda, **además**, un texto propio de la hacienda y de la iglesia
@@ -194,12 +197,23 @@ escribe desde una boda: bajo el texto de la iglesia o de la hacienda, «Guardar 
 texto en <sitio> para las próximas bodas». Una boda vacía puede «empezar con el
 texto guardado». Guardarlo no cambia las bodas que ya lo copiaron.
 
+**La acuarela del sitio** (V-20, opción C): una por sitio. Se guarda desde «Cómo
+llegar» de una boda que tenga esa iglesia o esa hacienda («La acuarela de <sitio>»,
+eligiéndola de la galería). Es lo primero que sale al buscar ese sitio en la galería
+(las demás imágenes de sus bodas quedan plegadas debajo) y en «Elegir» de cualquier
+boda en ese sitio aparece «Usar la acuarela de <sitio>». Guardarla no cambia ninguna
+web.
+
 ### 4.5 El subdominio
 
 Lo decide Veta al crear o editar la boda (lo habla antes con los novios). Mismas
 reglas que Nupcialis: minúsculas, dígitos y guiones, 3–40 caracteres, únicos por
 transacción, y la lista de reservados más `webs`. Cambiarlo libera el anterior; los
-enlaces viejos dejan de funcionar y el panel lo avisa antes.
+enlaces viejos dejan de funcionar y el panel lo avisa antes: al guardar una boda
+ya creada con otra dirección, un popup explica qué se rompe (dirección vieja,
+invitaciones impresas, enlace privado de los novios, QR sin usar) y pide confirmarlo,
+con más fuerza si está publicada o con las confirmaciones activadas. Se deja cambiar
+siempre (Gabriel, 2026-12-03).
 
 ---
 

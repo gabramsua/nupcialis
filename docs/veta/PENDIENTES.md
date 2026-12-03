@@ -10,12 +10,12 @@ se marca aquí como cerrada.
 | V-02 | Dominio                                     | Cerrada: ecveta.com           |
 | V-03 | Gestión del catálogo de haciendas/iglesias  | Cerrada: desde el popup       |
 | V-04 | Indexación en buscadores                    | Cerrada: sí salen en Google   |
-| V-05 | Número de colores y papel de cada uno       | **Esperando a Carmen**        |
+| V-05 | Número de colores y papel de cada uno       | Cerrada: hasta 6, automático  |
 | V-06 | Tamaño de las imágenes                      | Cerrada: 3000 px, PNG o JPG   |
 | V-07 | Quién genera el enlace de los novios        | Cerrada: QR de activación     |
 | V-08 | Carmen ve cuántas respuestas hay            | Cerrada: no ve nada           |
 | V-09 | Umbrales de los avisos por defecto          | Cerrada: 60/30/30, editables  |
-| V-10 | Cuándo salta el aviso de acuarelas          | **Gabriel lo piensa**         |
+| V-10 | Cuándo salta el aviso de acuarelas          | Cerrada: se queda como está   |
 | V-11 | Fuentes por plantilla o elegidas            | Cerrada: Carmen las elige     |
 | V-12 | Reiniciar si los novios pierden el enlace   | Cerrada: nunca se borran      |
 | V-13 | `vercel.json` de Nupcialis                  | Cerrada: rama por proyecto    |
@@ -25,7 +25,7 @@ se marca aquí como cerrada.
 | V-17 | Programa en imagen sin imagen elegida       | Cerrada: esqueleto            |
 | V-18 | Dónde salen los textos de iglesia/hacienda  | Cerrada: en «Cómo llegar»     |
 | V-19 | Llave de emergencia de las respuestas       | **Abierta**: decide Gabriel   |
-| V-20 | Qué acuarelas salen al filtrar por lugar    | **Esperando a Carmen**        |
+| V-20 | Qué acuarelas salen al filtrar por lugar    | Cerrada: acuarela del sitio   |
 
 ---
 
@@ -55,7 +55,10 @@ publicada**: un borrador no se indexa nunca, y una **archivada tampoco** («Esta
 se celebró» no debería ser lo primero al buscar sus nombres un año después). Sin
 interruptor por boda.
 
-### V-05 · Paletas: cuántos colores y qué papel tiene cada uno — **esperando a Carmen**
+### V-05 · Paletas: cuántos colores y qué papel tiene cada uno — **cerrada**
+
+Carmen (2026-12-03): con 6 colores sobra, y le vale el reparto automático de abajo.
+No se cambia nada.
 
 Respuesta 22: entre 3 y 6, a confirmar con Carmen. Lo que hace falta saber además es
 **cómo los asigna**: la plantilla pinta seis papeles (principal, secundario, fondo,
@@ -90,7 +93,11 @@ No. Carmen no ve nada de las respuestas, ni el número. Solo si la boda está ac
 60 días (acuarelas), 30 (web) y 30 (archivar). Carmen los cambia cuando quiera desde
 la pantalla de avisos, y se guardan en `ajustes/avisos`.
 
-### V-10 · Cuándo salta «empezar acuarelas» — **Gabriel lo piensa**
+### V-10 · Cuándo salta «empezar acuarelas» — **cerrada: se queda como está**
+
+Gabriel (2026-12-03): sin módulo central de subidas por ahora; el aviso sigue
+saltando en toda boda en borrador dentro del umbral. A cambio, publicar sin la
+casilla de info completa pregunta antes (REQUISITOS §4.3).
 
 Gabriel está pensando en **centralizar todas las subidas de imágenes en un módulo
 pequeño**, en vez de que cada pantalla tenga la suya. Cuando lo decida, el aviso podrá
@@ -179,7 +186,10 @@ tercero que dé las dos cosas:
    Si los novios lo pierden todo, tú puedes recuperarla. A cambio, **tú podrías leer
    las respuestas**, lo que hoy no es posible y contradice «ni Carmen ni yo».
 
-### V-20 · Qué acuarelas salen al filtrar la galería por lugar — **esperando a Carmen**
+### V-20 · Qué acuarelas salen al filtrar la galería por lugar — **cerrada: opción 3**
+
+Carmen (2026-12-03): «asociar la acuarela a este lugar». Hecho como se cuenta en
+REQUISITOS §4.4: una acuarela por sitio, guardada desde «Cómo llegar».
 
 Hoy (2026-12-02), filtrar la galería por una hacienda o una iglesia enseña **todas**
 las imágenes de las carpetas de las bodas celebradas allí: también las del programa
