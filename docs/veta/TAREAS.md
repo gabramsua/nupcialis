@@ -368,3 +368,7 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Privacidad: `/privacidad` en cada web y enlace en el pie.
 - [ ] **Gabriel**: rellenar `dominio/datos-legales.ts` con los datos de Veta; hasta
       entonces no sale.
+- [x] Todas las imágenes enteras: portada de las ocho plantillas y fondo de las
+      composiciones con `contain` (solo Veta).
+- [x] Respuestas: fuera los botones de cada menú (eso está en «Resumen»); las tarjetas
+      del móvil enseñan todo lo que contestó cada uno y cuándo.

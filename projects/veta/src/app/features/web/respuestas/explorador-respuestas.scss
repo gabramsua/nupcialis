@@ -721,3 +721,32 @@ button {
     color: inherit;
   }
 }
+
+// Lo demás que contestó, en la tarjeta del móvil.
+.ex__otras {
+  display: grid;
+  gap: var(--np-space-2);
+  margin: var(--np-space-3) 0 0;
+  font-size: var(--np-text-sm);
+
+  dt {
+    color: var(--ex-suave);
+  }
+  dd {
+    margin: 0;
+    white-space: pre-line;
+  }
+}
+.ex__recibida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--np-space-2);
+  margin: var(--np-space-3) 0 0;
+  color: var(--ex-suave);
+  font-size: var(--np-text-xs);
+
+  .ex__repetida {
+    margin: 0;
+  }
+}

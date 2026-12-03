@@ -123,14 +123,14 @@
     },
     "medidas": {
       "portada": {
-        "arco34": "Esta plantilla pone la portada en un arco vertical 3:4. Súbela de 2250 × 3000 px y se verá entera.",
-        "marco45": "Esta plantilla pone la portada en un marco vertical 4:5. Súbela de 2400 × 3000 px y se verá entera.",
-        "arcoTexto": "Esta plantilla pone la portada dentro del arco, detrás de los nombres, y el arco crece con el texto: vertical, de 2000 × 3000 px, con lo importante en el centro. Los bordes pueden recortarse un poco.",
-        "pantalla": "Esta plantilla pone la portada a pantalla completa, detrás de los nombres. Casi todos la abren en el móvil: vertical, de 1500 × 3000 px, con lo importante en el centro. Según el móvil se recorta un poco por los lados, y en un ordenador se ve la franja del medio."
+        "arco34": "Se ve siempre entera. Esta plantilla la pone en un arco vertical 3:4: con 2250 × 3000 px lo llena.",
+        "marco45": "Se ve siempre entera. Esta plantilla la pone en un marco vertical 4:5: con 2400 × 3000 px lo llena.",
+        "arcoTexto": "Se ve siempre entera, dentro del arco y detrás de los nombres. Vertical, de 2000 × 3000 px, es la que mejor lo llena.",
+        "pantalla": "Se ve siempre entera, detrás de los nombres. Casi todos la abren en el móvil: vertical, de 1500 × 3000 px, es la que mejor llena la pantalla."
       },
       "entera": "Se ve entera y a todo el ancho, sea de la forma que sea: 3000 px en el lado largo.",
       "composicion": "Se ve entera. Para que la composición quede bien, que las imágenes tengan la misma forma: por ejemplo, todas horizontales de 3000 × 2250 px.",
-      "fondo": "Rellena el recuadro de detrás de las imágenes, así que se recorta por los bordes: horizontal, de 3000 × 2250 px, sin nada importante cerca del borde."
+      "fondo": "Se ve entera, detrás de las imágenes. Horizontal, de 3000 × 2250 px, es la que mejor llena el recuadro."
     }
   },
   "bodas": {
@@ -460,8 +460,7 @@
         "noVienen": "No vienen",
         "autobus": "Necesitan autobús",
         "alojamiento": "Necesitan alojamiento",
-        "alergias": "Con alergias",
-        "menu": "Menú {{ menu }}"
+        "alergias": "Con alergias"
       },
       "repetidas": {
         "contando": "Hay personas que han contestado más de una vez ({{ n }}). Contamos solo su última respuesta.",
@@ -525,7 +524,8 @@
       },
       "sinAlergias": "No han puesto ninguna",
       "verTodos": "Ver todas",
-      "cerrar": "Cerrar"
+      "cerrar": "Cerrar",
+      "recibidaEl": "Contestó: {{ fecha }}"
     }
   },
   "galeria": {

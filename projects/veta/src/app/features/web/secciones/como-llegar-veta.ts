@@ -172,13 +172,14 @@ export const ANCHO_PARA_LA_V = 480;
       max-inline-size: 48rem;
       margin-inline: auto;
     }
-    /* El fondo, a todo lo que ocupe la composición, detrás. */
+    /* El fondo, detrás de la composición y entero (Gabriel, 2026-12-03):
+       sin recortar, centrado en el recuadro. */
     .cl__fondo {
       position: absolute;
       inset: 0;
       z-index: 0;
       block-size: 100%;
-      object-fit: cover;
+      object-fit: contain;
     }
     .cl--con-fondo {
       padding: 6%;

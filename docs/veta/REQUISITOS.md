@@ -439,8 +439,11 @@ pinta. El panel lo dice bajo cada hueco (`dominio/medidas-imagenes.ts`):
 | Composiciones de «Cómo llegar»         | Cada una a su tamaño                    | Entera; todas con la misma forma                |
 | Fondo de una composición               | Rellena el recuadro                     | 3000 × 2250 px; se recortan los bordes          |
 
-En las portadas a pantalla completa ninguna medida se ve entera en todas las
-pantallas: un móvil es vertical y un ordenador apaisado.
+Desde el 2026-12-03 **todas las imágenes se ven siempre enteras**: en Veta la portada
+de las ocho plantillas y el fondo de las composiciones se pintan con `contain`
+(entera, centrada, y lo que sobra con el color de fondo de la boda), en lugar del
+`cover` de Nupcialis (`projects/veta/src/styles.scss`). Las medidas de arriba son
+las que llenan mejor el hueco, no las que evitan el recorte.
 
 ```
 galeria/{imagenId}                          // original en galeria/originales/<id>.<png|jpg>

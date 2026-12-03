@@ -7,7 +7,10 @@
  * **dónde** se pinta cada una. Donde la imagen va a su tamaño, a lo ancho
  * (programa, «Cómo llegar»), se ve entera con cualquier proporción. Donde
  * rellena un hueco de forma fija (la portada de cada plantilla, el fondo de
- * una composición), lo que no tiene esa forma se recorta.
+ * una composición), lo que no tiene esa forma se recortaba.
+ *
+ * Desde el 2026-12-03 no se recorta nada: Veta los pinta con `contain` (ver
+ * `styles.scss`). Estas medidas son las que **llenan** mejor cada hueco.
  */
 
 export type HuecoDePortada = 'arco34' | 'marco45' | 'arcoTexto' | 'pantalla';

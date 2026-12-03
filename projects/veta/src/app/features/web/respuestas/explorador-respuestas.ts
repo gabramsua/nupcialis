@@ -65,8 +65,8 @@ interface Cifra {
 /**
  * Lo que ven los novios al abrir su enlace: **quién**, no solo cuántos.
  *
- * Arriba, un botón por grupo —vienen, no vienen, autobús, alojamiento,
- * alergias y cada menú—, uno cada vez: no hay filtros que combinar (Gabriel,
+ * Arriba, un botón por grupo —vienen, no vienen, autobús, alojamiento y
+ * alergias—, uno cada vez: no hay filtros que combinar (Gabriel,
  * 2026-12-03). Un buscador para encontrar a alguien. Debajo, la lista: tabla
  * con todas las preguntas en el ordenador, tarjetas en el móvil. Tocar un
  * nombre abre todas sus respuestas en un popup. En el resumen, cada número se
@@ -386,6 +386,24 @@ interface Cifra {
                       >
                     </p>
                   }
+                  <!-- Lo demás que contestó (la canción, el mensaje…), a la vista. -->
+                  @let otras = otrasRespuestas(f);
+                  @if (otras.length > 0) {
+                    <dl class="ex__otras">
+                      @for (o of otras; track o.etiqueta) {
+                        <div>
+                          <dt>{{ o.etiqueta }}</dt>
+                          <dd>{{ o.texto }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  }
+                  <p class="ex__recibida">
+                    {{ t('recibidaEl', { fecha: fecha(f.recibida) }) }}
+                    @if (f.repeticiones > 1) {
+                      <span class="ex__repetida">{{ t('repetida', { n: f.repeticiones }) }}</span>
+                    }
+                  </p>
                 </li>
               }
             </ul>
@@ -531,7 +549,6 @@ export class ExploradorRespuestas {
             },
           ]
         : [];
-    const menu = porRol.menu;
     return [
       {
         clave: 'personas',
@@ -546,17 +563,6 @@ export class ExploradorRespuestas {
       ...cifra('autobus', 'bus', 'neutro', porRol.autobus, SI),
       ...cifra('alojamiento', 'bed', 'neutro', porRol.alojamiento, SI),
       ...cifra('alergias', 'warning', 'ojo', porRol.alergias, CON_RESPUESTA),
-      // Un botón por menú: cuántos de cada para el catering.
-      ...(menu?.opciones ?? []).flatMap((o) =>
-        cifra(
-          `menu:${o.valor}`,
-          'fork-knife',
-          'neutro',
-          menu,
-          o.valor,
-          this.t('cifras.menu', { menu: o.etiqueta }),
-        ),
-      ),
     ];
   });
 
@@ -657,6 +663,16 @@ export class ExploradorRespuestas {
       }
       return [{ icono: this.icono(c), texto: c.rol ? texto : `${this.titulo(c)}: ${texto}` }];
     });
+  }
+
+  /**
+   * Las respuestas de texto que no van ya en la tarjeta (ni el nombre, ni las
+   * alergias, ni las de opciones, que salen como etiquetas).
+   */
+  protected otrasRespuestas(f: Fila): readonly { etiqueta: string; texto: string }[] {
+    return this.columnasTabla()
+      .filter((c) => c.clase === 'texto' && c.rol !== 'alergias' && f.textos[c.id])
+      .map((c) => ({ etiqueta: c.pregunta.label, texto: f.textos[c.id] ?? '' }));
   }
 
   protected alergiasDe(f: Fila): string {

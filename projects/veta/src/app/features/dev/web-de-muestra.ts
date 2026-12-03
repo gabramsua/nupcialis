@@ -247,6 +247,18 @@ export class WebDeMuestra {
   }
   private readonly plantilla = plantillaDe(this.consulta.get('plantilla'));
 
+  private portada(): string | null {
+    const forma = this.consulta.get('portada');
+    if (forma !== 'h' && forma !== 'v') return null;
+    const [w, h] = forma === 'h' ? [1500, 1000] : [1000, 1500];
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
+      `<rect width="100%" height="100%" fill="#c9a27e"/>` +
+      `<rect x="20" y="20" width="${w - 40}" height="${h - 40}" fill="none" stroke="#7a2e1f" stroke-width="40"/>` +
+      `<circle cx="${w / 2}" cy="${h / 2}" r="${Math.min(w, h) / 5}" fill="#7a8f5c"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
   protected readonly datos: DatosPortada = (() => {
     const [a, b] = (this.consulta.get('nombres') ?? 'Juan,María').split(',');
     return {
@@ -256,6 +268,9 @@ export class WebDeMuestra {
       faqs: sanearFaqs(BODA_DE_MUESTRA.faqs.map((f) => ({ ...f, enabled: true }))),
       slug: 'juanymaria',
       layout: 'onepage',
+      // `?portada=h` o `?portada=v`: una portada apaisada o vertical con marco,
+      // para ver que se pinta entera.
+      heroImageUrl: this.portada(),
     };
   })();
 

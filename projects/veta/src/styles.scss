@@ -20,3 +20,39 @@ np-cronologia-publica:has(> veta-programa) {
 veta-web-de-la-boda .es__marco {
   container-type: inline-size;
 }
+
+/*
+ * La foto de portada, siempre entera (Gabriel, 2026-12-03). Las plantillas de
+ * Nupcialis la ponen con `cover`, que rellena su hueco recortando lo que no
+ * cabe: en un móvil, de una acuarela apaisada se veía solo el centro. En Veta
+ * va con `contain`: entera, centrada, y lo que sobra del hueco con el color de
+ * fondo de la boda (que la plantilla ya pinta debajo). El primer tamaño es el
+ * del velo de color que da contraste al texto: sigue cubriéndolo todo.
+ *
+ * `html` delante para ganar a la regla de la plantilla, que lleva el atributo
+ * de su componente. Solo en Veta: Nupcialis no carga este fichero.
+ */
+html .moderna.moderna--con-foto,
+html .botanica.botanica--con-foto,
+html .romantica.romantica--con-foto,
+html .barroca.barroca--con-foto,
+html .clasica.clasica--con-foto,
+html .sevillana--con-foto .sevillana__arco.sevillana__arco {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size:
+    100% 100%,
+    contain;
+}
+html .cottage--con-foto .cottage__foto.cottage__foto {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+html .acuarela--con-foto .acuarela__arco.acuarela__arco {
+  background-repeat: no-repeat;
+  background-size:
+    contain,
+    140% 140%,
+    120% 120%;
+}
