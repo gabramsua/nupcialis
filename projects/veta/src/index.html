@@ -12,8 +12,15 @@
       archivadas se quedan con ella.
     -->
     <meta name="robots" content="noindex, nofollow" />
-    <!-- Sin favicon propio todavía: esto evita que el navegador pida uno que no existe. -->
-    <link rel="icon" href="data:," />
+    <!--
+      El monograma de Veta, el mismo que la web de Carmen (su public/favicon.png):
+      vale para el panel y para las webs de los novios, que salen de este HTML.
+      En /marca-webs/ y no en /favicon.png para no pisar el de la web de Carmen,
+      que ecveta.com sirve a través de Vercel.
+    -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/marca-webs/icono-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/marca-webs/icono-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/marca-webs/icono-180.png" />
   </head>
   <body>
     <veta-root></veta-root>

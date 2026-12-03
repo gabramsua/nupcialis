@@ -341,3 +341,5 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Mapas en producción: OpenStreetMap bloqueaba las teselas («Access blocked»)
       porque Veta mandaba `Referrer-Policy: no-referrer`. Ahora
       `strict-origin-when-cross-origin`, como Nupcialis.
+- [x] Icono: el monograma de Veta (el `favicon.png` de la web de Carmen) en 32, 180
+      y 192 px, en `/marca-webs/`. Vale para el panel y para las webs de los novios.
