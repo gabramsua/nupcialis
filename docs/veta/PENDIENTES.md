@@ -25,7 +25,7 @@ se marca aquí como cerrada.
 | V-17 | Programa en imagen sin imagen elegida       | Cerrada: esqueleto            |
 | V-18 | Dónde salen los textos de iglesia/hacienda  | Cerrada: en «Cómo llegar»     |
 | V-19 | Llave de emergencia de las respuestas       | **Abierta**: decide Gabriel   |
-| V-20 | Qué acuarelas salen al filtrar por lugar    | Cerrada: acuarela del sitio   |
+| V-20 | Qué acuarelas salen al filtrar por lugar    | Cerrada: como está            |
 
 ---
 
@@ -186,10 +186,12 @@ tercero que dé las dos cosas:
    Si los novios lo pierden todo, tú puedes recuperarla. A cambio, **tú podrías leer
    las respuestas**, lo que hoy no es posible y contradice «ni Carmen ni yo».
 
-### V-20 · Qué acuarelas salen al filtrar la galería por lugar — **cerrada: opción 3**
+### V-20 · Qué acuarelas salen al filtrar la galería por lugar — **cerrada: como está**
 
-Carmen (2026-12-03): «asociar la acuarela a este lugar». Hecho como se cuenta en
-REQUISITOS §4.4: una acuarela por sitio, guardada desde «Cómo llegar».
+Se probó la opción 3 («asociar la acuarela a este lugar») y Gabriel la retiró el
+mismo día (2026-12-03): no convencía. Si Carmen quiere reutilizar una imagen de otra
+boda, la busca en la galería y la elige. El filtro por sitio sigue enseñando las
+imágenes de las carpetas de sus bodas.
 
 Hoy (2026-12-02), filtrar la galería por una hacienda o una iglesia enseña **todas**
 las imágenes de las carpetas de las bodas celebradas allí: también las del programa

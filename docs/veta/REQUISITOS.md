@@ -180,7 +180,6 @@ lugares/{lugarId}
   coords: { lat, lng } | null      // para el botón de Google Maps
   texto: string                    // HTML de Jodit, saneado en servidor
   ubicacion: { lat, lng, direccion } | null
-  imagenId: string | null          // su acuarela en la galería (V-20, opción C)
 ```
 
 Y en cada boda, **además**, un texto propio de la hacienda y de la iglesia
@@ -196,13 +195,6 @@ texto y su ubicación, que son copias). El texto del catálogo se
 escribe desde una boda: bajo el texto de la iglesia o de la hacienda, «Guardar este
 texto en <sitio> para las próximas bodas». Una boda vacía puede «empezar con el
 texto guardado». Guardarlo no cambia las bodas que ya lo copiaron.
-
-**La acuarela del sitio** (V-20, opción C): una por sitio. Se guarda desde «Cómo
-llegar» de una boda que tenga esa iglesia o esa hacienda («La acuarela de <sitio>»,
-eligiéndola de la galería). Es lo primero que sale al buscar ese sitio en la galería
-(las demás imágenes de sus bodas quedan plegadas debajo) y en «Elegir» de cualquier
-boda en ese sitio aparece «Usar la acuarela de <sitio>». Guardarla no cambia ninguna
-web.
 
 ### 4.5 El subdominio
 

@@ -216,12 +216,6 @@ export function crearPuertaBodasFirestore(): PuertaBodas {
       });
     },
 
-    async guardarImagenDeLugar(id, imagenId) {
-      return intentar(async () => {
-        await updateDoc(doc(db, 'lugares', id), { imagenId, updatedAt: serverTimestamp() });
-      });
-    },
-
     async guardarTextoDeLugar(id, texto) {
       return intentar(async () => {
         await updateDoc(doc(db, 'lugares', id), {
@@ -406,7 +400,6 @@ function aLugar(id: string, d: DocumentData): Lugar | null {
     nombre,
     texto: texto(d['texto']),
     ubicacion: leerUbicacionDeLugar(d['ubicacion']),
-    imagenId: texto(d['imagenId']) || null,
   };
 }
 

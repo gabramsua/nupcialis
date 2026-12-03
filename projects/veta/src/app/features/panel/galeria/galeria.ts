@@ -15,7 +15,6 @@ import {
   bodasDeCarpetas,
   buscarEnGaleria,
   filtroGaleriaPuesto,
-  acuarelasDeLosLugares,
   lugaresConImagenes,
   type FiltroGaleria,
 } from '../../../dominio/busqueda-galeria';
@@ -74,40 +73,65 @@ export const SIN_CARPETA = '';
       }
 
       @if (buscando()) {
-        @if (acuarelas().length > 0) {
-          <!-- V-20: lo primero, la acuarela de cada sitio elegido. -->
-          <section class="vg__lugares">
-            @for (a of acuarelas(); track a.lugar.id) {
-              <div class="vg__lugar">
+        <p class="vg__cuantas" aria-live="polite">
+          {{
+            t(totalEncontradas() === 1 ? 'buscar.resultado.una' : 'buscar.resultado.varias', {
+              n: totalEncontradas(),
+            })
+          }}
+          {{
+            t(encontradas().length === 1 ? 'buscar.resultado.enUna' : 'buscar.resultado.enVarias', {
+              n: encontradas().length,
+            })
+          }}
+        </p>
+        @for (g of encontradas(); track g.carpeta.id) {
+          <section class="vg__grupo">
+            <header class="vg__grupo-cabecera">
+              <div>
                 <h2>
-                  <np-icon [name]="a.lugar.tipo === 'iglesia' ? 'church' : 'tent'" />
-                  {{ t('buscar.acuarelaDe', { lugar: a.lugar.nombre }) }}
+                  <np-icon name="folder-simple" />
+                  {{ g.carpeta.nombre || t('sinCarpeta') }}
                 </h2>
-                @if (a.imagen; as img) {
-                  <ul class="vg__rejilla">
-                    <li class="vg__tarjeta">
-                      <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: img }" />
-                    </li>
-                  </ul>
-                } @else {
-                  <p class="vg__sin-acuarela">
-                    {{ t('buscar.sinAcuarela', { lugar: a.lugar.nombre }) }}
+                @if (g.boda; as b) {
+                  <p class="vg__grupo-datos">
+                    @if (b.fecha) {
+                      <span><np-icon name="calendar" /> {{ fecha(b.fecha) }}</span>
+                    }
+                    @if (b.haciendaNombre) {
+                      <span><np-icon name="tent" /> {{ b.haciendaNombre }}</span>
+                    }
+                    @if (b.iglesiaNombre) {
+                      <span><np-icon name="church" /> {{ b.iglesiaNombre }}</span>
+                    }
                   </p>
                 }
               </div>
-            }
+              <button
+                npButton
+                size="sm"
+                variant="ghost"
+                type="button"
+                (click)="abrirCarpeta(g.carpeta.id)"
+              >
+                {{ t('buscar.abrirCarpeta') }}
+                <np-icon name="arrow-right" />
+              </button>
+            </header>
+            <ul class="vg__rejilla">
+              @for (img of g.imagenes; track img.id) {
+                <li class="vg__tarjeta">
+                  <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: img }" />
+                </li>
+              }
+            </ul>
           </section>
-          @if (totalEncontradas() > 0) {
-            <details class="vg__otras" [open]="!algunaAcuarela()">
-              <summary>
-                {{ t('buscar.otras', { n: totalEncontradas() }) }}
-                <np-icon class="vg__caret" name="caret-down" />
-              </summary>
-              <ng-container *ngTemplateOutlet="resultados" />
-            </details>
-          }
-        } @else {
-          <ng-container *ngTemplateOutlet="resultados" />
+        } @empty {
+          <np-empty-state
+            icon="magnifying-glass"
+            [title]="t('buscar.nada')"
+            [description]="t('buscar.nadaTexto')"
+          />
         }
       } @else {
         <div class="vg__carpetas" role="tablist" [attr.aria-label]="t('carpetas')">
@@ -239,69 +263,6 @@ export const SIN_CARPETA = '';
         </div>
       }
 
-      <ng-template #resultados>
-        <p class="vg__cuantas" aria-live="polite">
-          {{
-            t(totalEncontradas() === 1 ? 'buscar.resultado.una' : 'buscar.resultado.varias', {
-              n: totalEncontradas(),
-            })
-          }}
-          {{
-            t(encontradas().length === 1 ? 'buscar.resultado.enUna' : 'buscar.resultado.enVarias', {
-              n: encontradas().length,
-            })
-          }}
-        </p>
-        @for (g of encontradas(); track g.carpeta.id) {
-          <section class="vg__grupo">
-            <header class="vg__grupo-cabecera">
-              <div>
-                <h2>
-                  <np-icon name="folder-simple" />
-                  {{ g.carpeta.nombre || t('sinCarpeta') }}
-                </h2>
-                @if (g.boda; as b) {
-                  <p class="vg__grupo-datos">
-                    @if (b.fecha) {
-                      <span><np-icon name="calendar" /> {{ fecha(b.fecha) }}</span>
-                    }
-                    @if (b.haciendaNombre) {
-                      <span><np-icon name="tent" /> {{ b.haciendaNombre }}</span>
-                    }
-                    @if (b.iglesiaNombre) {
-                      <span><np-icon name="church" /> {{ b.iglesiaNombre }}</span>
-                    }
-                  </p>
-                }
-              </div>
-              <button
-                npButton
-                size="sm"
-                variant="ghost"
-                type="button"
-                (click)="abrirCarpeta(g.carpeta.id)"
-              >
-                {{ t('buscar.abrirCarpeta') }}
-                <np-icon name="arrow-right" />
-              </button>
-            </header>
-            <ul class="vg__rejilla">
-              @for (img of g.imagenes; track img.id) {
-                <li class="vg__tarjeta">
-                  <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: img }" />
-                </li>
-              }
-            </ul>
-          </section>
-        } @empty {
-          <np-empty-state
-            icon="magnifying-glass"
-            [title]="t('buscar.nada')"
-            [description]="t('buscar.nadaTexto')"
-          />
-        }
-      </ng-template>
-
       <ng-template #tarjeta let-img>
         <veta-miniatura [imagen]="img" />
         @if (renombrando() === img.id) {
@@ -321,12 +282,6 @@ export const SIN_CARPETA = '';
           @if (img.ancho && img.alto) {
             <p class="vg__datos">{{ img.ancho }} × {{ img.alto }} · {{ megas(img.bytes) }} MB</p>
           }
-        }
-        @for (l of lugaresDe(img.id); track l.id) {
-          <p class="vg__asociada">
-            <np-icon [name]="l.tipo === 'iglesia' ? 'church' : 'tent'" />
-            {{ t('buscar.asociada', { lugar: l.nombre }) }}
-          </p>
         }
         <div class="vg__acciones">
           <button
@@ -434,56 +389,6 @@ export const SIN_CARPETA = '';
     }
     .vg__carpeta small {
       color: var(--np-surface-text-muted);
-    }
-    .vg__lugares {
-      display: grid;
-      gap: var(--np-space-4);
-    }
-    .vg__lugar h2 {
-      display: flex;
-      align-items: center;
-      gap: var(--np-space-2);
-      margin: 0 0 var(--np-space-3);
-      font-size: var(--np-text-lg);
-    }
-    .vg__sin-acuarela {
-      margin: 0;
-      padding: var(--np-space-3) var(--np-space-4);
-      border: 1px dashed var(--np-surface-border);
-      border-radius: var(--np-radius-md);
-      color: var(--np-surface-text-muted);
-      font-size: var(--np-text-sm);
-    }
-    .vg__otras {
-      display: grid;
-      gap: var(--np-space-4);
-      padding-block-start: var(--np-space-4);
-      border-block-start: 1px solid var(--np-surface-border);
-    }
-    .vg__otras > summary {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--np-space-2);
-      font-weight: var(--np-weight-medium);
-      cursor: pointer;
-      list-style: none;
-    }
-    .vg__otras > summary::-webkit-details-marker {
-      display: none;
-    }
-    .vg__otras[open] .vg__caret {
-      transform: rotate(180deg);
-    }
-    .vg__asociada {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--np-space-1);
-      margin: 0;
-      padding: 0.1rem var(--np-space-2);
-      border-radius: var(--np-radius-full);
-      background: var(--np-info-bg);
-      color: var(--np-info-fg);
-      font-size: var(--np-text-xs);
     }
     .vg__cuantas {
       margin: 0;
@@ -600,14 +505,12 @@ export class PantallaGaleria {
   protected readonly filtro = signal<FiltroGaleria>(SIN_FILTRO_GALERIA);
   protected readonly buscando = computed(() => filtroGaleriaPuesto(this.filtro()));
   private readonly bodasPorCarpeta = computed(() => bodasDeCarpetas(this.bodas?.bodas() ?? []));
-  private readonly catalogo = computed(() => this.bodas?.lugares() ?? []);
   protected readonly haciendas = computed(() =>
     lugaresConImagenes(
       this.store.carpetas(),
       this.store.imagenes(),
       this.bodasPorCarpeta(),
       'hacienda',
-      this.catalogo(),
     ),
   );
   protected readonly iglesias = computed(() =>
@@ -616,13 +519,8 @@ export class PantallaGaleria {
       this.store.imagenes(),
       this.bodasPorCarpeta(),
       'iglesia',
-      this.catalogo(),
     ),
   );
-  protected readonly acuarelas = computed(() =>
-    acuarelasDeLosLugares(this.filtro(), this.catalogo(), this.store.imagenes()),
-  );
-  protected readonly algunaAcuarela = computed(() => this.acuarelas().some((a) => a.imagen));
   protected readonly encontradas = computed(() =>
     this.buscando()
       ? buscarEnGaleria(
@@ -677,11 +575,6 @@ export class PantallaGaleria {
   });
 
   protected readonly nombreValido = computed(() => nombreDeCarpeta(this.nombreNueva()) !== null);
-
-  /** Los sitios que tienen esta imagen como su acuarela. */
-  protected lugaresDe(imagenId: string) {
-    return this.catalogo().filter((l) => l.imagenId === imagenId);
-  }
 
   /** De los resultados a la carpeta, sin filtro: ahí se sube, se mueve y se borra igual. */
   protected abrirCarpeta(id: string): void {

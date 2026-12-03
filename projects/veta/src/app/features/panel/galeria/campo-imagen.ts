@@ -17,7 +17,6 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 import { GaleriaStore } from '../../../core/galeria/galeria.store';
 import {
   SIN_FILTRO_GALERIA,
-  acuarelasDeLosLugares,
   bodasDeCarpetas,
   buscarEnGaleria,
   filtroGaleriaPuesto,
@@ -88,34 +87,18 @@ import { Subidas } from './subidas';
             [iglesias]="iglesias()"
           />
           @if (!buscando() && atajos().length > 0) {
-            <!-- V-20: la acuarela guardada de la iglesia y la hacienda de esta boda, de un toque. -->
+            <!-- Lo más probable: una acuarela de la misma hacienda o iglesia. -->
             <div class="vc__atajos">
-              @for (a of atajos(); track a.lugarId) {
-                <button
-                  type="button"
-                  [disabled]="!preparada(a.imagenId)"
-                  (click)="elegir(a.imagenId)"
-                >
+              @for (a of atajos(); track a.clave) {
+                <button type="button" (click)="filtro.set(a.filtro)">
                   <np-icon [name]="a.icono" />
-                  {{ t('buscar.usarAcuarela', { lugar: a.nombre }) }}
+                  {{ t('buscar.atajo', { lugar: a.nombre, n: a.n }) }}
                 </button>
               }
             </div>
           }
           <veta-subidas />
           @if (buscando()) {
-            @for (a of acuarelas(); track a.lugar.id) {
-              @if (a.imagen; as img) {
-                <section class="vc__grupo">
-                  <h3>{{ t('buscar.acuarelaDe', { lugar: a.lugar.nombre }) }}</h3>
-                  <ul class="vc__rejilla">
-                    <li>
-                      <ng-container *ngTemplateOutlet="opcion; context: { $implicit: img }" />
-                    </li>
-                  </ul>
-                </section>
-              }
-            }
             @for (g of encontradas(); track g.carpeta.id) {
               <section class="vc__grupo">
                 <h3>
@@ -351,17 +334,12 @@ export class CampoImagen {
   protected readonly filtro = signal<FiltroGaleria>(SIN_FILTRO_GALERIA);
   protected readonly buscando = computed(() => filtroGaleriaPuesto(this.filtro()));
   private readonly bodasPorCarpeta = computed(() => bodasDeCarpetas(this.bodas?.bodas() ?? []));
-  private readonly catalogo = computed(() => this.bodas?.lugares() ?? []);
-  protected readonly acuarelas = computed(() =>
-    acuarelasDeLosLugares(this.filtro(), this.catalogo(), this.store.imagenes()),
-  );
   protected readonly haciendas = computed(() =>
     lugaresConImagenes(
       this.store.carpetas(),
       this.store.imagenes(),
       this.bodasPorCarpeta(),
       'hacienda',
-      this.catalogo(),
     ),
   );
   protected readonly iglesias = computed(() =>
@@ -370,7 +348,6 @@ export class CampoImagen {
       this.store.imagenes(),
       this.bodasPorCarpeta(),
       'iglesia',
-      this.catalogo(),
     ),
   );
   protected readonly encontradas = computed(() =>
@@ -384,26 +361,38 @@ export class CampoImagen {
       : [],
   );
 
-  /**
-   * «Usar la acuarela de San Andrés»: la acuarela guardada de la iglesia y de
-   * la hacienda de esta boda (V-20, opción C), si la tienen y sigue en la galería.
-   */
+  /** «Acuarelas de la Hacienda X»: la hacienda y la iglesia de esta boda, si tienen. */
   protected readonly atajos = computed(() => {
     const boda = this.bodasPorCarpeta().get(this.carpetaBoda());
     if (!boda) return [];
-    return [boda.iglesiaId, boda.haciendaId].flatMap((id) => {
-      const lugar = this.catalogo().find((l) => l.id === id);
-      const imagen = lugar?.imagenId ? this.store.imagen(lugar.imagenId) : undefined;
-      if (!lugar || !imagen) return [];
-      return [
-        {
-          lugarId: lugar.id,
-          imagenId: imagen.id,
-          nombre: lugar.nombre,
-          icono: lugar.tipo === 'iglesia' ? ('church' as const) : ('tent' as const),
-        },
-      ];
-    });
+    const de = (lista: readonly { id: string; nombre: string; n: number }[], id: string | null) =>
+      id ? lista.find((l) => l.id === id) : undefined;
+    const hacienda = de(this.haciendas(), boda.haciendaId);
+    const iglesia = de(this.iglesias(), boda.iglesiaId);
+    return [
+      ...(iglesia
+        ? [
+            {
+              clave: 'i',
+              icono: 'church' as const,
+              nombre: iglesia.nombre,
+              n: iglesia.n,
+              filtro: { ...SIN_FILTRO_GALERIA, iglesiaId: iglesia.id },
+            },
+          ]
+        : []),
+      ...(hacienda
+        ? [
+            {
+              clave: 'h',
+              icono: 'tent' as const,
+              nombre: hacienda.nombre,
+              n: hacienda.n,
+              filtro: { ...SIN_FILTRO_GALERIA, haciendaId: hacienda.id },
+            },
+          ]
+        : []),
+    ];
   });
 
   protected readonly abierto = signal(false);

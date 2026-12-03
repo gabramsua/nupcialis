@@ -102,19 +102,7 @@ const PUERTA = new PuertaGaleriaEnMemoria({
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: PUERTA_GALERIA, useValue: PUERTA },
-    {
-      provide: BodasStore,
-      useValue: {
-        bodas: signal(BODAS),
-        // San Andrés tiene su acuarela guardada (V-20); El Quinto, no.
-        lugares: signal([
-          { id: 'andres', tipo: 'iglesia', nombre: SAN_ANDRES[1], imagenId: 'i2' },
-          { id: 'olivos', tipo: 'hacienda', nombre: OLIVOS[1], imagenId: 'i1' },
-          { id: 'quinto', tipo: 'hacienda', nombre: QUINTO[1] },
-          { id: 'macarena', tipo: 'iglesia', nombre: MACARENA[1] },
-        ]),
-      },
-    },
+    { provide: BodasStore, useValue: { bodas: signal(BODAS) } },
     GaleriaStore,
   ],
   template: `

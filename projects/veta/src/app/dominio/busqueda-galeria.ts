@@ -128,38 +128,6 @@ export function buscarEnGaleria(
     );
 }
 
-/** Lo que hace falta de un sitio del catálogo: su acuarela asociada (V-20). */
-export interface LugarConAcuarela {
-  readonly id: string;
-  readonly tipo: 'hacienda' | 'iglesia';
-  readonly nombre: string;
-  readonly imagenId?: string | null;
-}
-
-export interface AcuarelaDeLugar {
-  readonly lugar: LugarConAcuarela;
-  /** `null` si el sitio no tiene, o si la imagen ya no está en la galería. */
-  readonly imagen: Imagen | null;
-}
-
-/**
- * La acuarela de cada sitio elegido en el filtro (V-20, opción C): lo primero
- * que se enseña al buscar por un sitio, porque es la que se reutiliza.
- */
-export function acuarelasDeLosLugares(
-  filtro: FiltroGaleria,
-  lugares: readonly LugarConAcuarela[],
-  imagenes: readonly Imagen[],
-): readonly AcuarelaDeLugar[] {
-  return [filtro.iglesiaId, filtro.haciendaId]
-    .map((id) => lugares.find((l) => l.id === id))
-    .filter((l): l is LugarConAcuarela => l !== undefined)
-    .map((lugar) => ({
-      lugar,
-      imagen: imagenes.find((i) => i.id === lugar.imagenId) ?? null,
-    }));
-}
-
 export interface LugarConImagenes {
   readonly id: string;
   readonly nombre: string;
@@ -168,24 +136,16 @@ export interface LugarConImagenes {
 }
 
 /**
- * Las haciendas (o iglesias) que tienen alguna imagen en la galería —su
- * acuarela asociada o imágenes en las carpetas de sus bodas—, por nombre. Las
- * que no tienen ninguna no se ofrecen: elegirlas no daría nada.
+ * Las haciendas (o iglesias) que tienen alguna imagen en la galería, por
+ * nombre. Las que no tienen ninguna no se ofrecen: elegirlas no daría nada.
  */
 export function lugaresConImagenes(
   carpetas: readonly Carpeta[],
   imagenes: readonly Imagen[],
   bodas: ReadonlyMap<string, BodaDeCarpeta>,
   tipo: 'hacienda' | 'iglesia',
-  catalogo: readonly LugarConAcuarela[] = [],
 ): readonly LugarConImagenes[] {
   const cuenta = new Map<string, LugarConImagenes>();
-  const existe = new Set(imagenes.map((i) => i.id));
-  for (const l of catalogo) {
-    if (l.tipo === tipo && l.imagenId && existe.has(l.imagenId)) {
-      cuenta.set(l.id, { id: l.id, nombre: l.nombre, n: 1 });
-    }
-  }
   for (const g of grupos(carpetas, imagenes, bodas, '')) {
     const id = tipo === 'hacienda' ? g.boda?.haciendaId : g.boda?.iglesiaId;
     const nombre = tipo === 'hacienda' ? g.boda?.haciendaNombre : g.boda?.iglesiaNombre;

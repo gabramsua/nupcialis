@@ -120,12 +120,6 @@
       "autobusAyuda": "La casilla se recuerda para la próxima boda que crees.",
       "ubicaciones": "Ubicaciones",
       "ubicacionesAyuda": "De aquí salen los botones a Google Maps: la ceremonia y la celebración."
-    },
-    "acuarelaLugar": {
-      "titulo": "La acuarela de {{ lugar }}",
-      "ayuda": "Guárdala aquí para no tener que buscarla la próxima vez: es la que sale primero al buscar {{ lugar }} en la galería, y en «Elegir» de las próximas bodas aparece «Usar la acuarela de {{ lugar }}». No cambia la web de esta boda.",
-      "etiqueta": "Acuarela de {{ lugar }}",
-      "fallo": "No se ha podido guardar. Revisa la conexión y prueba otra vez."
     }
   },
   "bodas": {
@@ -600,11 +594,7 @@
       "abrirCarpeta": "Abrir la carpeta",
       "nada": "No hay ninguna imagen que encaje",
       "nadaTexto": "Prueba con otra hacienda o iglesia, o escribe otra cosa. Solo se encuentran por lugar las imágenes de las carpetas de cada boda.",
-      "usarAcuarela": "Usar la acuarela de {{ lugar }}",
-      "acuarelaDe": "La acuarela de {{ lugar }}",
-      "sinAcuarela": "{{ lugar }} todavía no tiene acuarela guardada. Se guarda desde «Cómo llegar» de una boda en {{ lugar }}.",
-      "otras": "Otras imágenes de bodas en este sitio ({{ n }})",
-      "asociada": "Acuarela de {{ lugar }}"
+      "atajo": "Acuarelas de {{ lugar }} ({{ n }})"
     }
   },
   "publico": {
