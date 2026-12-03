@@ -309,7 +309,8 @@
       "igualmente": "Publicar sin marcar",
       "marcar": "Está todo: marcar y publicar",
       "fallo": "No se ha podido marcar. Revisa la conexión y prueba otra vez."
-    }
+    },
+    "verWeb": "Ver la web publicada"
   },
   "qr": {
     "titulo": "Activación de las confirmaciones",

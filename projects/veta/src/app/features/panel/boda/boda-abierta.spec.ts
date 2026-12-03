@@ -184,11 +184,18 @@ describe('el detalle de una boda de Veta', () => {
 
   it('ofrece las acciones de su estado, a la derecha de «Vista previa»', async () => {
     const { raiz } = await abrir('datos');
-    const textos = [...raiz.querySelectorAll('.veta-boda__derecha button')].map((b) =>
+    const textos = [...raiz.querySelectorAll('.veta-boda__derecha :is(a, button)')].map((b) =>
       b.textContent?.trim(),
     );
-    // La boda de muestra de Nupcialis está publicada.
-    expect(textos).toEqual(['Vista previa', 'Volver a borrador', 'Archivar']);
+    // La boda de muestra de Nupcialis está publicada: también «Ver la web publicada».
+    expect(textos).toEqual([
+      'Vista previa',
+      'Ver la web publicada',
+      'Volver a borrador',
+      'Archivar',
+    ]);
+    const verWeb = raiz.querySelector<HTMLAnchorElement>('.veta-boda__ver-web');
+    expect(verWeb?.target).toBe('_blank');
   });
 
   it('en «Formulario» no hay fecha límite, y sí una vista previa completa que no envía', async () => {
@@ -246,12 +253,15 @@ describe('el detalle de una boda de Veta', () => {
     expect(regalos).not.toContain('Vuestra lista');
   });
 
-  it('«Vista previa» abre la web de la boda encima del panel, y se cierra', async () => {
-    const { raiz } = await abrir('datos');
-    const boton = [...raiz.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
-      b.textContent?.includes('Vista previa'),
+  it('«Vista previa» se abre en otra pestaña, con la web de la boda encima del panel', async () => {
+    const enlace = [...(await abrir('datos')).raiz.querySelectorAll<HTMLAnchorElement>('a')].find(
+      (a) => a.textContent?.includes('Vista previa'),
     )!;
-    boton.click();
+    expect(enlace.target).toBe('_blank');
+    expect(enlace.getAttribute('href')).toContain('previa=1');
+
+    TestBed.resetTestingModule();
+    await abrir('datos', '&previa=1');
     for (let i = 0; i < 6; i++) await esperar();
     const dialogo = document.querySelector('veta-vista-previa [role="dialog"]');
     expect(dialogo).not.toBeNull();

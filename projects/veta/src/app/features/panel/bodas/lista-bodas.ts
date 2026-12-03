@@ -95,7 +95,8 @@ export function fechaLarga(iso: string): string {
                   </a>
                   <!--
                     Para revisar cómo se ve: la web de verdad si está publicada
-                    (en otra pestaña), y si no, la vista previa de la boda.
+                    (en otra pestaña), y si no, la vista previa de la boda, también en otra pestaña
+                    (Gabriel, 2026-12-03).
                   -->
                   @if (boda.status === 'active') {
                     <a
@@ -116,6 +117,8 @@ export function fechaLarga(iso: string): string {
                       variant="secondary"
                       [routerLink]="['/webs/bodas', boda.id]"
                       [queryParams]="{ previa: 1 }"
+                      target="_blank"
+                      rel="noopener"
                     >
                       <np-icon name="eye" />
                       {{ t('vistaPrevia') }}

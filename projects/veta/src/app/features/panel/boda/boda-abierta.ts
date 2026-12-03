@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -35,6 +36,7 @@ import {
   type AccionEstado,
 } from '../../../dominio/publicacion';
 import type { BodaGuardada, DatosAlta } from '../../../core/bodas/bodas-gateway';
+import { webDeLaBoda } from '../../../dominio/enlaces';
 import { BodasStore } from '../bodas/bodas.store';
 import { fechaLarga } from '../bodas/lista-bodas';
 import { ActivacionQr } from './activacion-qr';
@@ -168,10 +170,32 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
           </div>
           <div class="veta-boda__derecha">
             <np-status-chip [status]="chipEstado()" [label]="t('estado.' + status())" />
-            <button npButton variant="secondary" type="button" (click)="previa.set(true)">
+            <!-- La vista previa, en otra pestaña (Gabriel, 2026-12-03). -->
+            <a
+              npButton
+              variant="secondary"
+              [routerLink]="[]"
+              [queryParams]="{ previa: 1, seccion: seccion() }"
+              target="_blank"
+              rel="noopener"
+            >
               <np-icon name="eye" />
               {{ t('vistaPrevia') }}
-            </button>
+            </a>
+            @if (status() === 'active' && webPublicada(); as url) {
+              <!-- Con el verde de «Publicada», para que no se confunda con las demás. -->
+              <a
+                npButton
+                variant="secondary"
+                class="veta-boda__ver-web"
+                [href]="url"
+                target="_blank"
+                rel="noopener"
+              >
+                <np-icon name="arrow-square-out" />
+                {{ t('verWeb') }}
+              </a>
+            }
             <!-- Publicar (y el resto de cambios de estado), justo después de mirarla. -->
             @for (accion of acciones(); track accion) {
               <button
@@ -424,6 +448,11 @@ const ICONOS: Record<SeccionDetalle, NpIconName> = {
       text-decoration: none;
       font-size: var(--np-text-sm);
     }
+    .veta-boda__ver-web {
+      border-color: var(--np-confirmed-fg);
+      background: var(--np-confirmed-bg);
+      color: var(--np-confirmed-fg);
+    }
     .veta-boda__seccion--activa {
       background: var(--np-surface-alt);
       font-weight: var(--np-weight-bold);
@@ -472,6 +501,12 @@ export class BodaAbierta {
     this.status() === 'active' ? 'confirmed' : this.status() === 'archived' ? 'info' : 'pending',
   );
   protected readonly acciones = computed(() => accionesDeEstado(this.status()));
+  private readonly ubicacion = inject(DOCUMENT).location;
+  /** La dirección de la web publicada, para abrirla en otra pestaña. */
+  protected readonly webPublicada = computed(() => {
+    const slug = this.boda.boda()?.slug;
+    return slug ? webDeLaBoda(this.ubicacion.protocol, this.ubicacion.host, slug) : null;
+  });
 
   /** Lo que la regla de publicación necesita saber de esta boda. */
   protected readonly paraPublicar = computed(() => {
