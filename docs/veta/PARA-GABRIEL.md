@@ -213,6 +213,11 @@ la herramienta se publica como `veta.html`: si no, `ecveta.com/` sería la herra
 La portada (`/`) lleva su propia regla: `/:ruta*` no la recoge en Vercel, y sin ella
 `ecveta.com` enseñaba la herramienta en blanco en vez de la web de Carmen.
 
+`Referrer-Policy` es `strict-origin-when-cross-origin`, como en Nupcialis, y no
+`no-referrer`: los servidores de mapas de OpenStreetMap rechazan las teselas que
+llegan sin `Referer` («Access blocked»). Así solo se manda el origen
+(`https://ecveta.com`), nunca la ruta ni lo que va tras el `#`.
+
 Pasos, cuando lo compres:
 
 1. **Comprar `ecveta.com`** y, en el registrador, poner los **servidores DNS de

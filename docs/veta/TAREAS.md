@@ -338,3 +338,6 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       caché, tras un despliegue el navegador seguía con el fichero viejo y salían las
       claves en vez de los textos.
 - [ ] V-20: qué acuarelas salen al filtrar por lugar (Carmen).
+- [x] Mapas en producción: OpenStreetMap bloqueaba las teselas («Access blocked»)
+      porque Veta mandaba `Referrer-Policy: no-referrer`. Ahora
+      `strict-origin-when-cross-origin`, como Nupcialis.
