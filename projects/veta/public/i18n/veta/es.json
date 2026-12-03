@@ -120,6 +120,17 @@
       "autobusAyuda": "La casilla se recuerda para la próxima boda que crees.",
       "ubicaciones": "Ubicaciones",
       "ubicacionesAyuda": "De aquí salen los botones a Google Maps: la ceremonia y la celebración."
+    },
+    "medidas": {
+      "portada": {
+        "arco34": "Esta plantilla pone la portada en un arco vertical 3:4. Súbela de 2250 × 3000 px y se verá entera.",
+        "marco45": "Esta plantilla pone la portada en un marco vertical 4:5. Súbela de 2400 × 3000 px y se verá entera.",
+        "arcoTexto": "Esta plantilla pone la portada dentro del arco, detrás de los nombres, y el arco crece con el texto: vertical, de 2000 × 3000 px, con lo importante en el centro. Los bordes pueden recortarse un poco.",
+        "pantalla": "Esta plantilla pone la portada a pantalla completa, detrás de los nombres. Casi todos la abren en el móvil: vertical, de 1500 × 3000 px, con lo importante en el centro. Según el móvil se recorta un poco por los lados, y en un ordenador se ve la franja del medio."
+      },
+      "entera": "Se ve entera y a todo el ancho, sea de la forma que sea: 3000 px en el lado largo.",
+      "composicion": "Se ve entera. Para que la composición quede bien, que las imágenes tengan la misma forma: por ejemplo, todas horizontales de 3000 × 2250 px.",
+      "fondo": "Rellena el recuadro de detrás de las imágenes, así que se recorta por los bordes: horizontal, de 3000 × 2250 px, sin nada importante cerca del borde."
     }
   },
   "bodas": {

@@ -42,6 +42,7 @@ import { WebBodaStore } from './web-boda.store';
       @if (web.web().programa.modo === 'imagen') {
         <veta-campo-imagen
           [etiqueta]="t('programa.imagen')"
+          [pista]="t('medidas.entera')"
           [imagenId]="web.web().programa.imagenId"
           [weddingId]="web.weddingId()"
           [nombreBoda]="web.nombreBoda()"

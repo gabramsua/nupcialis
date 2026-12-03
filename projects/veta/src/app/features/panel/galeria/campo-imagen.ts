@@ -54,6 +54,9 @@ import { Subidas } from './subidas';
     <ng-container *transloco="let t; prefix: 'veta.galeria'">
       <div class="vc">
         <span class="vc__etiqueta">{{ etiqueta() }}</span>
+        @if (pista()) {
+          <small class="vc__pista">{{ pista() }}</small>
+        }
         @if (actual(); as img) {
           <veta-miniatura [imagen]="img" />
           <span class="vc__nombre">{{ img.nombre }}</span>
@@ -174,7 +177,7 @@ import { Subidas } from './subidas';
     .vc {
       display: grid;
       grid-template-columns: 9rem 1fr;
-      grid-template-areas: 'et et' 'img nombre' 'img acciones';
+      grid-template-areas: 'et et' 'pista pista' 'img nombre' 'img acciones';
       align-items: center;
       column-gap: var(--np-space-3);
       row-gap: var(--np-space-1);
@@ -182,6 +185,12 @@ import { Subidas } from './subidas';
     .vc__etiqueta {
       grid-area: et;
       font-weight: var(--np-weight-medium);
+    }
+    .vc__pista {
+      grid-area: pista;
+      margin-block-end: var(--np-space-1);
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
     }
     /* Solo la del hueco: las del selector van en su propia rejilla. */
     .vc > veta-miniatura,
@@ -322,6 +331,8 @@ export class CampoImagen {
   private readonly bodas = inject(BodasStore, { optional: true });
 
   readonly etiqueta = input.required<string>();
+  /** La medida que necesita este hueco para verse entera (ver `dominio/medidas-imagenes.ts`). */
+  readonly pista = input('');
   readonly imagenId = input<string | null>(null);
   /** Para la carpeta de la boda: se crea la primera vez que se sube desde aquí. */
   readonly weddingId = input.required<string>();

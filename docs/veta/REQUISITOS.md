@@ -425,6 +425,23 @@ Carpetas **de un solo nivel** («esto no es Drive»): crear, renombrar, borrar
 | Variantes             | WebP a **480, 960, 1600 y 2400 px** en el lado largo, generadas en el servidor |
 | En la web             | `srcset` con las variantes: un móvil descarga la de 960                        |
 
+**Qué forma tiene que tener cada una para verse entera** (2026-12-03). El
+redimensionado no recorta (`fit: 'inside'`); lo que recorta es el hueco donde se
+pinta. El panel lo dice bajo cada hueco (`dominio/medidas-imagenes.ts`):
+
+| Hueco                                  | Cómo se pinta                           | Medida                                          |
+| -------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| Portada, plantilla Acuarela            | Arco vertical 3:4                       | 2250 × 3000 px: entera                          |
+| Portada, plantilla Cottage             | Marco vertical 4:5                      | 2400 × 3000 px: entera                          |
+| Portada, plantilla Sevillana           | Dentro del arco, que crece con el texto | 2000 × 3000 px, lo importante al centro         |
+| Portada, las otras cinco               | Pantalla completa, detrás del texto     | 1500 × 3000 px (móvil), lo importante al centro |
+| Programa, «Cómo llegar» con una imagen | A lo ancho, a su tamaño                 | Cualquier forma: entera                         |
+| Composiciones de «Cómo llegar»         | Cada una a su tamaño                    | Entera; todas con la misma forma                |
+| Fondo de una composición               | Rellena el recuadro                     | 3000 × 2250 px; se recortan los bordes          |
+
+En las portadas a pantalla completa ninguna medida se ve entera en todas las
+pantallas: un móvil es vertical y un ordenador apaisado.
+
 ```
 galeria/{imagenId}                          // original en galeria/originales/<id>.<png|jpg>
   carpetaId: string

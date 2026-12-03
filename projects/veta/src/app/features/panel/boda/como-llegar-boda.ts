@@ -110,6 +110,15 @@ const ESQUEMAS: Record<PlantillaComoLlegar, readonly { x: number; y: number; fon
         @for (h of huecos(); track h) {
           <veta-campo-imagen
             [etiqueta]="t('comoLlegar.hueco.' + h)"
+            [pista]="
+              t(
+                h === 'fondo'
+                  ? 'medidas.fondo'
+                  : h === 'unica'
+                    ? 'medidas.entera'
+                    : 'medidas.composicion'
+              )
+            "
             [imagenId]="c().imagenes[h] ?? null"
             [weddingId]="web.weddingId()"
             [nombreBoda]="web.nombreBoda()"

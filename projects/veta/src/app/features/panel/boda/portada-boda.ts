@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { NpAlert } from '@nupcialis/design-system/components/alert/alert';
+import { BodaStore } from '@nupcialis/features/panel/boda.store';
 
 import { CampoImagen } from '../galeria/campo-imagen';
 import { TextoBoda } from './texto-boda';
+import { huecoDePortada } from '../../../dominio/medidas-imagenes';
 import { WebBodaStore } from './web-boda.store';
 
 /** «Acuarelas»: la portada de la boda y el camino a su carpeta de la galería. */
@@ -24,6 +26,7 @@ import { WebBodaStore } from './web-boda.store';
       }
       <veta-campo-imagen
         [etiqueta]="t('portada.imagen')"
+        [pista]="t('medidas.portada.' + hueco())"
         [imagenId]="web.web().portadaId"
         [weddingId]="web.weddingId()"
         [nombreBoda]="web.nombreBoda()"
@@ -36,4 +39,7 @@ import { WebBodaStore } from './web-boda.store';
 })
 export class PortadaBoda {
   protected readonly web = inject(WebBodaStore);
+  private readonly boda = inject(BodaStore);
+  /** Cómo pinta la plantilla de esta boda la portada, para decir qué medida necesita. */
+  protected readonly hueco = computed(() => huecoDePortada(this.boda.boda()?.templateId));
 }
