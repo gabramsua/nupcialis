@@ -26,6 +26,7 @@ import {
 import { conModulosActivos } from '../../public-site/secciones/secciones';
 import type { Seccion } from '../../public-site/secciones/secciones';
 import { BodaStore } from '../boda.store';
+import { VARIANTE_PANEL } from '../variante';
 import { NpInput } from '../../../design-system/components/field/input';
 
 /**
@@ -134,18 +135,20 @@ import { NpInput } from '../../../design-system/components/field/input';
           una decisión sobre la web, y porque se entiende mejor justo al lado de
           lo que se está publicando.
         -->
-        <label class="es__buscadores">
-          <input
-            type="checkbox"
-            [checked]="store.boda()?.indexable"
-            [disabled]="cambiandoIndex()"
-            (change)="cambiarIndexable($event)"
-          />
-          <span>
-            <strong>{{ t('panel.secciones.buscadores') }}</strong>
-            <small>{{ t('panel.secciones.buscadoresAyuda') }}</small>
-          </span>
-        </label>
+        @if (variante.buscadores !== false) {
+          <label class="es__buscadores">
+            <input
+              type="checkbox"
+              [checked]="store.boda()?.indexable"
+              [disabled]="cambiandoIndex()"
+              (change)="cambiarIndexable($event)"
+            />
+            <span>
+              <strong>{{ t('panel.secciones.buscadores') }}</strong>
+              <small>{{ t('panel.secciones.buscadoresAyuda') }}</small>
+            </span>
+          </label>
+        }
 
         <div class="es__cuerpo" [attr.data-vista]="vista()">
           <div class="es__lista">
@@ -486,6 +489,7 @@ import { NpInput } from '../../../design-system/components/field/input';
 })
 export class EditorSecciones {
   protected readonly store = inject(BodaStore);
+  protected readonly variante = inject(VARIANTE_PANEL);
   private readonly fuentes = inject(Fuentes);
 
   protected readonly vista = signal<'editar' | 'previa'>('editar');

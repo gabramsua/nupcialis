@@ -2,6 +2,7 @@ import { DOCUMENT, inject } from '@angular/core';
 import type { CanMatchFn, Routes } from '@angular/router';
 import { provideTranslocoScope } from '@jsverse/transloco';
 
+import { Indexacion } from '@nupcialis/core/seo/indexacion';
 import { provideAppCheck } from '@nupcialis/core/firebase/appcheck.providers';
 import { provideFirestore } from '@nupcialis/core/firebase/firestore.providers';
 import { provideFirebaseFunctions } from '@nupcialis/core/firebase/functions.providers';
@@ -44,6 +45,10 @@ function deLaWeb() {
     provideFirebaseFunctions(),
     provideAppCheck(),
     { provide: CONTAR_VISITAS, useValue: false },
+    // Las webs de Veta no salen nunca en Google (Gabriel, 2026-12-03): pueden
+    // llevar cuentas o fechas en que la casa está vacía, y se reparten por
+    // WhatsApp. El `noindex` del HTML no se quita, diga lo que diga la boda.
+    { provide: Indexacion, useValue: { aplicar: () => undefined } },
   ];
 }
 

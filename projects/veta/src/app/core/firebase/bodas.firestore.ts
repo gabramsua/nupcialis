@@ -254,7 +254,8 @@ function documentoInicial(): DocumentData {
     modules: modulosVeta(),
     content: { sections: seccionesVeta() },
     // Las webs publicadas salen en Google (V-04); borrador y archivada, no.
-    indexable: true,
+    // Nunca en Google (V-04, cambiada el 2026-12-03).
+    indexable: false,
   };
 }
 

@@ -9,7 +9,7 @@ se marca aquí como cerrada.
 | V-01 | Mención a Nupcialis en las webs             | Apagada, en standby           |
 | V-02 | Dominio                                     | Cerrada: ecveta.com           |
 | V-03 | Gestión del catálogo de haciendas/iglesias  | Cerrada: desde el popup       |
-| V-04 | Indexación en buscadores                    | Cerrada: sí salen en Google   |
+| V-04 | Indexación en buscadores                    | Cerrada: nunca en Google      |
 | V-05 | Número de colores y papel de cada uno       | Cerrada: hasta 6, automático  |
 | V-06 | Tamaño de las imágenes                      | Cerrada: 3000 px, PNG o JPG   |
 | V-07 | Quién genera el enlace de los novios        | Cerrada: QR de activación     |
@@ -47,7 +47,14 @@ construye hasta que haga falta.
 Se dan de alta desde el popup de la boda, sin entrada propia en el menú (Gabriel,
 2026-11-29).
 
-### V-04 · Indexación — **cerrada: sí salen en Google**
+### V-04 · Indexación — **cerrada: nunca en Google** (cambiada el 2026-12-03)
+
+Gabriel y Carmen (2026-12-03): las webs pueden llevar números de cuenta o fechas en
+que la casa está vacía, se reparten por WhatsApp y nadie quiere salir en un buscador.
+El `noindex` del HTML no se quita nunca (Veta sustituye `Indexacion` en su web), las
+bodas nuevas nacen con `indexable: false` y el panel no ofrece el interruptor.
+
+Lo que sigue es la decisión anterior, que ya no vale:
 
 Gabriel quiere que las webs salgan en Google (2026-11-29). Como en Nupcialis, la
 etiqueta `noindex` viene en el HTML servido y **la quita la web solo cuando la boda está

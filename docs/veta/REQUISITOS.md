@@ -269,9 +269,9 @@ Secciones, en el orden por defecto:
    el panel pide categoría ni la web las agrupa.
 7. **Regalos**: si su visibilidad lo indica.
 
-Se ordenan y se ocultan desde «La Web». **Las webs publicadas salen en Google**
-(`V-04`): el `noindex` viene en el HTML servido y la web lo quita solo si la boda está
-publicada; borradores y archivadas no se indexan nunca.
+Se ordenan y se ocultan desde «La Web». **Ninguna web sale en Google** (`V-04`,
+cambiada el 2026-12-03): el `noindex` viene en el HTML servido y no se quita nunca, y
+el panel no ofrece «Que nuestra web salga en Google».
 
 ### 5.2 Fuentes en la web
 

@@ -40,6 +40,8 @@ export interface VariantePanel {
   readonly compartirWeb?: CompartirWeb;
   /** Dos Bizum en «Regalos», con el nombre de quién es cada uno. Ausente es uno. */
   readonly dosBizum?: boolean;
+  /** «Que nuestra web salga en Google» en «La web». Ausente es sí; Veta lo quita. */
+  readonly buscadores?: boolean;
 }
 
 export interface CompartirWeb {

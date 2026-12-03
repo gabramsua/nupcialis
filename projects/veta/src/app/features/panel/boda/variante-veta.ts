@@ -52,6 +52,8 @@ export function varianteVeta(bodaId: string): VariantePanel {
     listaDeRegalos: false,
     // Dos Bizum, el de cada novio (Gabriel, 2026-11-30).
     dosBizum: true,
+    // Nunca en Google (V-04, cambiada el 2026-12-03): no hay nada que elegir.
+    buscadores: false,
     // Lo manda Carmen a los novios, una vez, con la web publicada: plegado.
     compartirWeb: {
       plegado: true,
