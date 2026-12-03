@@ -611,6 +611,10 @@ desde la pantalla (`V-09`, cerrada).
 
 ## 9. Requisitos no funcionales
 
+**Privacidad** (2026-12-03): cada web de boda tiene `/privacidad`, enlazada desde su
+pie, con la política para los invitados. Responde Veta; sus datos están en
+`dominio/datos-legales.ts` y, mientras falte alguno, ni el enlace ni la página salen.
+
 - **Sistema visual**: el de los paneles de Nupcialis (tokens, iconos Phosphor, color
   - icono + texto). La web pública usa la paleta de la boda.
 - **Rendimiento**: el presupuesto de la web pública de Nupcialis (200 kB de JS

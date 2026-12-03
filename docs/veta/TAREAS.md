@@ -363,3 +363,8 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 - [x] Respuestas: sin filtros combinados. Un botón por grupo, uno cada vez (todas,
       vienen, no vienen, autobús, alojamiento, alergias y cada menú) y el buscador.
       Tocar un nombre abre todas sus respuestas en un popup.
+- [x] Medida de cada imagen bajo su hueco (portada según la plantilla, programa,
+      «Cómo llegar», fondo). REQUISITOS §6.5.
+- [x] Privacidad: `/privacidad` en cada web y enlace en el pie.
+- [ ] **Gabriel**: rellenar `dominio/datos-legales.ts` con los datos de Veta; hasta
+      entonces no sale.

@@ -257,3 +257,12 @@ Están en `PENDIENTES.md`. Las que bloquean:
 Todo a nombre de Veta (responsable del tratamiento). Hace falta un **contrato de
 encargado del tratamiento** entre Veta y tú, y una política de privacidad a nombre de
 Veta para las webs.
+
+**La política ya está montada** (2026-12-03): página `/privacidad` en cada web de boda
+y enlace «Privacidad» en el pie. **No sale hasta que rellenes
+`projects/veta/src/app/dominio/datos-legales.ts`**: titular, NIF, domicilio, correo y
+cuánto se guardan las respuestas («hasta un año después de la boda», por ejemplo).
+Son los mismos datos que pide el `DATOS-LEGALES.md` de la web de Carmen. El texto
+está en `veta.privacidad` de `es.json`: que lo lea su gestor antes de la primera boda
+real. Ojo con las alergias: son datos de salud, y la política dice que se comparten
+solo si el invitado quiere.

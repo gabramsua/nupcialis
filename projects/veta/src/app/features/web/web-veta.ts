@@ -9,6 +9,7 @@ import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
+import { legalesCompletos } from '../../dominio/datos-legales';
 import { recordado } from './compartidos/recuerdo';
 import { DatosWeb } from './secciones/datos-web';
 import { DatosWebVeta } from './secciones/datos-web-veta';
@@ -51,6 +52,12 @@ import { UBICACION } from './compartidos/ubicacion';
         <small>{{ t('soloEnEsteMovil') }}</small>
       </p>
     }
+    <!-- El pie: la política de privacidad (Gabriel, 2026-12-03). -->
+    @if (hayPrivacidad) {
+      <footer class="vw vw--pie" *transloco="let t; prefix: 'veta.privacidad'">
+        <a routerLink="/privacidad">{{ t('enlace') }}</a>
+      </footer>
+    }
   `,
   styles: `
     :host {
@@ -77,6 +84,10 @@ import { UBICACION } from './compartidos/ubicacion';
     .vw small {
       opacity: 0.7;
     }
+    .vw--pie {
+      padding-block: var(--np-space-3) var(--np-space-5);
+      font-size: var(--np-text-xs);
+    }
   `,
 })
 export class WebVeta {
@@ -97,6 +108,8 @@ export class WebVeta {
 
   private readonly slug = slugDelHost(inject(UBICACION).hostname) ?? '';
   protected readonly esDeLosNovios = this.slug !== '' && recordado(this.slug) !== null;
+  /** Hasta que no estén los datos de Veta, ni enlace ni página. */
+  protected readonly hayPrivacidad = legalesCompletos();
 
   constructor() {
     effect(() => void this.datos.cargar(this.tenant()));

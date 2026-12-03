@@ -756,5 +756,46 @@
     "guardar": "Guardar esta ubicación en {{ nombre }} para las próximas bodas",
     "hecho": "Guardada en {{ nombre }}. Las bodas nuevas con este sitio nacerán con ella.",
     "fallo": "No se ha podido guardar. Prueba otra vez."
+  },
+  "privacidad": {
+    "enlace": "Privacidad",
+    "volver": "← Volver a la web",
+    "titulo": "Política de privacidad",
+    "pendiente": "Estamos preparando esta página.",
+    "nif": "NIF: {{ nif }}",
+    "responsable": {
+      "titulo": "Quién responde de tus datos",
+      "texto": "Esta web la ha hecho Veta para los novios, y Veta es quien responde de los datos que mandas en ella:"
+    },
+    "datos": {
+      "titulo": "Qué datos recogemos y para qué",
+      "texto": "Solo lo que contestas en el formulario de confirmación: tu nombre, si vienes y lo que te pregunten los novios (el menú, el autobús, el alojamiento, una canción…). Sirve para una sola cosa: que los novios organicen su boda contigo.",
+      "salud": "Si nos cuentas una alergia o una intolerancia, es un dato de salud: compártelo solo si quieres, y solo para que el menú sea seguro para ti."
+    },
+    "quien": {
+      "titulo": "Quién puede leerlos",
+      "texto": "Solo los novios. Tus respuestas se cifran en tu propio móvil antes de salir, con una llave que solo tienen ellos: ni Veta ni nadie más puede leerlas."
+    },
+    "base": {
+      "titulo": "Por qué podemos tratarlos",
+      "texto": "Porque tú lo decides al enviar el formulario (tu consentimiento). Nadie está obligado a contestarlo."
+    },
+    "conservacion": {
+      "titulo": "Cuánto tiempo los guardamos",
+      "texto": "Se guardan {{ plazo }}. Después se borran."
+    },
+    "proveedores": {
+      "titulo": "Dónde se guardan",
+      "texto": "En Firebase, de Google, con servidores en la Unión Europea, siempre cifrados. La web se sirve desde Vercel, que no recibe tus respuestas. No usamos tus datos para nada más ni se los pasamos a nadie."
+    },
+    "derechos": {
+      "titulo": "Tus derechos",
+      "texto": "Puedes pedir ver, corregir o borrar tus datos, o limitar su uso, escribiendo a {{ correo }}. Como solo los novios pueden leer tus respuestas, para corregirlas lo más rápido es pedírselo a ellos o volver a enviar el formulario.",
+      "aepd": "Si crees que no se han respetado tus derechos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es)."
+    },
+    "cookies": {
+      "titulo": "Cookies",
+      "texto": "Esta web no usa cookies de publicidad ni de seguimiento. Solo guarda en tu navegador lo necesario para funcionar."
+    }
   }
 }

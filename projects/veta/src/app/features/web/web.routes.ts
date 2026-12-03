@@ -98,6 +98,12 @@ export const webRoutes: Routes = [
         providers: deLosNovios(),
         loadComponent: () => import('./respuestas/respuestas-veta').then((m) => m.RespuestasVeta),
       },
+      {
+        // Desde el pie de la web. Sin Firebase: el texto es el mismo en todas.
+        path: 'privacidad',
+        providers: [provideTranslocoScope('veta')],
+        loadComponent: () => import('./privacidad/privacidad-veta').then((m) => m.PrivacidadVeta),
+      },
       { path: '**', redirectTo: '' },
     ],
   },
