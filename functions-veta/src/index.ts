@@ -24,3 +24,16 @@ export {
   vetaProyeccionFaqs,
   vetaProyeccionUbicaciones,
 } from './proyeccion';
+export {
+  vetaActividadAjustes,
+  vetaActividadBoda,
+  vetaActividadCarpetas,
+  vetaActividadFuentes,
+  vetaActividadGaleria,
+  vetaActividadLugares,
+  vetaActividadModulo,
+  vetaActividadPaletas,
+  vetaActividadPlantillasFaq,
+  vetaActividadPlantillasFormulario,
+} from './actividad';
+export { vetaEstadisticas, vetaRegistrarAcceso } from './superadmin';

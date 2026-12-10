@@ -174,3 +174,32 @@ describe('la boda y su slug', () => {
     await assertFails(deleteDoc(doc(anonimo(env), 'slugs', 'x')));
   });
 });
+
+describe('el registro del superadmin (actividad y accesos)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'actividad', 'a1'), { tipo: 'publicada', uid: 'carmen' });
+      await setDoc(doc(db, 'accesos', 'x1'), { uid: 'carmen', dispositivo: 'movil' });
+    });
+  });
+
+  it('solo lo lee el superadmin', async () => {
+    await assertSucceeds(getDoc(doc(superadmin(env), 'actividad', 'a1')));
+    await assertSucceeds(getDoc(doc(superadmin(env), 'accesos', 'x1')));
+    for (const db of [estudio(env), anonimo(env), conCuentaSinClaim(env), parejaDeNupcialis(env)]) {
+      await assertFails(getDoc(doc(db, 'actividad', 'a1')));
+      await assertFails(getDoc(doc(db, 'accesos', 'x1')));
+    }
+  });
+
+  it('no lo escribe nadie desde el navegador, ni el superadmin: solo el servidor', async () => {
+    for (const db of [superadmin(env), estudio(env)]) {
+      await assertFails(setDoc(doc(db, 'actividad', 'nueva'), { tipo: 'publicada' }));
+      await assertFails(updateDoc(doc(db, 'actividad', 'a1'), { tipo: 'archivada' }));
+      await assertFails(deleteDoc(doc(db, 'actividad', 'a1')));
+      await assertFails(setDoc(doc(db, 'accesos', 'nuevo'), { uid: 'carmen' }));
+      await assertFails(deleteDoc(doc(db, 'accesos', 'x1')));
+    }
+  });
+});

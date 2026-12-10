@@ -28,6 +28,11 @@ service cloud.firestore {
         && (request.auth.token.estudio == true || request.auth.token.superadmin == true);
     }
 
+    // Solo Gabriel: el registro de actividad y los accesos al panel.
+    function esSuperadmin() {
+      return request.auth != null && request.auth.token.superadmin == true;
+    }
+
     // ---------- índice público de slugs ----------
     //
     // Lo lee cualquiera: es como la web resuelve qué boda es `<slug>.<dominio>`.
@@ -94,6 +99,12 @@ service cloud.firestore {
     match /plantillasFormulario/{id} { allow read, write: if esEstudio(); }
     match /plantillasFaq/{id}        { allow read, write: if esEstudio(); }
     match /ajustes/{id}              { allow read, write: if esEstudio(); }
+
+    // El registro del superadmin (Gabriel, 2026-12-10). Lo escribe solo el
+    // servidor, desde los disparadores y `vetaRegistrarAcceso`; lo lee solo el
+    // superadmin. Carmen no lo ve ni lo puede tocar.
+    match /actividad/{id} { allow read: if esSuperadmin(); allow write: if false; }
+    match /accesos/{id}   { allow read: if esSuperadmin(); allow write: if false; }
 
     // ---------- todo lo demás, cerrado ----------
     match /{document=**} {
