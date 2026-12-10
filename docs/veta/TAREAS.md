@@ -372,3 +372,14 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
       composiciones con `contain` (solo Veta).
 - [x] Respuestas: fuera los botones de cada menú (eso está en «Resumen»); las tarjetas
       del móvil enseñan todo lo que contestó cada uno y cuándo.
+
+## Iteración: panel del superadmin (2026-12-10)
+
+- [x] Registro de actividad en el servidor (`vetaActividad*`), accesos
+      (`vetaRegistrarAcceso`) y estadísticas (`vetaEstadisticas`).
+- [x] Reglas de `actividad/` y `accesos/` con su test; índice de accesos.
+- [x] Pantalla «Superadmin» (solo superadmin): Actividad, Accesos, Bodas, Técnica.
+- [x] `/dev/superadmin` con datos inventados.
+- [ ] Gabriel: desplegar reglas y funciones (PARA-GABRIEL §1f).
+- [ ] Más adelante: gestionar accesos desde el panel, visitas a las webs, comparar
+      versiones de un texto, borrar actividad de más de 12 meses.

@@ -22,3 +22,11 @@ export const guardaYaDentro: CanActivateFn = async () => {
   const sesion = await acceso.esperar();
   return puedeEntrar(sesion) ? router.parseUrl('/webs/bodas') : true;
 };
+
+/** El panel del superadmin: solo Gabriel. Carmen vuelve a las bodas. */
+export const guardaSuperadmin: CanActivateFn = async () => {
+  const acceso = inject(AccesoStore);
+  const router = inject(Router);
+  const sesion = await acceso.esperar();
+  return sesion.rol === 'superadmin' ? true : router.parseUrl('/webs/bodas');
+};

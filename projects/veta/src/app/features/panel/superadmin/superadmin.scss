@@ -1,0 +1,53 @@
+// El panel del superadmin y sus cuatro pestañas. Las pestañas importan este
+// fichero también, para compartir tarjetas, cifras y listas.
+
+:host {
+  display: block;
+}
+
+.vs {
+  display: grid;
+  gap: var(--np-space-5);
+
+  h1 {
+    margin: 0;
+    font-size: var(--np-text-2xl);
+  }
+}
+
+.vs__intro {
+  margin: var(--np-space-2) 0 0;
+  color: var(--np-surface-text-muted);
+}
+
+.vs__pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--np-space-1);
+  padding: 3px;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  border-radius: var(--np-radius-full);
+  background: var(--np-surface-surface-alt);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--np-space-2);
+    min-block-size: 2.5rem;
+    padding-inline: var(--np-space-4);
+    border: 0;
+    border-radius: var(--np-radius-full);
+    background: transparent;
+    color: var(--np-surface-text-muted);
+    font: inherit;
+    font-weight: var(--np-weight-medium);
+    cursor: pointer;
+
+    &[aria-selected='true'] {
+      background: var(--np-surface-surface);
+      color: var(--np-surface-text);
+      box-shadow: var(--np-shadow-sm);
+    }
+  }
+}

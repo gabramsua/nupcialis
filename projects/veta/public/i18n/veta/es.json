@@ -8,7 +8,8 @@
     "fuentes": "Fuentes",
     "formulario": "Formulario de confirmación",
     "preguntas": "Preguntas frecuentes",
-    "galeria": "Galería"
+    "galeria": "Galería",
+    "superadmin": "Superadmin"
   },
   "avisos": {
     "badge": "{{ n }} bodas con avisos",
@@ -796,6 +797,203 @@
     "cookies": {
       "titulo": "Cookies",
       "texto": "Esta web no usa cookies de publicidad ni de seguimiento. Solo guarda en tu navegador lo necesario para funcionar."
+    }
+  },
+  "superadmin": {
+    "titulo": "Superadmin",
+    "intro": "Lo que pasa en la herramienta: quién ha hecho qué, quién entra, cómo van las bodas y la salud de la galería. Solo lo ves tú.",
+    "pestanas": {
+      "actividad": "Actividad",
+      "accesos": "Accesos",
+      "bodas": "Bodas",
+      "tecnica": "Técnica"
+    },
+    "actividad": {
+      "filtros": {
+        "buscar": "Buscar",
+        "buscarPista": "Una boda, una persona, un nombre…",
+        "boda": "Boda",
+        "tipo": "Qué",
+        "persona": "Quién",
+        "desde": "Desde",
+        "hasta": "Hasta",
+        "todas": "Todas",
+        "todos": "Todo",
+        "quitar": "Quitar filtros"
+      },
+      "cuantas": "{{ n }} de {{ total }} operaciones",
+      "excel": "Excel de lo filtrado",
+      "cargando": "Cargando la actividad…",
+      "error": "No se ha podido cargar la actividad. Revisa la conexión y recarga.",
+      "nada": "Todavía no hay actividad. Empezará a apuntarse en cuanto se despliegue y alguien toque algo.",
+      "nadaConFiltro": "Nada con estos filtros.",
+      "veces": "× {{ n }}",
+      "irGaleria": "Galería",
+      "alguien": "Alguien",
+      "hoja": "Actividad",
+      "columnas": {
+        "cuando": "Cuándo",
+        "quien": "Quién",
+        "que": "Qué",
+        "boda": "Boda"
+      },
+      "op": {
+        "bodaCreada": "creó la boda",
+        "bodaBorrada": "borró la boda",
+        "publicada": "publicó la web",
+        "aBorrador": "devolvió la web a borrador",
+        "archivada": "archivó la boda",
+        "reactivada": "reactivó la boda",
+        "direccion": "cambió la dirección de «{{ antes }}» a «{{ despues }}»",
+        "datos": "cambió los datos (novios, fecha o lugares)",
+        "infoCompletaSi": "marcó «Tenemos toda la información»",
+        "infoCompletaNo": "desmarcó «Tenemos toda la información»",
+        "plantilla": "cambió la plantilla de {{ antes }} a {{ despues }}",
+        "paleta": "cambió la paleta",
+        "fuentes": "cambió las fuentes",
+        "portada": "cambió la imagen de portada",
+        "secciones": "cambió las secciones de la web",
+        "textos": "editó los textos ({{ cuales }})",
+        "comoLlegar": "editó «Cómo llegar»",
+        "programa": "editó el programa",
+        "otros": "hizo otros cambios en la boda",
+        "objeto": "{{ accion }} {{ que }} «{{ nombre }}»",
+        "moduloSin": "cambió algo de la boda",
+        "catalogoSin": "cambió algo del catálogo"
+      },
+      "acciones": {
+        "creado": "añadió",
+        "editado": "editó",
+        "borrado": "borró"
+      },
+      "colecciones": {
+        "faqs": "la pregunta frecuente",
+        "formQuestions": "la pregunta del formulario",
+        "locations": "el sitio del mapa",
+        "timelineEvents": "el momento del programa",
+        "gifts": "el regalo",
+        "accommodations": "el alojamiento",
+        "weddingParty": "la persona del cortejo",
+        "galeria": "la imagen",
+        "carpetas": "la carpeta",
+        "lugares": "el sitio del catálogo",
+        "paletas": "la paleta",
+        "fuentes": "la fuente",
+        "plantillasFormulario": "la plantilla de formulario",
+        "plantillasFaq": "la plantilla de preguntas",
+        "ajustes": "los ajustes"
+      },
+      "textos": {
+        "portada": "portada",
+        "comoLlegar": "cómo llegar",
+        "hacienda": "hacienda",
+        "iglesia": "iglesia"
+      },
+      "tipos": {
+        "bodaCreada": "Bodas creadas",
+        "bodaBorrada": "Bodas borradas",
+        "publicada": "Publicar",
+        "aBorrador": "Volver a borrador",
+        "archivada": "Archivar",
+        "reactivada": "Reactivar",
+        "direccion": "Cambio de dirección",
+        "datos": "Datos de la boda",
+        "infoCompleta": "Información completa",
+        "plantilla": "Plantilla",
+        "paleta": "Paleta",
+        "fuentes": "Fuentes",
+        "portada": "Portada",
+        "secciones": "Secciones",
+        "textos": "Textos",
+        "comoLlegar": "Cómo llegar",
+        "programa": "Programa",
+        "otros": "Otros cambios",
+        "modulo": "Dentro de la boda",
+        "catalogo": "Catálogo del estudio"
+      }
+    },
+    "accesos": {
+      "roles": {
+        "estudio": "estudio",
+        "superadmin": "superadmin"
+      },
+      "sinUsuarios": "Cargando quién tiene acceso…",
+      "porSemana": "Accesos por semana",
+      "porSemanaAria": "Accesos al panel en las últimas doce semanas",
+      "semanaDe": "Semana del {{ dia }}: {{ n }}",
+      "persona": "Persona",
+      "todas": "Todas las personas",
+      "ultimos": "Últimos accesos",
+      "cargando": "Cargando los accesos…",
+      "error": "No se han podido cargar los accesos.",
+      "nada": "Todavía no hay accesos apuntados. Se apuntan desde que se despliegue esta versión.",
+      "desde": {
+        "movil": "desde el móvil",
+        "tablet": "desde una tablet",
+        "ordenador": "desde el ordenador"
+      }
+    },
+    "bodas": {
+      "total": "Bodas",
+      "borrador": "En borrador",
+      "publicadas": "Publicadas",
+      "archivadas": "Archivadas",
+      "en30": "En los próximos 30 días",
+      "en60": "En los próximos 60 días",
+      "atencion": {
+        "titulo": "Necesitan atención",
+        "ayuda": "Las que tienen algo pendiente, de la más cercana a la más lejana.",
+        "nada": "Ninguna. Todo en orden.",
+        "motivos": {
+          "celebradaSinArchivar": "Ya se celebró y no está archivada",
+          "borradorCerca": "Sigue en borrador y queda poco",
+          "sinActivar": "El formulario sale y los novios no han activado el QR",
+          "sinInfo": "Falta información y queda menos de un mes"
+        }
+      },
+      "porMes": "Bodas por mes",
+      "porMesAria": "Bodas por mes de celebración en los próximos doce meses",
+      "meses": {
+        "01": "ene",
+        "02": "feb",
+        "03": "mar",
+        "04": "abr",
+        "05": "may",
+        "06": "jun",
+        "07": "jul",
+        "08": "ago",
+        "09": "sep",
+        "10": "oct",
+        "11": "nov",
+        "12": "dic"
+      },
+      "lista": {
+        "titulo": "Bodas en curso",
+        "boda": "Boda",
+        "fecha": "Fecha",
+        "estado": "Estado",
+        "confirmaciones": "Confirmaciones",
+        "respuestas": "Respuestas",
+        "sinFormulario": "Sin formulario",
+        "activadas": "Activadas",
+        "sinActivar": "Sin activar"
+      },
+      "estados": {
+        "draft": "Borrador",
+        "active": "Publicada",
+        "archived": "Archivada"
+      }
+    },
+    "tecnica": {
+      "imagenes": "Imágenes en la galería",
+      "carpetas": "Carpetas",
+      "ocupa": "Ocupan los originales",
+      "fallidas": "Sin preparar para la web",
+      "fallidasTitulo": "Imágenes que no se pudieron preparar",
+      "fallidasAyuda": "Se reintentan desde la galería, con «Reintentar».",
+      "todoBien": "Todas las imágenes están listas.",
+      "irGaleria": "Ir a la galería",
+      "masPesadas": "Las diez más pesadas"
     }
   }
 }

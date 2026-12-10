@@ -31,6 +31,8 @@ import {
 import { INICIAR_PLANTILLA } from './plantillas/iniciar';
 import { PUERTA_FUENTES } from '../../core/fuentes/fuentes-gateway';
 import { crearPuertaFuentesFirebase } from '../../core/firebase/fuentes.firebase';
+import { crearPuertaSuperadminFirebase } from '../../core/firebase/superadmin.firebase';
+import { PUERTA_SUPERADMIN } from '../../core/superadmin/superadmin-gateway';
 import { PUERTA_WEB_BODA } from '../../core/bodas/web-boda-gateway';
 import { crearPuertaWebBodaFirestore } from '../../core/firebase/web-boda.firestore';
 import { crearPuertaGaleriaFirebase } from '../../core/firebase/galeria.firebase';
@@ -44,7 +46,7 @@ import { crearPuertaBodasFirestore } from '../../core/firebase/bodas.firestore';
 import { crearPuertaPaletasFirestore } from '../../core/firebase/paletas.firestore';
 import { PUERTA_PALETAS } from '../../core/paletas/paletas-gateway';
 import { AccesoStore } from './acceso/acceso.store';
-import { guardaEstudio, guardaYaDentro } from './acceso/guardas';
+import { guardaEstudio, guardaSuperadmin, guardaYaDentro } from './acceso/guardas';
 import { AvisosDelPanel } from './avisos/avisos.store';
 import { BodasStore } from './bodas/bodas.store';
 import { RESPUESTAS_CERRADAS } from './boda/variante-veta';
@@ -114,6 +116,8 @@ export const panelRoutes: Routes = [
           provideFirebaseFunctions(),
           { provide: PUERTA_GALERIA, useFactory: crearPuertaGaleriaFirebase },
           { provide: PUERTA_FUENTES, useFactory: crearPuertaFuentesFirebase },
+          // Para apuntar cada acceso (el shell) y para la pantalla del superadmin.
+          { provide: PUERTA_SUPERADMIN, useFactory: crearPuertaSuperadminFirebase },
           // Aquí y no en la pantalla del listado: el badge de avisos del menú
           // las necesita en cualquier pantalla.
           BodasStore,
@@ -165,6 +169,12 @@ export const panelRoutes: Routes = [
           {
             path: 'galeria',
             loadComponent: () => import('./galeria/galeria').then((m) => m.PantallaGaleria),
+          },
+          {
+            path: 'superadmin',
+            canActivate: [guardaSuperadmin],
+            loadComponent: () =>
+              import('./superadmin/superadmin').then((m) => m.PantallaSuperadmin),
           },
         ],
       },

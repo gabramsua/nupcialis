@@ -1,0 +1,212 @@
+// Piezas comunes de las pestañas del superadmin: tarjetas, cifras, barras,
+// filtros y listas. Cada pestaña lo usa en su `styleUrls`.
+
+:host {
+  display: grid;
+  gap: var(--np-space-5);
+}
+
+.su__tarjeta {
+  padding: var(--np-space-4);
+  border: 1px solid var(--np-surface-border);
+  border-radius: var(--np-radius-lg);
+  background: var(--np-surface-surface);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--np-space-2);
+    margin: 0 0 var(--np-space-3);
+    font-size: var(--np-text-lg);
+  }
+}
+
+.su__ayuda {
+  margin: 0 0 var(--np-space-3);
+  color: var(--np-surface-text-muted);
+  font-size: var(--np-text-sm);
+}
+
+.su__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--np-space-3);
+}
+
+.su__cifra {
+  display: grid;
+  gap: var(--np-space-1);
+  padding: var(--np-space-3) var(--np-space-4);
+  border: 1px solid var(--np-surface-border);
+  border-radius: var(--np-radius-lg);
+  background: var(--np-surface-surface);
+
+  strong {
+    font-size: var(--np-text-2xl);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  span {
+    color: var(--np-surface-text-muted);
+    font-size: var(--np-text-sm);
+  }
+}
+
+// Gráfico de barras verticales, sin librería.
+.su__barras {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--np-space-1);
+  block-size: 9rem;
+  padding-block-start: var(--np-space-4);
+}
+.su__barra {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  block-size: 100%;
+  gap: var(--np-space-1);
+  font-size: var(--np-text-xs);
+  color: var(--np-surface-text-muted);
+
+  .su__barra-n {
+    font-variant-numeric: tabular-nums;
+  }
+  .su__barra-hueco {
+    display: flex;
+    align-items: flex-end;
+    inline-size: 100%;
+    max-inline-size: 2.5rem;
+  }
+  .su__barra-relleno {
+    inline-size: 100%;
+    min-block-size: 2px;
+    border-radius: var(--np-radius-sm) var(--np-radius-sm) 0 0;
+    background: var(--np-cat-rosa);
+  }
+}
+
+.su__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--np-space-3);
+
+  label {
+    display: grid;
+    gap: var(--np-space-1);
+    font-size: var(--np-text-sm);
+    color: var(--np-surface-text-muted);
+  }
+  .su__buscar {
+    flex: 1 1 16rem;
+  }
+}
+
+.su__lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--np-space-1) var(--np-space-3);
+    padding-block: var(--np-space-3);
+    border-block-end: 1px solid var(--np-surface-border);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+}
+
+.su__hora {
+  min-inline-size: 6.5rem;
+  color: var(--np-surface-text-muted);
+  font-size: var(--np-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.su__frase {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.su__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--np-space-2);
+  margin-block-start: var(--np-space-1);
+}
+
+.su__etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--np-space-1);
+  padding: 0.1rem var(--np-space-2);
+  border-radius: var(--np-radius-full);
+  background: var(--np-surface-surface-alt);
+  font-size: var(--np-text-xs);
+  color: inherit;
+  text-decoration: none;
+}
+a.su__etiqueta:hover {
+  text-decoration: underline;
+}
+.su__etiqueta--ojo {
+  background: var(--np-attention-bg);
+  color: var(--np-attention-fg);
+}
+.su__etiqueta--mal {
+  background: var(--np-declined-bg);
+  color: var(--np-declined-fg);
+}
+.su__etiqueta--bien {
+  background: var(--np-confirmed-bg);
+  color: var(--np-confirmed-fg);
+}
+
+.su__vacio {
+  margin: 0;
+  padding: var(--np-space-5);
+  border: 1px dashed var(--np-surface-border);
+  border-radius: var(--np-radius-md);
+  color: var(--np-surface-text-muted);
+  text-align: center;
+}
+
+.su__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--np-space-3);
+}
+
+.su__tabla {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--np-text-sm);
+
+  th,
+  td {
+    padding: var(--np-space-2);
+    border-block-end: 1px solid var(--np-surface-border);
+    text-align: start;
+  }
+  th {
+    color: var(--np-surface-text-muted);
+    font-weight: var(--np-weight-medium);
+  }
+  .su__numero {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.su__tabla-marco {
+  overflow-x: auto;
+}

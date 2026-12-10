@@ -476,6 +476,34 @@ igualmente.
 
 ---
 
+### 6.x El panel del superadmin (2026-12-10)
+
+Solo para el claim `superadmin` (Gabriel); Carmen no ve la entrada del menú ni
+puede leer nada de esto. Cuatro pestañas:
+
+- **Actividad**: `actividad/{id}` = `{ cuando, uid, email, tipo, detalle, boda, objeto }`.
+  La escriben disparadores con contexto de usuario (`functions-veta/src/actividad.ts`)
+  en `weddings/{id}`, en sus módulos (faqs, formulario, mapa, cronología, regalos,
+  alojamientos, cortejo) y en el catálogo (galería, carpetas, lugares, paletas,
+  fuentes, plantillas, ajustes). Lo que escribe el servidor no se apunta, y las
+  respuestas de los invitados nunca. Qué operación es lo decide
+  `dominio/actividad.ts`; el panel agrupa las seguidas (misma persona, operación y
+  boda, a menos de media hora). Filtros por texto, boda, tipo, persona y fechas;
+  Excel de lo filtrado.
+- **Accesos**: `accesos/{id}` = `{ cuando, uid, email, rol, dispositivo }`, uno por
+  sesión del navegador (`vetaRegistrarAcceso`; dos en menos de 10 minutos son uno).
+  Último acceso de cada usuario según Firebase Auth, accesos por semana y los
+  últimos. Carmen no sabe que se registran (decisión de Gabriel).
+- **Bodas**: recuento por estado, próximas a 30 y 60 días, por mes, las que
+  necesitan atención (celebradas sin archivar; en borrador a ≤21 días; formulario
+  sin activar a ≤60 días; sin info completa a ≤30 días) y **cuántas respuestas
+  tiene cada una**, solo el número (`vetaEstadisticas`; el contenido sigue cifrado).
+- **Técnica**: imágenes, carpetas, lo que ocupan los originales, las que no se
+  pudieron preparar y las más pesadas.
+
+`actividad/` y `accesos/`: lectura solo superadmin, escritura nadie (solo el
+servidor). Con test en `tests/veta-rules`.
+
 ## 7. Confirmaciones: abiertas y cifradas
 
 ### 7.1 El formulario

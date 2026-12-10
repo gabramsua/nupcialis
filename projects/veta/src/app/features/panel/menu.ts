@@ -11,10 +11,19 @@ export interface EntradaMenu {
   readonly clave: ClaveMenu;
   readonly ruta: string;
   readonly icono: NpIconName;
+  /** Solo la ve el superadmin (Gabriel). */
+  readonly soloSuperadmin?: boolean;
 }
 
 export type ClaveMenu =
-  'bodas' | 'avisos' | 'paletas' | 'fuentes' | 'formulario' | 'preguntas' | 'galeria';
+  | 'bodas'
+  | 'avisos'
+  | 'paletas'
+  | 'fuentes'
+  | 'formulario'
+  | 'preguntas'
+  | 'galeria'
+  | 'superadmin';
 
 export const MENU: readonly EntradaMenu[] = [
   { clave: 'bodas', ruta: '/webs/bodas', icono: 'diamond' },
@@ -24,4 +33,6 @@ export const MENU: readonly EntradaMenu[] = [
   { clave: 'formulario', ruta: '/webs/formulario', icono: 'list-checks' },
   { clave: 'preguntas', ruta: '/webs/preguntas', icono: 'question' },
   { clave: 'galeria', ruta: '/webs/galeria', icono: 'images' },
+  // Actividad, accesos y estadísticas (Gabriel, 2026-12-10). Carmen no la ve.
+  { clave: 'superadmin', ruta: '/webs/superadmin', icono: 'chart-bar', soloSuperadmin: true },
 ];

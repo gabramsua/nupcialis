@@ -145,6 +145,33 @@ los invitados.
 con cuarenta respuestas inventadas (también sin Firebase). Y `/dev/galeria`, la galería con
 su buscador y el selector «Elegir» de una boda.
 
+## 1f. El panel del superadmin (2026-12-10)
+
+Entrada «Superadmin» en el menú, solo para cuentas con el claim `superadmin`:
+actividad, accesos, bodas y técnica. Para que funcione:
+
+1. Despliega reglas e índices (`actividad/` y `accesos/` solo los lee el
+   superadmin; hay un índice nuevo para los accesos):
+   ```
+   npm run deploy:veta:rules
+   ```
+2. Despliega las funciones: diez disparadores `vetaActividad*` y las llamables
+   `vetaRegistrarAcceso` y `vetaEstadisticas`.
+   ```
+   npm run deploy:veta:functions
+   ```
+3. Comprueba que tu cuenta es superadmin:
+   `npm run veta:acceso -- gabramsua@gmail.com ver`. Si no lo es, con `superadmin`
+   en vez de `ver`, y vuelve a entrar.
+
+La actividad y los accesos **empiezan a apuntarse al desplegar**: lo anterior no
+está. Lo que escribe el servidor (proyecciones, variantes de imágenes y las
+respuestas de los invitados) no se apunta nunca. Para verlo sin Firebase:
+`localhost:4300/dev/superadmin`.
+
+La batería de reglas lleva los tests nuevos (`tests/veta-rules`), pero aquí no
+puedo levantar el emulador: corre en el CI.
+
 ## 2. Vercel: Veta y Nupcialis, sin pisarse (V-13)
 
 La regla: **un cambio en Nupcialis no despliega Veta, y uno en Veta no despliega

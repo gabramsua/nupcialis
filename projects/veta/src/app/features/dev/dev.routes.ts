@@ -26,4 +26,10 @@ export const devRoutes: Routes = [
     providers: [provideTranslocoScope('veta'), provideIconSprite('panel')],
     loadComponent: () => import('./galeria-de-muestra').then((m) => m.GaleriaDeMuestra),
   },
+  {
+    // El panel del superadmin con actividad, accesos y bodas inventados.
+    path: 'superadmin',
+    providers: [provideTranslocoScope('veta'), provideIconSprite('panel')],
+    loadComponent: () => import('./superadmin-de-muestra').then((m) => m.SuperadminDeMuestra),
+  },
 ];

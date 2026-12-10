@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -7,7 +7,10 @@ import { NpIcon } from '@nupcialis/design-system/icons/icon';
 
 import { AccesoStore } from './acceso/acceso.store';
 import { AvisosDelPanel } from './avisos/avisos.store';
+import { PUERTA_SUPERADMIN } from '../../core/superadmin/superadmin-gateway';
 import { MENU } from './menu';
+
+const ACCESO_APUNTADO = 'veta.acceso.apuntado';
 
 /**
  * El panel de Carmen. Misma estética que el panel de la pareja de Nupcialis
@@ -38,7 +41,7 @@ import { MENU } from './menu';
 
       <div class="veta-shell__cuerpo">
         <nav class="veta-shell__menu" [attr.aria-label]="t('veta.menu.navegacion')">
-          @for (entrada of menu; track entrada.clave) {
+          @for (entrada of menu(); track entrada.clave) {
             <a
               class="veta-shell__enlace"
               [routerLink]="entrada.ruta"
@@ -176,10 +179,27 @@ import { MENU } from './menu';
   `,
 })
 export class VetaShell {
-  protected readonly menu = MENU;
   protected readonly avisos = inject(AvisosDelPanel);
   protected readonly acceso = inject(AccesoStore);
   private readonly router = inject(Router);
+  private readonly superadmin = inject(PUERTA_SUPERADMIN, { optional: true });
+
+  /** El menú, con «Superadmin» solo para Gabriel. */
+  protected readonly menu = computed(() =>
+    MENU.filter((e) => !e.soloSuperadmin || this.acceso.sesion().rol === 'superadmin'),
+  );
+
+  constructor() {
+    // Un acceso por sesión del navegador, para el registro del superadmin.
+    try {
+      if (this.superadmin && !sessionStorage.getItem(ACCESO_APUNTADO)) {
+        sessionStorage.setItem(ACCESO_APUNTADO, '1');
+        void this.superadmin.registrarAcceso();
+      }
+    } catch {
+      // Sin sessionStorage (modo privado estricto): no se apunta, y no pasa nada.
+    }
+  }
 
   protected async salir(): Promise<void> {
     await this.acceso.salir();
