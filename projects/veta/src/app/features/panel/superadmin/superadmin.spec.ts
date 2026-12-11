@@ -65,21 +65,69 @@ async function montar() {
       },
       {
         provide: PUERTA_SUPERADMIN,
-        useValue: crearPuertaSuperadminEnMemoria({ actividad: ACTIVIDAD }),
+        useValue: crearPuertaSuperadminEnMemoria({
+          actividad: ACTIVIDAD,
+          // Carmen tiene acceso, pero no ha entrado desde que se apuntan los accesos.
+          accesos: [
+            {
+              id: 'x',
+              cuando: new Date(),
+              uid: 'g',
+              email: 'gabriel@veta.es',
+              rol: 'superadmin',
+              dispositivo: 'ordenador',
+            },
+          ],
+          estadisticas: {
+            respuestas: {},
+            usuarios: [
+              { email: 'carmen@veta.es', rol: 'estudio', ultimoAcceso: null, creado: null },
+              {
+                email: 'gabriel@veta.es',
+                rol: 'superadmin',
+                ultimoAcceso: new Date(),
+                creado: null,
+              },
+            ],
+          },
+        }),
       },
     ],
   });
   const f = TestBed.createComponent(PantallaSuperadmin);
-  for (let i = 0; i < 4; i++) {
-    await new Promise((r) => setTimeout(r, 0));
-    f.detectChanges();
-  }
-  return f.nativeElement as HTMLElement;
+  const asentar = async () => {
+    for (let i = 0; i < 4; i++) {
+      await new Promise((r) => setTimeout(r, 0));
+      f.detectChanges();
+      await f.whenStable();
+    }
+  };
+  await asentar();
+  const raiz = f.nativeElement as HTMLElement;
+  const pestana = async (nombre: string) => {
+    [...raiz.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+      .find((b) => b.textContent?.includes(nombre))
+      ?.click();
+    await asentar();
+  };
+  return { raiz, pestana };
 }
 
 describe('PantallaSuperadmin', () => {
+  it('abre en Accesos, y el desplegable trae a todos, también a quien no ha entrado aún', async () => {
+    const { raiz } = await montar();
+    expect(raiz.querySelector('[role="tab"][aria-selected="true"]')?.textContent).toContain(
+      'Accesos',
+    );
+    const opciones = [...raiz.querySelectorAll('select option')].map((o) => o.textContent?.trim());
+    expect(opciones).toEqual(['Todas las personas', 'carmen@veta.es', 'gabriel@veta.es']);
+    // Por defecto, Carmen: la del estudio.
+    expect(raiz.querySelector<HTMLSelectElement>('select')?.value).toBe('carmen@veta.es');
+  });
+
   it('la actividad, en palabras y con el nombre de la plantilla', async () => {
-    const raiz = await montar();
+    const { raiz, pestana } = await montar();
+    await pestana('Actividad');
     const texto = raiz.textContent?.replace(/\s+/g, ' ') ?? '';
     expect(texto).toContain('carmen cambió la plantilla de Clásica a Acuarela');
     expect(texto).toContain('añadió la imagen «Portada olivos»');

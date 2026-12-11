@@ -13,8 +13,8 @@ import { TecnicaSuper } from './tecnica-super';
 type Pestana = 'actividad' | 'accesos' | 'bodas' | 'tecnica';
 
 const PESTANAS: readonly { clave: Pestana; icono: NpIconName }[] = [
-  { clave: 'actividad', icono: 'clock' },
   { clave: 'accesos', icono: 'users' },
+  { clave: 'actividad', icono: 'clock' },
   { clave: 'bodas', icono: 'chart-bar' },
   { clave: 'tecnica', icono: 'images' },
 ];
@@ -75,7 +75,7 @@ export class PantallaSuperadmin {
   private readonly puerta = inject(PUERTA_SUPERADMIN);
 
   protected readonly pestanas = PESTANAS;
-  protected readonly pestana = signal<Pestana>('actividad');
+  protected readonly pestana = signal<Pestana>('accesos');
   protected readonly estadisticas = signal<Estadisticas | null>(null);
 
   constructor() {

@@ -41,8 +41,8 @@ import { fechaHora } from '../../../dominio/respuestas';
           </h2>
           <label class="su__quien">
             <span class="su__oculto">{{ t('persona') }}</span>
-            <select npInput [value]="persona() ?? ''" (change)="persona.set(valor($event) || null)">
-              <option value="">{{ t('todas') }}</option>
+            <select npInput [value]="persona() ?? ''" (change)="elegida.set(valor($event) || null)">
+              <option value="" [selected]="persona() === null">{{ t('todas') }}</option>
               @for (e of emails(); track e) {
                 <option [value]="e" [selected]="e === persona()">{{ e }}</option>
               }
@@ -117,10 +117,28 @@ export class AccesosSuper {
 
   protected readonly estado = signal<'cargando' | 'lista' | 'error'>('cargando');
   protected readonly accesos = signal<readonly Acceso[]>([]);
-  protected readonly persona = signal<string | null>(null);
+  /** La persona elegida en el desplegable; `undefined` hasta que se elige una. */
+  protected readonly elegida = signal<string | null | undefined>(undefined);
+  /** Por defecto, la del estudio (Carmen), haya entrado ya o no. */
+  protected readonly persona = computed(() => {
+    const elegida = this.elegida();
+    if (elegida !== undefined) return elegida;
+    return (
+      this.accesos().find((a) => a.rol === 'estudio')?.email ??
+      this.usuarios().find((u) => u.rol === 'estudio')?.email ??
+      null
+    );
+  });
 
+  /**
+   * Todas las personas con acceso al panel, hayan entrado ya o no: los
+   * accesos solo se apuntan desde que se desplegó el registro, y quien no ha
+   * vuelto a entrar desde entonces también tiene que poder elegirse.
+   */
   protected readonly emails = computed(() =>
-    [...new Set(this.accesos().map((a) => a.email))].sort(),
+    [...new Set([...this.usuarios().map((u) => u.email), ...this.accesos().map((a) => a.email)])]
+      .filter(Boolean)
+      .sort(),
   );
   protected readonly filtrados = computed(() => {
     const p = this.persona();
@@ -133,9 +151,6 @@ export class AccesosSuper {
     void this.puerta.accesos(1000).then((r) => {
       if (r.ok) {
         this.accesos.set(r.valor);
-        // Lo que más interesa: los de Carmen. Si hay alguien del estudio, ese.
-        const estudio = r.valor.find((a) => a.rol === 'estudio');
-        if (estudio) this.persona.set(estudio.email);
         this.estado.set('lista');
       } else {
         this.estado.set('error');

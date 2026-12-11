@@ -926,7 +926,7 @@
       "ultimos": "Últimos accesos",
       "cargando": "Cargando los accesos…",
       "error": "No se han podido cargar los accesos.",
-      "nada": "Todavía no hay accesos apuntados. Se apuntan desde que se despliegue esta versión.",
+      "nada": "Todavía no hay accesos apuntados de esta persona. Se apuntan desde que se desplegó el registro, la próxima vez que entre.",
       "desde": {
         "movil": "desde el móvil",
         "tablet": "desde una tablet",
