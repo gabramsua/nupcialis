@@ -41,7 +41,7 @@
     "titulo": "Paletas",
     "intro": "Pega los colores en este orden: principal, secundario, acento, fondo y texto. Cogemos el primero como principal, el más claro como fondo y el más oscuro como texto. Los dos que sobran quedan como secundario y acento, en el orden en que los pegas.",
     "nombre": "Nombre",
-    "nombreEjemplo": "Olivo",
+    "nombreEjemplo": "Por ejemplo: Olivo",
     "colores": "Colores",
     "coloresPista": "Entre {{ min }} y {{ max }} colores en hexadecimal, separados por espacios, comas o saltos de línea.",
     "vistaPrevia": "Vista previa de la paleta",
