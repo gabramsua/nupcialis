@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 
 import { provideIconSprite } from '@nupcialis/design-system/icons/icon-sprite.providers';
 
-import { PUERTA_PALETAS, crearPuertaPaletasEnMemoria } from '../../../core/paletas/paletas-gateway';
+import {
+  PUERTA_PALETAS,
+  crearPuertaPaletasEnMemoria,
+  type PuertaPaletas,
+} from '../../../core/paletas/paletas-gateway';
 import type { PaletaDelEstudio } from '../../../dominio/paletas';
 import { PantallaPaletas } from './paletas';
 
@@ -26,7 +30,10 @@ function esperar(): Promise<void> {
   return new Promise((listo) => setTimeout(listo, 0));
 }
 
-async function montar(paletas: readonly PaletaDelEstudio[] = []) {
+async function montar(
+  paletas: readonly PaletaDelEstudio[] = [],
+  puerta: PuertaPaletas = crearPuertaPaletasEnMemoria(paletas),
+) {
   TestBed.configureTestingModule({
     imports: [
       TranslocoTestingModule.forRoot({
@@ -34,10 +41,7 @@ async function montar(paletas: readonly PaletaDelEstudio[] = []) {
         translocoConfig: { availableLangs: ['es'], defaultLang: 'es' },
       }),
     ],
-    providers: [
-      provideIconSprite('panel'),
-      { provide: PUERTA_PALETAS, useValue: crearPuertaPaletasEnMemoria(paletas) },
-    ],
+    providers: [provideIconSprite('panel'), { provide: PUERTA_PALETAS, useValue: puerta }],
   });
 
   const fixture = TestBed.createComponent(PantallaPaletas);
@@ -116,6 +120,32 @@ describe('la pantalla de paletas', () => {
     await pantalla.enviar();
 
     expect(pantalla.nombres()).toEqual([]);
+    // Y dice por qué, en vez de apagar el botón sin más.
+    expect(pantalla.texto()).toContain('Hacen falta al menos 3 colores.');
+  });
+
+  it('si guardar falla lo dice, y deja el formulario como estaba', async () => {
+    const memoria = crearPuertaPaletasEnMemoria([]);
+    const pantalla = await montar([], {
+      ...memoria,
+      guardar: async () => ({ ok: false, fallo: 'sin-permiso' }),
+    });
+    await pantalla.escribir('input', 'Olivo');
+    await pantalla.escribir('textarea', '#588157 #dad7cd #344e41');
+    await pantalla.enviar();
+
+    expect(pantalla.texto()).toContain('No se ha podido guardar');
+    expect(pantalla.texto()).toContain('no tiene permiso');
+    expect(pantalla.muestras()).toEqual(['#588157', '#dad7cd', '#344e41']);
+  });
+
+  it('al guardar confirma cuál, porque por tonalidad puede quedar en medio de la lista', async () => {
+    const pantalla = await montar();
+    await pantalla.escribir('input', 'Olivo');
+    await pantalla.escribir('textarea', '#588157 #dad7cd #344e41');
+    await pantalla.enviar();
+
+    expect(pantalla.texto()).toContain('Paleta «Olivo» guardada.');
   });
 
   it('por defecto se ven por tonalidad; a mano, por su orden', async () => {

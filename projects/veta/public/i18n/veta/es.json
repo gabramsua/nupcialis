@@ -64,7 +64,20 @@
     "confirmarBorrar": "Sí, borrar",
     "vacia": "Aún no hay paletas",
     "vaciaTexto": "Escribe un nombre y pega sus colores arriba.",
-    "noSonColores": "Esto no son colores en hexadecimal: {{ lista }}"
+    "noSonColores": "Esto no son colores en hexadecimal: {{ lista }}",
+    "falta": {
+      "sin-nombre": "Falta el nombre de la paleta.",
+      "pocos-colores": "Hacen falta al menos {{ min }} colores.",
+      "demasiados-colores": "Como mucho {{ max }} colores: sobra alguno."
+    },
+    "guardada": "Paleta «{{ nombre }}» guardada.",
+    "noGuardada": "No se ha podido guardar",
+    "noCargan": "No se han podido cargar las paletas",
+    "fallo": {
+      "sin-permiso": "Esta cuenta no tiene permiso para cambiar las paletas. Sal y vuelve a entrar; si sigue igual, avisa a Gabriel.",
+      "red": "No hay conexión ahora mismo. Comprueba internet y vuelve a intentarlo.",
+      "error": "Algo ha fallado. Recarga la página y vuelve a intentarlo; si sigue igual, avisa a Gabriel."
+    }
   },
   "web": {
     "titulo": "Webs de boda de Veta",

@@ -102,7 +102,25 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
             </button>
           }
         </div>
+        @if (porQueNo(); as motivo) {
+          <p class="veta-paletas__falta">{{ t('falta.' + motivo, { min: 3, max: 6 }) }}</p>
+        }
+        @if (aviso(); as a) {
+          @if (a.tipo === 'ok') {
+            <np-alert status="confirmed" [heading]="t('guardada', { nombre: a.nombre })" />
+          } @else {
+            <np-alert status="declined" [heading]="t('noGuardada')">
+              <p>{{ t('fallo.' + a.fallo) }}</p>
+            </np-alert>
+          }
+        }
       </form>
+
+      @if (store.estado() === 'error') {
+        <np-alert status="declined" [heading]="t('noCargan')">
+          <p>{{ t('fallo.error') }}</p>
+        </np-alert>
+      }
 
       <div class="veta-paletas__orden" role="group" [attr.aria-label]="t('ordenar')">
         @for (orden of ordenes; track orden) {
@@ -288,6 +306,11 @@ import { PaletasStore, type OrdenPaletas } from './paletas.store';
     .veta-paletas__botones {
       margin-inline-start: auto;
     }
+    .veta-paletas__falta {
+      margin: 0;
+      color: var(--np-surface-text-muted);
+      font-size: var(--np-text-sm);
+    }
   `,
 })
 export class PantallaPaletas {
@@ -303,6 +326,23 @@ export class PantallaPaletas {
   protected readonly lectura = computed(() => leerColores(this.texto()));
   private readonly fallos = computed(() => validarPaleta(this.nombre(), this.lectura()));
   protected readonly lista = computed(() => this.fallos().length === 0);
+
+  /**
+   * Por qué el botón está apagado, en cuanto ha empezado a escribir. Antes el
+   * botón se apagaba sin decir nada con dos colores o con siete, o sin nombre.
+   * Lo de los colores que no se leen ya lo dice el campo.
+   */
+  protected readonly porQueNo = computed(() => {
+    if (this.nombre().trim() === '' && this.texto().trim() === '') return null;
+    return this.fallos().find((f) => f !== 'colores-invalidos') ?? null;
+  });
+
+  /** Lo que ha pasado al guardar: antes un fallo no se decía, y parecía que no hacía nada. */
+  protected readonly aviso = signal<
+    | { readonly tipo: 'ok'; readonly nombre: string }
+    | { readonly tipo: 'fallo'; readonly fallo: 'sin-permiso' | 'red' | 'error' }
+    | null
+  >(null);
 
   /** Solo se dice lo de los colores cuando ya ha escrito alguno: no se riñe al entrar. */
   protected readonly errorColores = computed(() => {
@@ -332,6 +372,7 @@ export class PantallaPaletas {
   }
 
   protected editar(paleta: PaletaDelEstudio): void {
+    this.aviso.set(null);
     this.editando.set(paleta.id);
     this.nombre.set(paleta.nombre);
     this.texto.set(paleta.colores.join(' '));
@@ -348,17 +389,25 @@ export class PantallaPaletas {
     if (!this.lista()) return;
     const id = this.editando();
     const actual = id ? this.store.paletas().find((p) => p.id === id) : undefined;
+    const nombre = this.nombre().trim();
+    this.aviso.set(null);
     const resultado = await this.store.guardar({
       ...(id ? { id } : {}),
-      nombre: this.nombre().trim(),
+      nombre,
       colores: this.lectura().colores,
       ...(actual ? { orden: actual.orden } : {}),
     });
-    if (resultado.ok) this.limpiar();
+    if (resultado.ok) {
+      this.limpiar();
+      this.aviso.set({ tipo: 'ok', nombre });
+    } else {
+      this.aviso.set({ tipo: 'fallo', fallo: resultado.fallo });
+    }
   }
 
   protected async borrar(id: string): Promise<void> {
-    await this.store.borrar(id);
+    const resultado = await this.store.borrar(id);
+    this.aviso.set(resultado.ok ? null : { tipo: 'fallo', fallo: resultado.fallo });
     this.porBorrar.set(null);
     if (this.editando() === id) this.limpiar();
   }

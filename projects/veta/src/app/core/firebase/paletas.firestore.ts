@@ -77,6 +77,9 @@ async function escribir(accion: () => Promise<void>): Promise<ResultadoEscritura
 }
 
 function traducir(error: unknown): 'sin-permiso' | 'red' | 'error' {
+  // En la consola, con su código: es lo que hay que mirar cuando Carmen dice
+  // que algo no se guarda.
+  console.error('[paletas]', error);
   const codigo = (error as { code?: string } | null)?.code;
   if (codigo === 'permission-denied' || codigo === 'unauthenticated') return 'sin-permiso';
   if (codigo === 'unavailable' || codigo === 'deadline-exceeded') return 'red';
