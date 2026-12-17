@@ -42,6 +42,12 @@ export interface VariantePanel {
   readonly dosBizum?: boolean;
   /** «Que nuestra web salga en Google» en «La web». Ausente es sí; Veta lo quita. */
   readonly buscadores?: boolean;
+  /**
+   * Un ojo junto al título de cada sección para no enseñarlo en la web (el
+   * texto se queda). Ausente es no; Veta lo pone, porque a veces el título va
+   * dibujado en la acuarela.
+   */
+  readonly ocultarTitulos?: boolean;
 }
 
 export interface CompartirWeb {

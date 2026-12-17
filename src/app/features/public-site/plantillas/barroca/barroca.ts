@@ -110,7 +110,12 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       @for (seccion of secciones(); track seccion.id) {
         <section class="barroca__seccion" [attr.id]="'s-' + seccion.id">
           @if (seccion.fields['titulo']; as titulo) {
-            <h2 class="barroca__titulo">{{ titulo }}</h2>
+            <h2
+              class="barroca__titulo"
+              [attr.data-titulo-oculto]="seccion.tituloOculto ? '' : null"
+            >
+              {{ titulo }}
+            </h2>
           }
 
           @switch (seccion.type) {

@@ -438,6 +438,10 @@ weddings/{weddingId}/public/site
   indexable: bool             // false por defecto; ver §8.1
 ```
 
+Cada sección es `{ id, type, enabled, order, fields, tituloOculto? }`. `tituloOculto: true`
+deja el título escrito pero no lo enseña en la web (sigue para los lectores de pantalla); sin
+la clave, visible. Solo lo ofrece el panel de Veta (`VariantePanel.ocultarTitulos`).
+
 Es el **único** documento de la boda legible sin autenticación. Existe para que la regla de lectura pública no exponga contadores, plan ni configuración interna. La mantiene sincronizada un trigger cuando cambia la boda.
 
 ### 5.4 Grupos de invitados

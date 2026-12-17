@@ -70,6 +70,19 @@ describe('sanearSecciones', () => {
     expect(JSON.stringify(salida)).not.toContain('600');
   });
 
+  it('el título oculto solo se guarda cuando es `true`, y no en la portada', () => {
+    const salida = sanearSecciones([
+      { id: 'portada', type: 'portada', enabled: true, order: 0, fields: {}, tituloOculto: true },
+      { id: 'faq', type: 'preguntas', enabled: true, order: 1, fields: {}, tituloOculto: true },
+      { id: 'otra', type: 'preguntas', enabled: true, order: 2, fields: {}, tituloOculto: 'si' },
+      { id: 'mas', type: 'preguntas', enabled: true, order: 3, fields: {} },
+    ]);
+
+    expect(salida.map((s) => s.tituloOculto)).toEqual([undefined, true, undefined, undefined]);
+    // Lo de siempre se publica exactamente igual: sin la clave.
+    expect('tituloOculto' in salida[3]).toBe(false);
+  });
+
   it('recorta los campos larguísimos', () => {
     const largo = 'a'.repeat(5000);
     const salida = sanearSecciones([

@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { VARIANTE_NUPCIALIS, VARIANTE_PANEL, type VariantePanel } from '../variante';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -263,6 +264,7 @@ const guardadas: { secciones: readonly unknown[]; mismoSitio: boolean | undefine
 async function montar(
   modulos: Record<string, typeof CON> = { ...MODULOS_BASICO, dressCode: CON },
   extra: Partial<typeof BODA_DE_PRUEBA> = {},
+  variante: VariantePanel = VARIANTE_NUPCIALIS,
 ) {
   guardadas.length = 0;
   const boda = signal({
@@ -290,6 +292,7 @@ async function montar(
     providers: [
       provideIconSprite('panel'),
       provideRouter([]),
+      { provide: VARIANTE_PANEL, useValue: variante },
       { provide: FIREBASE_STORAGE, useValue: {} },
       { provide: SessionStore, useValue: { weddingId: () => 'w1' } },
       {
@@ -522,5 +525,41 @@ describe('el aviso de cambios sin guardar', () => {
     expect(aviso?.getAttribute('role')).toBe('status');
     expect(aviso?.querySelector('strong')?.textContent).toContain('Tenéis cambios sin guardar');
     expect(aviso?.querySelector('button')?.textContent).toContain('Guardar');
+  });
+});
+
+describe('el ojo del título de cada sección', () => {
+  const PREGUNTAS = 'input[id^="np-sec-preguntas-"]';
+
+  it('en Nupcialis no sale', async () => {
+    const p = await montar();
+    expect(p.raiz.querySelector('.es__ojo')).toBeNull();
+  });
+
+  it('con la variante que lo pide, oculta el título en la web sin borrarlo', async () => {
+    const p = await montar(undefined, {}, { ...VARIANTE_NUPCIALIS, ocultarTitulos: true });
+    const campo = p.raiz.querySelector<HTMLInputElement>(PREGUNTAS)!;
+    const titulo = campo.value;
+    expect(titulo).not.toBe('');
+    const ojo = campo.closest('.es__campo')!.querySelector<HTMLButtonElement>('.es__ojo')!;
+    expect(ojo.textContent).toContain('Título visible');
+
+    ojo.click();
+    p.fixture.detectChanges();
+
+    expect(ojo.textContent).toContain('Título oculto');
+    expect(ojo.getAttribute('aria-pressed')).toBe('false');
+    // El texto sigue en su campo, y en la vista previa el título está, pero oculto.
+    expect(campo.value).toBe(titulo);
+    const h2 = [...p.raiz.querySelectorAll('.es__previa h2')].find(
+      (h) => h.textContent?.trim() === titulo,
+    );
+    expect(h2?.hasAttribute('data-titulo-oculto')).toBe(true);
+    // Y es un cambio por guardar.
+    expect(p.raiz.querySelector('.es__aviso')).not.toBeNull();
+
+    ojo.click();
+    p.fixture.detectChanges();
+    expect(h2?.hasAttribute('data-titulo-oculto')).toBe(false);
   });
 });

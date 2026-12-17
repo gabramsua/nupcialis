@@ -29,3 +29,19 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
+
+// El título de una sección que la boda ha decidido no enseñar (`tituloOculto`):
+// fuera de la vista, pero sigue ahí para los lectores de pantalla. Con
+// `!important` porque cada plantilla le da al título sus propios márgenes y
+// tamaños, con más especificidad que esta regla.
+[data-titulo-oculto] {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}

@@ -598,7 +598,9 @@
       "buscadoresAyuda": "Desactivado, solo llega quien tenga vuestro enlace. Es lo normal en una boda: la dirección se reparte, no se busca.",
       "cargandoEditor": "Cargando el editor…",
       "mismoSitio": "La ceremonia y el banquete son en el mismo sitio",
-      "mismoSitioAyuda": "La web enseña una sola tarjeta, «Ceremonia y banquete». Si el banquete tiene su propia hora, escribidla en la nota de la ceremonia; si no, dirá que es a continuación."
+      "mismoSitioAyuda": "La web enseña una sola tarjeta, «Ceremonia y banquete». Si el banquete tiene su propia hora, escribidla en la nota de la ceremonia; si no, dirá que es a continuación.",
+      "tituloVisible": "Título visible",
+      "tituloOculto": "Título oculto"
     },
     "invitados": {
       "titulo": "Invitados",

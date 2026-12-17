@@ -210,9 +210,33 @@ import { NpInput } from '../../../design-system/components/field/input';
                     <!-- Etiqueta y control asociados por id, no por anidamiento:
                          el control vive dentro de un @if y la asociación
                          implícita se pierde. -->
-                    <label [attr.for]="idCampo(seccion, campo.nombre)">
-                      {{ t(campo.etiqueta) }}
-                    </label>
+                    @if (campo.nombre === 'titulo' && variante.ocultarTitulos) {
+                      <div class="es__etiquetaTitulo">
+                        <label [attr.for]="idCampo(seccion, campo.nombre)">
+                          {{ t(campo.etiqueta) }}
+                        </label>
+                        <button
+                          npButton
+                          size="sm"
+                          variant="ghost"
+                          type="button"
+                          class="es__ojo"
+                          [attr.aria-pressed]="!seccion.tituloOculto"
+                          (click)="alternarTitulo(seccion.id)"
+                        >
+                          <np-icon [name]="seccion.tituloOculto ? 'eye-slash' : 'eye'" />
+                          {{
+                            seccion.tituloOculto
+                              ? t('panel.secciones.tituloOculto')
+                              : t('panel.secciones.tituloVisible')
+                          }}
+                        </button>
+                      </div>
+                    } @else {
+                      <label [attr.for]="idCampo(seccion, campo.nombre)">
+                        {{ t(campo.etiqueta) }}
+                      </label>
+                    }
                     @if (campo.control === 'rico') {
                       <!--
                         El editor con formato, en su propio trozo de
@@ -455,6 +479,12 @@ import { NpInput } from '../../../design-system/components/field/input';
     .es__campo label {
       color: var(--np-surface-text-muted);
     }
+    .es__etiquetaTitulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--np-space-2);
+    }
     .es__campo textarea {
       resize: vertical;
     }
@@ -563,6 +593,20 @@ export class EditorSecciones {
 
   protected idCampo(seccion: Seccion, campo: string): string {
     return `np-sec-${seccion.id}-${campo}`;
+  }
+
+  /** El ojo del título: se enseña o no en la web, y lo escrito se queda. */
+  protected alternarTitulo(id: string): void {
+    this.secciones.update((lista) =>
+      lista.map((seccion) => {
+        if (seccion.id !== id) return seccion;
+        // Visible es sin la clave, como lo guarda el saneado.
+        const { id: clave, type, enabled, order, fields } = seccion;
+        return seccion.tituloOculto
+          ? { id: clave, type, enabled, order, fields }
+          : { ...seccion, tituloOculto: true };
+      }),
+    );
   }
 
   protected escribir(id: string, campo: string, evento: Event): void {

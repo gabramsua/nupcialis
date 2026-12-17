@@ -145,6 +145,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 
 ## Surgido
 
+- [x] El título de cada sección se puede ocultar con un ojo en «La web» (2026-12-17): el
+      texto se queda y la web lo deja solo para lectores de pantalla. Hace falta
+      desplegar `functions-veta` (la proyección sanea las secciones).
+- [x] Las paletas dicen si se han guardado y por qué no (2026-12-16).
+
 - [x] La rama tenía un `.git/rebase-apply` vacío del 26 de noviembre: quitado con
       `git rebase --quit` (2026-11-30, a petición de Gabriel).
 - [ ] `npm test` ahora es `ng test nupcialis`: con dos proyectos, `ng test` a secas

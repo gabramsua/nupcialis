@@ -54,6 +54,9 @@ export function varianteVeta(bodaId: string): VariantePanel {
     dosBizum: true,
     // Nunca en Google (V-04, cambiada el 2026-12-03): no hay nada que elegir.
     buscadores: false,
+    // El título de cada sección, a la vista o no: a veces va dibujado en la
+    // acuarela (Gabriel, 2026-12-17).
+    ocultarTitulos: true,
     // Lo manda Carmen a los novios, una vez, con la web publicada: plegado.
     compartirWeb: {
       plegado: true,

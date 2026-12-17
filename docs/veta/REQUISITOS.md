@@ -221,7 +221,7 @@ Programa, Cómo llegar, Autobuses, Formulario, Regalos y Preguntas frecuentes**.
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Datos de la boda             | Sí, **sin** «Cómo entran los invitados», «Acompañantes» ni «Lugares» (tienen pestaña)                                               |
 | Diseño                       | Plantillas de Nupcialis y **paletas de Carmen** (§6.3). Sin foto de portada                                                         |
-| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis                                                                                |
+| La Web (secciones)           | Sí: ordenar y ocultar secciones, igual que Nupcialis, y **ocultar el título** de cada una (va dibujado en la acuarela)              |
 | Portada                      | **Nuevo**: la acuarela o foto de portada y su texto                                                                                 |
 | Acuarelas de la boda         | **Nuevo**: galería pequeña con las imágenes de esta boda (§6.5)                                                                     |
 | Timeline                     | Sí. Se publica como «Programa» solo si Carmen lo elige (§5.3)                                                                       |

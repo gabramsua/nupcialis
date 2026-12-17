@@ -42,6 +42,12 @@ export interface Seccion {
   readonly enabled: boolean;
   readonly order: number;
   readonly fields: Readonly<Record<string, string>>;
+  /**
+   * El título no se ve en la web, aunque esté escrito (Veta, 2026-12-17): a
+   * veces va dibujado en la propia acuarela. Sigue ahí para los lectores de
+   * pantalla y para el panel. Ausente es visible; solo se guarda cuando es `true`.
+   */
+  readonly tituloOculto?: boolean;
 }
 
 /**
@@ -194,6 +200,9 @@ export function sanearSecciones(valor: unknown): readonly Seccion[] {
       enabled: tipo === 'portada' ? true : s['enabled'] === true,
       order: typeof s['order'] === 'number' && Number.isFinite(s['order']) ? s['order'] : 0,
       fields,
+      // Solo si es `true` y la sección tiene título: así lo de siempre se
+      // guarda y se publica exactamente igual que antes.
+      ...(s['tituloOculto'] === true && 'titulo' in permitidos ? { tituloOculto: true } : {}),
     });
   }
 
