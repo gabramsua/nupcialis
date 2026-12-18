@@ -10,6 +10,7 @@ import { DatosWeb } from './datos-web';
 import { PortadaTextoVeta } from './portada-texto-veta';
 import { ProgramaVeta } from './programa-veta';
 import { Esperando, sustitutosVeta } from './sustitutos-veta';
+import { PortadaEsperando, PortadaInvitacion } from '../portada/portada-invitacion';
 
 /** `DatosWebVeta` sin Firestore: las señales, a mano. */
 class DatosAMano {
@@ -18,6 +19,7 @@ class DatosAMano {
   readonly programa = signal<unknown>(null);
   readonly comoLlegar = signal<unknown>(null);
   readonly textos = signal<{ portada: unknown }>({ portada: null });
+  readonly invitacion = signal<unknown>(null);
 }
 
 @Component({ template: '' })
@@ -71,5 +73,14 @@ describe('qué pinta Veta en lugar de Nupcialis', () => {
     expect(elegir('rsvp')).toBe(ConfirmarEnLinea);
     datos.cargado.set(true);
     expect(elegir('rsvp')).toBe(ConfirmarEnLinea);
+  });
+
+  it('la portada entera: hueco mientras carga, la de invitación solo si se eligió', () => {
+    const { datos, elegir } = montar();
+    expect(elegir('portadaEntera')).toBe(PortadaEsperando);
+    datos.cargado.set(true);
+    expect(elegir('portadaEntera')).toBeNull();
+    datos.invitacion.set({ disposicion: 1, tamano: 'mediana', cuentaAtras: true, mini: null });
+    expect(elegir('portadaEntera')).toBe(PortadaInvitacion);
   });
 });

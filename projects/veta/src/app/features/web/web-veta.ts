@@ -10,6 +10,7 @@ import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones
 import { PublicShell } from '@nupcialis/layouts/public-shell/public-shell';
 
 import { legalesCompletos } from '../../dominio/datos-legales';
+import { FondoWeb, variablesDeFondo } from './compartidos/fondo-web';
 import { recordado } from './compartidos/recuerdo';
 import { DatosWeb } from './secciones/datos-web';
 import { DatosWebVeta } from './secciones/datos-web-veta';
@@ -28,7 +29,7 @@ import { UBICACION } from './compartidos/ubicacion';
  */
 @Component({
   selector: 'veta-web',
-  imports: [PublicShell, RouterLink, TranslocoDirective, NpIcon],
+  imports: [PublicShell, RouterLink, TranslocoDirective, NpIcon, FondoWeb],
   // El programa en imagen y «Cómo llegar» de Carmen, en lugar de los de
   // Nupcialis: las plantillas los encuentran aquí, en el inyector de arriba.
   providers: [
@@ -42,6 +43,9 @@ import { UBICACION } from './compartidos/ubicacion';
   // Los colores de la pareja, para que la puerta no desentone al pie de la web.
   host: { '[style]': 'estilo()' },
   template: `
+    @if (fondo(); as f) {
+      <veta-fondo-web [fondo]="f" />
+    }
     <np-public-shell [tenant]="tenant()" />
     @if (esDeLosNovios) {
       <p class="vw" *transloco="let t; prefix: 'veta.web'">
@@ -70,7 +74,7 @@ import { UBICACION } from './compartidos/ubicacion';
       gap: var(--np-space-1);
       margin: 0;
       padding: var(--np-space-5) var(--np-space-4) var(--np-space-6);
-      background: var(--np-marca-background, var(--np-surface-canvas));
+      background: var(--np-fondo-lienzo, var(--np-marca-background, var(--np-surface-canvas)));
       color: var(--np-marca-text, var(--np-surface-text));
       font-size: var(--np-text-sm);
     }
@@ -98,8 +102,11 @@ export class WebVeta {
    * Colores de la boda y, si Carmen las eligió, sus fuentes: las variables se
    * heredan hasta la plantilla, que las usa en lugar de las suyas.
    */
+  protected readonly fondo = this.datos.fondo;
+
   protected readonly estilo = computed(() => ({
     ...estiloDeLaBoda(this.tenant()),
+    ...variablesDeFondo(this.fondo()),
     ...this.fuentesWeb.aplicar(
       this.datos.fuentes(),
       Object.values(this.datos.textos()).map((t) => t?.fuente ?? null),

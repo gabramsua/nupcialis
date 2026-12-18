@@ -65,7 +65,10 @@ const PARTES: readonly (readonly [TipoOperacion, readonly string[]])[] = [
   ['plantilla', ['theme.templateId']],
   ['paleta', ['theme.palette', 'veta.paleta']],
   ['fuentes', ['theme.fonts', 'veta.fuentes']],
-  ['portada', ['theme.heroImagePath', 'theme.heroImageUrl', 'veta.portadaId']],
+  [
+    'portada',
+    ['theme.heroImagePath', 'theme.heroImageUrl', 'veta.portadaId', 'veta.portada', 'veta.fondo'],
+  ],
   [
     'datos',
     [

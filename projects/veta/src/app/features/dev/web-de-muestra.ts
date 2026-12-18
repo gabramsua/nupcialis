@@ -32,13 +32,18 @@ import { preguntasVeta, seccionesVeta } from '../../dominio/semillas';
 import type { TextoPublico, TextosPublicos } from '../../dominio/textos-boda';
 import type {
   ComoLlegarPublico,
+  Disposicion,
+  FondoPublico,
   Hueco,
   ImagenPublica,
+  InvitacionPublica,
+  TamanoMini,
   PlantillaComoLlegar,
   ProgramaPublico,
 } from '../../dominio/web-veta';
 import { huecosDe } from '../../dominio/web-veta';
 import { exportarAPdf } from '../panel/boda/exportar-pdf';
+import { FondoWeb, variablesDeFondo } from '../web/compartidos/fondo-web';
 import { DatosWeb } from '../web/secciones/datos-web';
 import { DatosWebVeta } from '../web/secciones/datos-web-veta';
 import { FuentesWeb } from '../web/secciones/fuentes-web';
@@ -53,6 +58,9 @@ import { OPCIONES_WEB_VETA, sustitutosVeta } from '../web/secciones/sustitutos-v
  *
  * Parámetros: `?plantilla=acuarela&composicion=3&nombres=Juandiego,Marina&marco=390`.
  * - `composicion`: `imagen` o `1`–`4`.
+ * - `invitacion`: `1`–`4`, la portada tipo invitación con esa disposición;
+ *   `mini`: `pequena`, `mediana` o `grande` (`sinmini` para quitarla).
+ * - `fondo`: `cubrir` o `mosaico`, una imagen detrás de la web.
  * - `marco`: pinta la web dentro de un marco de ese ancho, como la vista previa
  *   del panel (que es donde los `vw` de las plantillas mienten).
  *
@@ -118,6 +126,8 @@ const FORMULARIO: PuertaConfirmacionPublica = {
 class DatosDeMuestra extends DatosWeb {
   private readonly consulta = inject(ActivatedRoute).snapshot.queryParamMap;
   readonly cargado = signal(true);
+  readonly invitacion = signal<InvitacionPublica | null>(this.leerInvitacion());
+  readonly fondo = signal<FondoPublico | null>(this.leerFondo());
   readonly programa = signal<ProgramaPublico>({
     modo: 'imagen',
     imagen: imagen('#c9a', 'Programa', 800, 1100),
@@ -149,6 +159,49 @@ class DatosDeMuestra extends DatosWeb {
   );
   readonly seccionBuses = signal<string | null>('buses');
 
+  private leerInvitacion(): InvitacionPublica | null {
+    const d = Number(this.consulta.get('invitacion'));
+    if (![1, 2, 3, 4].includes(d)) return null;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">` +
+      `<ellipse cx="160" cy="250" rx="110" ry="140" fill="#8fae7a" opacity=".8"/>` +
+      `<ellipse cx="440" cy="250" rx="120" ry="150" fill="#7b9c68" opacity=".8"/>` +
+      `<rect x="200" y="230" width="200" height="110" fill="#d9b3a5"/>` +
+      `<rect x="190" y="215" width="220" height="20" fill="#a87d6e"/></svg>`;
+    return {
+      disposicion: d as Disposicion,
+      tamano: (this.consulta.get('mini') ?? 'mediana') as TamanoMini,
+      cuentaAtras: true,
+      mini: this.consulta.has('sinmini')
+        ? null
+        : {
+            src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+            srcset: '',
+            ancho: 600,
+            alto: 400,
+          },
+    };
+  }
+
+  private leerFondo(): FondoPublico | null {
+    const modo = this.consulta.get('fondo');
+    if (modo !== 'cubrir' && modo !== 'mosaico') return null;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">` +
+      `<rect width="400" height="400" fill="#f6efe6"/>` +
+      `<circle cx="80" cy="90" r="60" fill="#e7cfc4" opacity=".6"/>` +
+      `<circle cx="300" cy="280" r="90" fill="#d7e2cc" opacity=".6"/></svg>`;
+    return {
+      modo,
+      imagen: {
+        src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+        srcset: '',
+        ancho: 400,
+        alto: 400,
+      },
+    };
+  }
+
   private composicion(): ComoLlegarPublico {
     const c = this.consulta.get('composicion') ?? '3';
     const modo = c === 'imagen' ? 'imagen' : 'plantilla';
@@ -174,7 +227,7 @@ const TENANT_DE_MUESTRA = {
 
 @Component({
   selector: 'veta-web-de-muestra',
-  imports: [NgComponentOutlet],
+  imports: [NgComponentOutlet, FondoWeb],
   providers: [
     { provide: DatosWeb, useFactory: () => new DatosDeMuestra() },
     FuentesWeb,
@@ -214,6 +267,9 @@ const TENANT_DE_MUESTRA = {
         [style.inline-size.px]="marco"
         [style]="estilo()"
       >
+        @if (datosVeta.fondo(); as f) {
+          <veta-fondo-web [fondo]="f" />
+        }
         <ng-container *ngComponentOutlet="cual; inputs: { datos: datos }" />
       </div>
     }
@@ -235,6 +291,7 @@ const TENANT_DE_MUESTRA = {
 export class WebDeMuestra {
   private readonly consulta = inject(ActivatedRoute).snapshot.queryParamMap;
   private readonly fuentes = inject(Fuentes);
+  protected readonly datosVeta = inject(DatosWeb);
   protected readonly componente = signal<Type<unknown> | null>(null);
   protected readonly marco = Number(this.consulta.get('marco')) || null;
   /** `&pdf`: un botón para probar «Exportar a PDF» de la vista previa. */
@@ -275,6 +332,7 @@ export class WebDeMuestra {
   })();
 
   protected readonly estilo = computed(() => ({
+    ...variablesDeFondo(this.datosVeta.fondo()),
     '--np-marca-background': this.plantilla.colores.fondo,
     '--np-marca-text': this.plantilla.colores.texto,
     '--np-marca-accent': this.plantilla.colores.acento,

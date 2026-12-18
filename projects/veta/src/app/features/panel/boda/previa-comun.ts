@@ -7,6 +7,7 @@ import { OPCIONES_WEB } from '@nupcialis/features/public-site/secciones/opciones
 import { SUSTITUTOS_DE_SECCION } from '@nupcialis/features/public-site/secciones/sustitutos';
 
 import { PUERTA_CONFIRMACION_PUBLICA } from '../../../core/confirmaciones/confirmacion-publica-gateway';
+import { variablesDeFondo } from '../../web/compartidos/fondo-web';
 import { DatosWeb } from '../../web/secciones/datos-web';
 import { FuentesWeb } from '../../web/secciones/fuentes-web';
 import { OPCIONES_WEB_VETA, sustitutosVeta } from '../../web/secciones/sustitutos-veta';
@@ -30,13 +31,18 @@ export const PROVEEDORES_DE_LA_PREVIA: Provider[] = [
   { provide: PUERTA_CONFIRMACION_PUBLICA, useFactory: formularioDeLaPrevia },
 ];
 
-/** La paleta y las fuentes de Carmen, como variables CSS para el marco de la previa. */
-export function usarEstiloDeLaPrevia(): Signal<Record<string, string>> {
+/**
+ * La paleta y las fuentes de Carmen, como variables CSS para el marco de la
+ * previa. Con `conFondo`, también el fondo de imagen: solo donde se pinta
+ * `veta-fondo-web`, porque deja transparente la plantilla.
+ */
+export function usarEstiloDeLaPrevia(conFondo = false): Signal<Record<string, string>> {
   const boda = inject(BodaStore);
   const datos = inject(DatosWeb);
   const fuentes = inject(FuentesWeb);
   return computed(() => ({
     ...variablesDeMarca(boda.boda()?.palette ?? null),
+    ...(conFondo ? variablesDeFondo(datos.fondo()) : {}),
     ...fuentes.aplicar(
       datos.fuentes(),
       Object.values(datos.textos()).map((t) => t?.fuente ?? null),

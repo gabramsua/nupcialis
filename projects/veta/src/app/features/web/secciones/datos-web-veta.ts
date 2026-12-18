@@ -5,7 +5,12 @@ import type { ResultadoTenant } from '@nupcialis/core/tenant/tenant-loader';
 import { crearLectorWebVeta } from '../../../core/firebase/web-veta-publica.firestore';
 import type { FuentePublica } from '../../../dominio/fuentes';
 import type { TextosPublicos } from '../../../dominio/textos-boda';
-import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-veta';
+import type {
+  ComoLlegarPublico,
+  FondoPublico,
+  InvitacionPublica,
+  ProgramaPublico,
+} from '../../../dominio/web-veta';
 import { DatosWeb } from './datos-web';
 
 /**
@@ -21,6 +26,8 @@ export class DatosWebVeta extends DatosWeb {
 
   readonly cargado = signal(false);
   readonly tenant = signal<ResultadoTenant | null>(null);
+  readonly invitacion = signal<InvitacionPublica | null>(null);
+  readonly fondo = signal<FondoPublico | null>(null);
   readonly programa = signal<ProgramaPublico | null>(null);
   readonly comoLlegar = signal<ComoLlegarPublico | null>(null);
   readonly fuentes = signal<{ titulos: FuentePublica | null; texto: FuentePublica | null }>({
@@ -54,6 +61,8 @@ export class DatosWebVeta extends DatosWeb {
     this.pedido = tenant.weddingId;
     try {
       const datos = await this.leer(tenant.weddingId);
+      this.invitacion.set(datos.invitacion);
+      this.fondo.set(datos.fondo);
       this.programa.set(datos.programa);
       this.comoLlegar.set(datos.comoLlegar);
       this.fuentes.set(datos.fuentes);

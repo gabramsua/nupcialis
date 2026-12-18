@@ -91,7 +91,30 @@
       "ayuda": "La acuarela o la foto que abre la web, detrás de los nombres y la cuenta atrás.",
       "imagen": "Imagen de portada",
       "galeria": "Las imágenes que subas desde aquí se guardan en la galería, en una carpeta con el nombre de esta boda.",
-      "irGaleria": "Abrir la galería"
+      "irGaleria": "Abrir la galería",
+      "tipo": "Cómo es la portada",
+      "modo": {
+        "plantilla": "La de la plantilla, con foto grande",
+        "invitacion": "Invitación, con mini acuarela"
+      },
+      "invitacion": {
+        "ayuda": "Como una invitación de papel: una acuarela pequeña, los nombres y la fecha, y el texto de la portada. El resto de la web sigue con la plantilla elegida en «Diseño».",
+        "disposicion": "Disposición",
+        "disposiciones": {
+          "1": "Acuarela arriba",
+          "2": "Nombres arriba",
+          "3": "Fecha en grande",
+          "4": "En tarjeta"
+        },
+        "mini": "Mini acuarela (opcional)",
+        "tamano": "Tamaño de la acuarela",
+        "tamanos": {
+          "pequena": "Pequeña",
+          "mediana": "Mediana",
+          "grande": "Grande"
+        },
+        "cuentaAtras": "Enseñar la cuenta atrás"
+      }
     },
     "programa": {
       "titulo": "Programa",
@@ -144,7 +167,20 @@
       },
       "entera": "Se ve entera y a todo el ancho, sea de la forma que sea: 3000 px en el lado largo.",
       "composicion": "Se ve entera. Para que la composición quede bien, que las imágenes tengan la misma forma: por ejemplo, todas horizontales de 3000 × 2250 px.",
-      "fondo": "Se ve entera, detrás de las imágenes. Horizontal, de 3000 × 2250 px, es la que mejor llena el recuadro."
+      "fondo": "Se ve entera, detrás de las imágenes. Horizontal, de 3000 × 2250 px, es la que mejor llena el recuadro.",
+      "mini": "Se ve entera. Mejor en PNG con fondo transparente, para que se funda con el fondo; unos 1200 px de ancho bastan.",
+      "fondoWeb": "Quieta, se recorta para llenar la pantalla: vertical, de 1500 × 3000 px. Como textura, un cuadro de unos 1000 × 1000 px que case por los bordes."
+    },
+    "fondo": {
+      "titulo": "Fondo de la web",
+      "ayuda": "Sin imagen, la web lleva el color de fondo de la paleta. Con una imagen de la galería (papel, una acuarela suave…), esa imagen va detrás de toda la web.",
+      "imagen": "Imagen de fondo (opcional)",
+      "como": "Cómo se ve",
+      "modo": {
+        "cubrir": "Quieta, llenando la pantalla",
+        "mosaico": "Como textura que se repite"
+      },
+      "legible": "Que sea suave: el texto va encima y tiene que leerse bien en el móvil."
     }
   },
   "bodas": {
@@ -864,7 +900,7 @@
         "plantilla": "cambió la plantilla de {{ antes }} a {{ despues }}",
         "paleta": "cambió la paleta",
         "fuentes": "cambió las fuentes",
-        "portada": "cambió la imagen de portada",
+        "portada": "cambió la portada o el fondo de la web",
         "secciones": "cambió las secciones de la web",
         "textos": "editó los textos ({{ cuales }})",
         "comoLlegar": "editó «Cómo llegar»",

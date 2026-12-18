@@ -4,7 +4,12 @@ import type { UbicacionPublica } from '@nupcialis/features/public-site/mapa/ubic
 
 import type { FuentePublica } from '../../../dominio/fuentes';
 import type { TextosPublicos } from '../../../dominio/textos-boda';
-import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-veta';
+import type {
+  ComoLlegarPublico,
+  FondoPublico,
+  InvitacionPublica,
+  ProgramaPublico,
+} from '../../../dominio/web-veta';
 
 /**
  * De dónde sacan sus datos las secciones propias de Veta (programa, «Cómo
@@ -18,6 +23,10 @@ import type { ComoLlegarPublico, ProgramaPublico } from '../../../dominio/web-ve
  */
 export abstract class DatosWeb {
   abstract readonly cargado: Signal<boolean>;
+  /** La portada tipo invitación; `null`, la de la plantilla. */
+  abstract readonly invitacion: Signal<InvitacionPublica | null>;
+  /** La imagen detrás de toda la web; `null`, el color de la paleta. */
+  abstract readonly fondo: Signal<FondoPublico | null>;
   abstract readonly programa: Signal<ProgramaPublico | null>;
   abstract readonly comoLlegar: Signal<ComoLlegarPublico | null>;
   abstract readonly fuentes: Signal<{

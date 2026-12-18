@@ -101,6 +101,8 @@ describe('lo propio de Veta en la web', () => {
       comoLlegar: { modo: 'plantilla', plantilla: 3, imagenes: { a: 'a', b: 'b' } },
     });
     expect(proyectarWebVeta(coja, imagenes)).toEqual({
+      invitacion: null,
+      fondo: null,
       programa: { modo: 'pendiente' },
       comoLlegar: null,
       fuentes: { titulos: null, texto: null },
@@ -129,5 +131,66 @@ describe('lo propio de Veta en la web', () => {
       programa: null,
       comoLlegar: { imagenes: { unica: { srcset: 'https://x/1 480w' } } },
     });
+  });
+
+  it('la portada de invitación y el fondo: se leen con cuidado y cuentan sus imágenes', () => {
+    expect(webVetaVacia().portada.modo).toBe('plantilla');
+    const w = leerWebVeta({
+      portadaId: 'p',
+      portada: {
+        modo: 'invitacion',
+        disposicion: 9,
+        miniId: 'a',
+        tamano: 'gigante',
+        cuentaAtras: false,
+      },
+      fondo: { imagenId: 'f', modo: 'raro' },
+    });
+    expect(w.portada).toEqual({
+      modo: 'invitacion',
+      disposicion: 1,
+      miniId: 'a',
+      tamano: 'mediana',
+      cuentaAtras: false,
+    });
+    expect(w.fondo).toEqual({ imagenId: 'f', modo: 'cubrir' });
+    expect(imagenesUsadas(w)).toEqual(['a', 'f', 'p']);
+    // La mini acuarela no cuenta si la portada es la de la plantilla.
+    expect(imagenesUsadas({ ...w, portada: { ...w.portada, modo: 'plantilla' } })).toEqual([
+      'f',
+      'p',
+    ]);
+  });
+
+  it('proyecta la invitación y el fondo, y la web los lee igual', () => {
+    const w = leerWebVeta({
+      portada: { modo: 'invitacion', disposicion: 3, miniId: 'a', tamano: 'grande' },
+      fondo: { imagenId: 'f', modo: 'mosaico' },
+    });
+    const pub = proyectarWebVeta(w, imagenes);
+    expect(pub.invitacion).toEqual({
+      disposicion: 3,
+      tamano: 'grande',
+      cuentaAtras: true,
+      mini: expect.objectContaining({ src: 'https://x/a/960' }),
+    });
+    // El fondo, más grande: llena la pantalla.
+    expect(pub.fondo).toEqual({
+      modo: 'mosaico',
+      imagen: expect.objectContaining({ src: 'https://x/f/1600' }),
+    });
+    const ida = JSON.parse(JSON.stringify(pub)) as unknown;
+    expect(leerWebVetaPublica(ida)).toEqual(pub);
+
+    // Un fondo que aún se procesa no sale; la portada de plantilla, tampoco.
+    const otra = proyectarWebVeta(
+      leerWebVeta({ fondo: { imagenId: 'proc' }, portada: { modo: 'plantilla', miniId: 'a' } }),
+      imagenes,
+    );
+    expect(otra.fondo).toBeNull();
+    expect(otra.invitacion).toBeNull();
+    expect(
+      leerWebVetaPublica({ fondo: { modo: 'cubrir', imagen: { src: 'javascript:x' } } }).fondo,
+    ).toBeNull();
   });
 });

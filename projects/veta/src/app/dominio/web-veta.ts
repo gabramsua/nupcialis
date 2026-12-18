@@ -56,8 +56,47 @@ export interface ComoLlegar {
   readonly autobus: { readonly mostrar: boolean; readonly etiqueta: string };
 }
 
+// ── Portada tipo invitación y fondo (Carmen, 2026-12-18) ─────────────────────
+
+/**
+ * `plantilla`: la portada de la plantilla, con la foto grande (`portadaId`).
+ * `invitacion`: la de Veta, como una invitación de papel, en una de las
+ * disposiciones cerradas: nada de colocar piezas a mano (no es un maquetador).
+ */
+export type ModoPortada = 'plantilla' | 'invitacion';
+export const DISPOSICIONES = [1, 2, 3, 4] as const;
+/**
+ * 1. Acuarela arriba, nombres, fecha y texto (la invitación clásica).
+ * 2. Nombres y fecha arriba, acuarela debajo, texto.
+ * 3. La fecha primero, grande; nombres, acuarela y texto.
+ * 4. Como la 1, dentro de una tarjeta con marco.
+ */
+export type Disposicion = (typeof DISPOSICIONES)[number];
+export const TAMANOS_MINI = ['pequena', 'mediana', 'grande'] as const;
+export type TamanoMini = (typeof TAMANOS_MINI)[number];
+
+export interface PortadaVeta {
+  readonly modo: ModoPortada;
+  readonly disposicion: Disposicion;
+  /** La mini acuarela, de la galería. Opcional: sin ella, solo letra. */
+  readonly miniId: string | null;
+  readonly tamano: TamanoMini;
+  readonly cuentaAtras: boolean;
+}
+
+/** `cubrir`: una imagen quieta detrás de toda la web. `mosaico`: una textura que se repite. */
+export type ModoFondo = 'cubrir' | 'mosaico';
+
+export interface FondoVeta {
+  /** `null`: el color de fondo de la paleta, como siempre. */
+  readonly imagenId: string | null;
+  readonly modo: ModoFondo;
+}
+
 export interface WebVeta {
   readonly portadaId: string | null;
+  readonly portada: PortadaVeta;
+  readonly fondo: FondoVeta;
   readonly programa: Programa;
   readonly comoLlegar: ComoLlegar;
 }
@@ -67,6 +106,14 @@ export const ETIQUETA_AUTOBUS_POR_DEFECTO = 'Autobuses';
 export function webVetaVacia(autobusPorDefecto = false): WebVeta {
   return {
     portadaId: null,
+    portada: {
+      modo: 'plantilla',
+      disposicion: 1,
+      miniId: null,
+      tamano: 'mediana',
+      cuentaAtras: true,
+    },
+    fondo: { imagenId: null, modo: 'cubrir' },
     // Lo normal es la imagen (§5.3): el timeline es la excepción.
     programa: { modo: 'imagen', imagenId: null },
     comoLlegar: {
@@ -106,9 +153,26 @@ export function leerWebVeta(veta: unknown): WebVeta {
   }
   const autobus = objeto(c['autobus']);
   const plantilla = c['plantilla'];
+  const po = objeto(v['portada']);
+  const fo = objeto(v['fondo']);
 
   return {
     portadaId: idONulo(v['portadaId']),
+    portada: {
+      modo: po['modo'] === 'invitacion' ? 'invitacion' : 'plantilla',
+      disposicion: DISPOSICIONES.includes(po['disposicion'] as Disposicion)
+        ? (po['disposicion'] as Disposicion)
+        : 1,
+      miniId: idONulo(po['miniId']),
+      tamano: TAMANOS_MINI.includes(po['tamano'] as TamanoMini)
+        ? (po['tamano'] as TamanoMini)
+        : 'mediana',
+      cuentaAtras: po['cuentaAtras'] !== false,
+    },
+    fondo: {
+      imagenId: idONulo(fo['imagenId']),
+      modo: fo['modo'] === 'mosaico' ? 'mosaico' : 'cubrir',
+    },
     programa: {
       modo: p['modo'] === 'timeline' ? 'timeline' : 'imagen',
       imagenId: idONulo(p['imagenId']),
@@ -140,6 +204,8 @@ export function leerWebVeta(veta: unknown): WebVeta {
 export function imagenesUsadas(web: WebVeta): readonly string[] {
   const ids = new Set<string>();
   if (web.portadaId) ids.add(web.portadaId);
+  if (web.portada.modo === 'invitacion' && web.portada.miniId) ids.add(web.portada.miniId);
+  if (web.fondo.imagenId) ids.add(web.fondo.imagenId);
   if (web.programa.modo === 'imagen' && web.programa.imagenId) ids.add(web.programa.imagenId);
   const { modo, plantilla, imagenes } = web.comoLlegar;
   for (const h of huecosDe(modo, plantilla)) {
@@ -179,7 +245,23 @@ export interface ComoLlegarPublico {
  * `weddings/{id}/public/veta`. Cada parte es `null` si no hay nada que enseñar,
  * y entonces la web pinta lo de Nupcialis (la cronología, el mapa).
  */
+/** La portada tipo invitación, lista para pintar. `null` en la web: la de la plantilla. */
+export interface InvitacionPublica {
+  readonly disposicion: Disposicion;
+  readonly tamano: TamanoMini;
+  readonly cuentaAtras: boolean;
+  readonly mini: ImagenPublica | null;
+}
+
+export interface FondoPublico {
+  readonly modo: ModoFondo;
+  readonly imagen: ImagenPublica;
+}
+
 export interface WebVetaPublica {
+  readonly invitacion: InvitacionPublica | null;
+  /** `null`: el color de la paleta. */
+  readonly fondo: FondoPublico | null;
   readonly programa: ProgramaPublico | null;
   readonly comoLlegar: ComoLlegarPublico | null;
   /** Las elegidas en «Diseño»; `null` es la de la plantilla. Las pone la proyección. */
@@ -197,9 +279,9 @@ export interface ImagenParaProyectar {
   readonly alto: number | null;
 }
 
-function imagenPublica(img: ImagenParaProyectar | undefined): ImagenPublica | null {
+function imagenPublica(img: ImagenParaProyectar | undefined, ancho = 960): ImagenPublica | null {
   if (!img) return null;
-  const src = varianteParaAncho(img.variantes, 960);
+  const src = varianteParaAncho(img.variantes, ancho);
   if (!src) return null;
   return { src, srcset: srcset(img.variantes), ancho: img.ancho, alto: img.alto };
 }
@@ -234,7 +316,21 @@ export function proyectarWebVeta(
   // El fondo es opcional en la 2 y la 4; las demás imágenes, no.
   const completa = huecos.every((h) => h === 'fondo' || publicas[h]);
 
+  const po = web.portada;
+  const fondo = web.fondo.imagenId ? imagenPublica(imagenes.get(web.fondo.imagenId), 1600) : null;
+
   return {
+    invitacion:
+      po.modo === 'invitacion'
+        ? {
+            disposicion: po.disposicion,
+            tamano: po.tamano,
+            cuentaAtras: po.cuentaAtras,
+            mini: po.miniId ? imagenPublica(imagenes.get(po.miniId)) : null,
+          }
+        : null,
+    // Un fondo que aún se procesa no sale: mejor el color que un hueco.
+    fondo: fondo ? { modo: web.fondo.modo, imagen: fondo } : null,
     programa,
     fuentes: { titulos: null, texto: null },
     textos: { portada: null, comoLlegar: null, hacienda: null, iglesia: null },
@@ -294,7 +390,27 @@ export function leerWebVetaPublica(valor: unknown): WebVetaPublica {
     };
   }
   const f = objeto(v['fuentes']);
+  const i = objeto(v['invitacion']);
+  const invitacion: InvitacionPublica | null = DISPOSICIONES.includes(
+    i['disposicion'] as Disposicion,
+  )
+    ? (() => {
+        const leida = leerWebVeta({ portada: { ...i, modo: 'invitacion' } }).portada;
+        return {
+          disposicion: leida.disposicion,
+          tamano: leida.tamano,
+          cuentaAtras: leida.cuentaAtras,
+          mini: leerImagenPublica(i['mini']),
+        };
+      })()
+    : null;
+  const fo = objeto(v['fondo']);
+  const imagenFondo = leerImagenPublica(fo['imagen']);
   return {
+    invitacion,
+    fondo: imagenFondo
+      ? { modo: fo['modo'] === 'mosaico' ? 'mosaico' : 'cubrir', imagen: imagenFondo }
+      : null,
     programa,
     comoLlegar,
     fuentes: { titulos: leerFuentePublica(f['titulos']), texto: leerFuentePublica(f['texto']) },

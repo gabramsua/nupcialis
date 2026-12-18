@@ -145,6 +145,11 @@ Lo que hay que hacer ahora. Se actualiza en cada sesión. El orden y las fases e
 
 ## Surgido
 
+- [x] Portada tipo invitación (cuatro disposiciones, mini acuarela) y fondo de la web
+      con imagen de la galería (2026-12-18, peticiones de Carmen). Hace falta desplegar
+      `functions-veta`.
+- [ ] **Gabriel**: probar las dos en el panel con una boda de prueba, en el móvil.
+
 - [x] El título de cada sección se puede ocultar con un ojo en «La web» (2026-12-17): el
       texto se queda y la web lo deja solo para lectores de pantalla. Hace falta
       desplegar `functions-veta` (la proyección sanea las secciones).

@@ -59,6 +59,8 @@ export class DatosDeLaPrevia extends DatosWeb {
     return proyectarWebVeta(this.web.web(), imagenes);
   });
 
+  readonly invitacion = computed(() => this.publica().invitacion);
+  readonly fondo = computed(() => this.publica().fondo);
   readonly programa = computed(() => this.publica().programa);
   readonly comoLlegar = computed(() => this.publica().comoLlegar);
 

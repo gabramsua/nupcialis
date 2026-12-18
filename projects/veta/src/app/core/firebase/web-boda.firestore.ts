@@ -87,6 +87,8 @@ export function crearPuertaWebBodaFirestore(): PuertaWebBoda {
       try {
         await updateDoc(doc(db, 'weddings', weddingId), {
           'veta.portadaId': web.portadaId,
+          'veta.portada': { ...web.portada },
+          'veta.fondo': { ...web.fondo },
           'veta.programa': { ...web.programa },
           'veta.comoLlegar': JSON.parse(JSON.stringify(web.comoLlegar)) as object,
           'veta.imagenesUsadas': [...imagenesUsadas(web)],

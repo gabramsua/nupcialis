@@ -257,7 +257,8 @@ bajando, y nada se abre en otra pantalla (ni el formulario ni un mapa aparte).
 Secciones, en el orden por defecto:
 
 1. **Portada**: acuarela o foto (la sube Veta), nombres y cuenta atrás. Puede llevar
-   un texto con Jodit, y fuente y tamaño a elegir.
+   un texto con Jodit, y fuente y tamaño a elegir. O, en su lugar, la **portada tipo
+   invitación** (§5.1.1).
 2. **Programa** (§5.3).
 3. **Cómo llegar** (§5.4).
 4. **Autobuses**: el componente de Nupcialis, con cada ruta en su ficha: «Ida» o
@@ -272,6 +273,23 @@ Secciones, en el orden por defecto:
 Se ordenan y se ocultan desde «La Web». **Ninguna web sale en Google** (`V-04`,
 cambiada el 2026-12-03): el `noindex` viene en el HTML servido y no se quita nunca, y
 el panel no ofrece «Que nuestra web salga en Google».
+
+#### 5.1.1 Portada tipo invitación y fondo de la web (Carmen, 2026-12-18)
+
+- **Portada tipo invitación** (`veta.portada`): sustituye entera a la de la plantilla,
+  como una invitación de papel. Mini acuarela opcional de la galería (pequeña, mediana
+  o grande), nombres, fecha, el texto de la portada y, si se quiere, la cuenta atrás.
+  **Cuatro disposiciones cerradas**, no piezas que se colocan a mano (no es un
+  maquetador): acuarela arriba; nombres arriba; fecha en grande; en tarjeta con marco.
+  El resto de la web sigue con la plantilla, y la invitación usa su tinta, su acento y
+  sus fuentes. Nupcialis lo permite con la sustitución `portadaEntera`.
+- **Fondo de la web** (`veta.fondo`): una imagen de la galería detrás de toda la web,
+  quieta llenando la pantalla o repetida como textura. Sin imagen, el color de la
+  paleta. Las plantillas dejan ver la imagen porque su fondo pasa a ser
+  `--np-fondo-lienzo` (transparente).
+
+Las dos se proyectan a `public/veta` (`invitacion`, `fondo`) y se eligen en la pestaña
+«Portada».
 
 ### 5.2 Fuentes en la web
 

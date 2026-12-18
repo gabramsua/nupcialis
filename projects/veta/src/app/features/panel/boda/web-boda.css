@@ -102,3 +102,25 @@ h2 {
   display: flex;
   gap: var(--np-space-2);
 }
+.vb__esquema--alto {
+  inline-size: 4rem;
+  block-size: 5.6rem;
+}
+.vb__esquema ellipse {
+  fill: var(--np-surface-text-muted);
+  opacity: 0.6;
+}
+.vb__esquema .vb__fino {
+  opacity: 0.5;
+}
+.vb__esquema .vb__marco {
+  fill: none;
+  stroke: var(--np-surface-text-muted);
+  stroke-width: 1;
+}
+.vb__casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--np-space-2);
+  min-block-size: var(--np-tap-target);
+}

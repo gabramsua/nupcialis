@@ -19,6 +19,7 @@ import { plantillaDe } from '@nupcialis/features/public-site/plantillas/catalogo
 import { cargarPlantilla } from '@nupcialis/features/public-site/plantillas/cargador';
 import { Fuentes } from '@nupcialis/features/public-site/plantillas/fuentes';
 
+import { FondoWeb } from '../../web/compartidos/fondo-web';
 import { DatosWeb } from '../../web/secciones/datos-web';
 import type { DatosDeLaPrevia } from './datos-de-la-previa';
 import { PROVEEDORES_DE_LA_PREVIA, usarEstiloDeLaPrevia } from './previa-comun';
@@ -39,7 +40,7 @@ type Dispositivo = 'movil' | 'ordenador';
  */
 @Component({
   selector: 'veta-vista-previa',
-  imports: [NgComponentOutlet, TranslocoDirective, NpButton, NpIcon],
+  imports: [NgComponentOutlet, TranslocoDirective, NpButton, NpIcon, FondoWeb],
   providers: PROVEEDORES_DE_LA_PREVIA,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'cerrar.emit()' },
@@ -88,6 +89,9 @@ type Dispositivo = 'movil' | 'ordenador';
           [class.vp__marco--movil]="dispositivo() === 'movil'"
           [style]="estilo()"
         >
+          @if (datos.fondo(); as f) {
+            <veta-fondo-web [fondo]="f" />
+          }
           <div inert>
             @if (plantilla(); as componente) {
               <ng-container *ngComponentOutlet="componente; inputs: { datos: datos.portada() }" />
@@ -181,7 +185,7 @@ export class VistaPrevia implements AfterViewInit {
   private readonly escenario = viewChild<ElementRef<HTMLElement>>('escenario');
   protected readonly exportando = signal(false);
 
-  protected readonly estilo = usarEstiloDeLaPrevia();
+  protected readonly estilo = usarEstiloDeLaPrevia(true);
 
   constructor() {
     const p = plantillaDe(this.boda.boda()?.templateId);
