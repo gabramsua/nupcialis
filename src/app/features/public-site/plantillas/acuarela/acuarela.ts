@@ -36,11 +36,13 @@ import {
  * imágenes ajenas: son degradados de CSS.
  */
 import { NpPortadaExtra } from '../../secciones/portada-extra';
+import { NpPortadaEntera } from '../../secciones/portada-entera';
 
 @Component({
   selector: 'np-plantilla-acuarela',
   imports: [
     NpPortadaExtra,
+    NpPortadaEntera,
     TranslocoDirective,
     NpFaqsPublicas,
     NpCronologiaPublica,
@@ -60,54 +62,56 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
-      <main
-        class="acuarela"
-        [class.acuarela--con-foto]="datos().heroImageUrl"
-        [style.--foto-url]="foto()"
-      >
-        <div class="acuarela__arco" aria-hidden="true"></div>
+      <np-portada-entera [datos]="datos()">
+        <main
+          class="acuarela"
+          [class.acuarela--con-foto]="datos().heroImageUrl"
+          [style.--foto-url]="foto()"
+        >
+          <div class="acuarela__arco" aria-hidden="true"></div>
 
-        @if (hayNombres()) {
-          <h1 class="acuarela__nombres">
-            @if (losDos()) {
-              {{ t('publico.pareja', datos().nombres) }}
-            } @else {
-              {{ unNombre() }}
-            }
-          </h1>
-        }
+          @if (hayNombres()) {
+            <h1 class="acuarela__nombres">
+              @if (losDos()) {
+                {{ t('publico.pareja', datos().nombres) }}
+              } @else {
+                {{ unNombre() }}
+              }
+            </h1>
+          }
 
-        @if (fecha(); as escrita) {
-          <p class="acuarela__fecha">
-            {{ escrita }}
-          </p>
-        }
+          @if (fecha(); as escrita) {
+            <p class="acuarela__fecha">
+              {{ escrita }}
+            </p>
+          }
 
-        @if (faltan(); as restante) {
-          <div class="acuarela__cuenta">
-            <div class="acuarela__casilla">
-              <span class="acuarela__numero">{{ restante.dias }}</span>
-              <span class="acuarela__unidad">{{ t('publico.dias') }}</span>
-            </div>
-            <!--
+          @if (faltan(); as restante) {
+            <div class="acuarela__cuenta">
+              <div class="acuarela__casilla">
+                <span class="acuarela__numero">{{ restante.dias }}</span>
+                <span class="acuarela__unidad">{{ t('publico.dias') }}</span>
+              </div>
+              <!--
               Horas y minutos solo si la pareja ha fijado la hora. Sin ella, lo
               que quedaría hasta la medianoche no es lo que queda hasta la boda,
               y enseñarlo sería inventarse una precisión.
             -->
-            @if (restante.conHora) {
-              <div class="acuarela__casilla">
-                <span class="acuarela__numero">{{ restante.horas }}</span>
-                <span class="acuarela__unidad">{{ t('publico.horas') }}</span>
-              </div>
-              <div class="acuarela__casilla">
-                <span class="acuarela__numero">{{ restante.minutos }}</span>
-                <span class="acuarela__unidad">{{ t('publico.minutos') }}</span>
-              </div>
-            }
-          </div>
-        }
-        <np-portada-extra />
-      </main>
+              @if (restante.conHora) {
+                <div class="acuarela__casilla">
+                  <span class="acuarela__numero">{{ restante.horas }}</span>
+                  <span class="acuarela__unidad">{{ t('publico.horas') }}</span>
+                </div>
+                <div class="acuarela__casilla">
+                  <span class="acuarela__numero">{{ restante.minutos }}</span>
+                  <span class="acuarela__unidad">{{ t('publico.minutos') }}</span>
+                </div>
+              }
+            </div>
+          }
+          <np-portada-extra />
+        </main>
+      </np-portada-entera>
 
       @for (seccion of secciones(); track seccion.id) {
         <section class="acuarela__seccion" [attr.id]="'s-' + seccion.id">
@@ -222,8 +226,11 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     :host {
       display: block;
       /* El color llega de borde a borde: las secciones se centran, el fondo no. */
-      background: var(--fondo);
+      background: var(--lienzo);
       --fondo: var(--np-marca-background, #ffffff);
+      /* Lo que pinta el fondo de cada parte: la paleta o, si otro producto pone
+         una imagen detrás de la web, transparente (--np-fondo-lienzo). */
+      --lienzo: var(--np-fondo-lienzo, var(--fondo));
       --texto: var(--np-marca-text, #233d00);
       --acento: var(--np-marca-accent, #7c9a5b);
       --script: var(--np-fuente-titulos, 'Pinyon Script', 'Brush Script MT', cursive);
@@ -253,7 +260,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       background:
         var(--mancha-rosa) no-repeat -6rem -4rem / 20rem 20rem,
         var(--mancha-verde) no-repeat calc(100% + 5rem) 100% / 22rem 22rem,
-        var(--fondo);
+        var(--lienzo);
       color: var(--texto);
       font-family: var(--palo);
       font-size: var(--np-text-lg);
@@ -317,7 +324,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       max-inline-size: 62ch;
       margin-inline: auto;
       padding: var(--np-space-6) var(--np-space-5);
-      background: var(--fondo);
+      background: var(--lienzo);
       color: var(--texto);
       font-family: var(--palo);
       font-size: var(--np-text-lg);

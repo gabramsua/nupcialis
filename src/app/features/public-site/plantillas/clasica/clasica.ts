@@ -35,11 +35,13 @@ import {
  * sin que nadie haya tocado un selector de color.
  */
 import { NpPortadaExtra } from '../../secciones/portada-extra';
+import { NpPortadaEntera } from '../../secciones/portada-entera';
 
 @Component({
   selector: 'np-plantilla-clasica',
   imports: [
     NpPortadaExtra,
+    NpPortadaEntera,
     TranslocoDirective,
     NpIcon,
     NpFaqsPublicas,
@@ -60,62 +62,64 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
-      <main
-        class="clasica"
-        [class.clasica--con-foto]="datos().heroImageUrl"
-        [style.--foto]="foto()"
-      >
-        <div class="clasica__texto">
-          <p class="clasica__antetitulo">
-            <np-icon name="diamond" weight="fill" />
-            {{ t('publico.nosCasamos') }}
-          </p>
-
-          @if (hayNombres()) {
-            <h1 class="clasica__nombres">
-              @if (losDos()) {
-                <span>{{ datos().nombres.partnerA }}</span>
-                <span class="clasica__amperson">&amp;</span>
-                <span>{{ datos().nombres.partnerB }}</span>
-              } @else {
-                <span>{{ unNombre() }}</span>
-              }
-            </h1>
-          }
-
-          @if (fecha(); as escrita) {
-            <p class="clasica__fecha">
-              <np-icon name="calendar" />
-              {{ escrita }}
+      <np-portada-entera [datos]="datos()">
+        <main
+          class="clasica"
+          [class.clasica--con-foto]="datos().heroImageUrl"
+          [style.--foto]="foto()"
+        >
+          <div class="clasica__texto">
+            <p class="clasica__antetitulo">
+              <np-icon name="diamond" weight="fill" />
+              {{ t('publico.nosCasamos') }}
             </p>
-          }
 
-          @if (faltan(); as restante) {
-            <div class="clasica__cuenta">
-              <div class="clasica__casilla">
-                <span class="clasica__numero">{{ restante.dias }}</span>
-                <span class="clasica__unidad">{{ t('publico.dias') }}</span>
-              </div>
-              <!--
+            @if (hayNombres()) {
+              <h1 class="clasica__nombres">
+                @if (losDos()) {
+                  <span>{{ datos().nombres.partnerA }}</span>
+                  <span class="clasica__amperson">&amp;</span>
+                  <span>{{ datos().nombres.partnerB }}</span>
+                } @else {
+                  <span>{{ unNombre() }}</span>
+                }
+              </h1>
+            }
+
+            @if (fecha(); as escrita) {
+              <p class="clasica__fecha">
+                <np-icon name="calendar" />
+                {{ escrita }}
+              </p>
+            }
+
+            @if (faltan(); as restante) {
+              <div class="clasica__cuenta">
+                <div class="clasica__casilla">
+                  <span class="clasica__numero">{{ restante.dias }}</span>
+                  <span class="clasica__unidad">{{ t('publico.dias') }}</span>
+                </div>
+                <!--
                 Horas y minutos solo si la pareja ha fijado la hora. Sin ella,
                 lo que quedaría hasta la medianoche no es lo que queda hasta la
                 boda, y enseñarlo sería inventarse una precisión.
               -->
-              @if (restante.conHora) {
-                <div class="clasica__casilla">
-                  <span class="clasica__numero">{{ restante.horas }}</span>
-                  <span class="clasica__unidad">{{ t('publico.horas') }}</span>
-                </div>
-                <div class="clasica__casilla">
-                  <span class="clasica__numero">{{ restante.minutos }}</span>
-                  <span class="clasica__unidad">{{ t('publico.minutos') }}</span>
-                </div>
-              }
-            </div>
-          }
-          <np-portada-extra />
-        </div>
-      </main>
+                @if (restante.conHora) {
+                  <div class="clasica__casilla">
+                    <span class="clasica__numero">{{ restante.horas }}</span>
+                    <span class="clasica__unidad">{{ t('publico.horas') }}</span>
+                  </div>
+                  <div class="clasica__casilla">
+                    <span class="clasica__numero">{{ restante.minutos }}</span>
+                    <span class="clasica__unidad">{{ t('publico.minutos') }}</span>
+                  </div>
+                }
+              </div>
+            }
+            <np-portada-extra />
+          </div>
+        </main>
+      </np-portada-entera>
 
       @for (seccion of secciones(); track seccion.id) {
         <section class="clasica__seccion" [attr.id]="'s-' + seccion.id">
@@ -230,9 +234,12 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
     :host {
       display: block;
       /* El color llega de borde a borde: las secciones se centran, el fondo no. */
-      background: var(--fondo);
+      background: var(--lienzo);
       /* Reservas de la plantilla. La paleta de la pareja las pisa si existe. */
       --fondo: var(--np-marca-background, #faf8f6);
+      /* Lo que pinta el fondo de cada parte: la paleta o, si otro producto pone
+         una imagen detrás de la web, transparente (--np-fondo-lienzo). */
+      --lienzo: var(--np-fondo-lienzo, var(--fondo));
       --texto: var(--np-marca-text, #241f1c);
       --acento: var(--np-marca-accent, #e54d69);
       --superficie: var(--np-marca-surface, #ffffff);
@@ -245,7 +252,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       place-content: center;
       min-block-size: 100dvh;
       padding: var(--np-space-6) var(--np-space-5);
-      background: var(--fondo);
+      background: var(--lienzo);
       color: var(--texto);
       font-family: var(--palo);
       text-align: center;
@@ -360,7 +367,7 @@ import { NpPortadaExtra } from '../../secciones/portada-extra';
       max-inline-size: 62ch;
       margin-inline: auto;
       padding: var(--np-space-6) var(--np-space-5);
-      background: var(--fondo);
+      background: var(--lienzo);
       color: var(--texto);
       font-family: var(--palo);
     }

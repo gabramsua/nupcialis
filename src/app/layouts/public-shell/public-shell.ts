@@ -188,7 +188,8 @@ import { DRESS_CODE_VACIO } from '../../features/public-site/dress-code/dress-co
     :host {
       display: block;
       min-block-size: 100dvh;
-      background: var(--np-marca-background, var(--np-surface-canvas));
+      /* Transparente si hay una imagen detrás de la web (--np-fondo-lienzo, Veta). */
+      background: var(--np-fondo-lienzo, var(--np-marca-background, var(--np-surface-canvas)));
     }
     /* Discreta y arriba: es información, no una acción que haya que destacar.
        Pero el «¿no eres tú?» tiene que ser pulsable con el pulgar. */
